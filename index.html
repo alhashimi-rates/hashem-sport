@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .mrow .tn img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
 .mrow .mid{flex:0 0 74px;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
 .mrow .mid.live{color:var(--red)}
-.mrow .mid b{color:var(--txt);font-size:14.5px}
+.mrow .mid b{display:block;color:var(--txt);font-size:14.5px;line-height:1.2}
 .mrow .mid.live b{color:var(--red)}
 .mrow .star{margin-inline-start:4px;color:var(--gold);font-size:13px}
 .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
@@ -800,7 +800,7 @@ function renderMore(){
   $("#swTheme").classList.toggle("on",document.documentElement.dataset.theme!=="light");
   $("#fsNow").textContent=FSN[document.documentElement.dataset.fs||"m"];
   $("#sortNow").textContent=state.sort==="time"?"التوقيت":"البطولة";
-  try{$("#tzNow").textContent=Intl.DateTimeFormat().resolvedOptions().timeZone.replace("_"," ")}catch(e){$("#tzNow").textContent="توقيت جهازك"}
+  try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;const map={"Africa/Cairo":"توقيت القاهرة","Africa/Tripoli":"توقيت طرابلس","Asia/Riyadh":"توقيت الرياض","Asia/Dubai":"توقيت دبي"};$("#tzNow").textContent=map[z]||"توقيت جهازك"}catch(e){$("#tzNow").textContent="توقيت جهازك"}
   notifState();
 }
 $("#swTheme").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="light"?"dark":"light";S("theme",d.dataset.theme);renderMore()};
@@ -857,4 +857,4 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 
 </script>
 </body>
- </html>
+             </html>
