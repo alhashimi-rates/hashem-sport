@@ -504,12 +504,14 @@ function renderMatchSheet(){
   else if(detail._err)h+=`<div class="banner err">تعذّر تحميل تفاصيل المباراة دلوقتي.</div>`;
   else{
     const rs=detail.rosters||[];
-    if(rs.length===2){
+    const anyStart=rs.some(r=>(r.roster||[]).some(p=>p.starter));
+    if(rs.length===2&&anyStart){
       h+=`<div class="card"><div class="chd">التشكيلة</div><div class="xi">`+rs.map(r=>{
         const st=(r.roster||[]).filter(p=>p.starter);
         return `<div class="col"><h4>${esc(ar(r.team&&r.team.displayName||""))} · ${esc(r.formation||"")}</h4><p>${st.map(p=>esc(trName(p.athlete&&p.athlete.displayName||""))+"<i>"+posAr(p.position&&p.position.abbreviation)+"</i>").join("<br>")}</p></div>`;
       }).join("")+`</div></div>`;
     }
+    else if(rs.length===2)h+=`<div class="banner">التشكيلة لسه مش معلنة للمباراة دي. المصدر بينشرها عادة قبل الضربة بحوالي ساعة.</div>`;
     const ke=(detail.keyEvents||[]).filter(k=>k.type&&!["kickoff","halftime","start-2nd-half","end-regular-time","full-time","start-delay","end-delay"].includes(k.type.type)||k.scoringPlay);
     if(ke.length){h+=`<div class="card"><div class="chd">أحداث المباراة</div>`+ke.map(k=>{
       const t=k.type.type;const p=(k.participants||[]).map(x=>x.athlete&&x.athlete.displayName).filter(Boolean).map(trName);
@@ -857,4 +859,4 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 
 </script>
 </body>
-             </html>
+ </html>
