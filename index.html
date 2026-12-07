@@ -597,6 +597,8 @@ async function getStandings(league){
   tableCache[league]={at:Date.now(),entries:entries};
   return entries;
 }
+const NOTE_AR={"champions league":"يتأهل لدوري أبطال أوروبا","europa league":"يتأهل للدوري الأوروبي","conference league":"يتأهل لدوري المؤتمر","qualifies for round of 16":"يتأهل لدور الـ16","qualifies for the round of 16":"يتأهل لدور الـ16","relegation":"منطقة الهبوط","relegation playoff":"ملحق الهبوط","playoffs":"ملحق","qualification":"يتأهل","eliminated":"خرج من المنافسة","clinched":"ضمن التأهل"};
+const noteAr=n=>{if(!n)return "";const k=String(n).toLowerCase().trim();if(NOTE_AR[k])return NOTE_AR[k];if(/champions league/i.test(n))return "يتأهل لدوري أبطال أوروبا";if(/europa league/i.test(n))return "يتأهل للدوري الأوروبي";if(/relegat/i.test(n))return "منطقة الهبوط";if(/round of 16/i.test(n))return "يتأهل لدور الـ16";return ""};
 const tsdbCache=L("tsdbSquad",{});
 async function tsdbSquad(name){
   const key=name.toLowerCase();
@@ -631,7 +633,7 @@ async function openClub(id){
       <div class="kv"><span>المركز</span><b>${row.rank}</b></div>
       <div class="kv"><span>النقاط</span><b>${row.pts}</b></div>
       <div class="kv"><span>لعب / فاز / تعادل / خسر</span><b>${row.played} · ${row.wins} · ${row.ties} · ${row.losses}</b></div>
-      ${row.note?`<div class="kv"><span>الموقف</span><b style="font-size:12px;text-align:left">${esc(row.note)}</b></div>`:""}
+      ${noteAr(row.note)?`<div class="kv"><span>الموقف</span><b style="font-size:12px;text-align:left">${esc(noteAr(row.note))}</b></div>`:""}
       </div><div class="foot" style="padding:6px">المصدر: إي إس بي إن</div>`;
   }else{
     h+=`<div class="banner">الترتيب مش متاح للفريق ده من المصدر المجاني.</div>`;
@@ -647,7 +649,7 @@ async function openClub(id){
   h+=`</div>`;
   if(ath.length){
     h+=`<div class="card"><div class="chd">قائمة الفريق<span class="sp">${ath.length} لاعب</span></div>`;
-    if(ts&&ts.players&&ts.players.length)h+=`<div class="kv"><span>تأكيد من مصدر تاني</span><b style="font-size:12px">ذا سبورتس دي بي: ${ts.players.length} لاعب</b></div>`;
+    if(ts&&ts.players&&ts.players.length)h+=`<div class="kv"><span>مصدر تاني</span><b style="font-size:12px;text-align:left">ذا سبورتس دي بي: ${ts.players.length} لاعب متاحين في النسخة المجانية</b></div>`;
     h+=`<button class="row" id="squadBtn"><span class="ico">👥</span><div class="t"><b>اعرض القائمة كاملة</b><small>أسماء ومراكز</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>`;
   }
   h+=`<div id="clubFix"></div>`;
@@ -657,7 +659,7 @@ async function openClub(id){
   };
   try{
     const d=await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${c.league}/teams/${c.id}/schedule`);
-    const evs=(d.events||[]).map(e=>{const comp=e.competitions[0];const hh=comp.competitors.find(x=>x.homeAway==="home")||{};const aa=comp.competitors.find(x=>x.homeAway==="away")||{};return {eid:e.id,date:new Date(e.date),state:e.status.type.state,h:hh.team,a:aa.team,hs:hh.score,as:aa.score}});
+    const evs=(d.events||[]).map(e=>{const comp=e.competitions[0];const hh=comp.competitors.find(x=>x.homeAway==="home")||{};const aa=comp.competitors.find(x=>x.homeAway==="away")||{};return {eid:e.id,date:new Date(e.date),state:(e.status&&e.status.type&&e.status.type.state)||"pre",h:hh.team,a:aa.team,hs:hh.score,as:aa.score}});
     const next=evs.filter(e=>e.state==="pre").sort((x,y)=>x.date-y.date).slice(0,4);
     const past=evs.filter(e=>e.state==="post").sort((x,y)=>y.date-x.date).slice(0,5);
     const line=e=>`<div class="mrow" style="border-top:1px solid var(--line)"><div class="tn"><span>${esc(ar(e.h.name))}</span></div><div class="mid ${e.state==="in"?"live":""}">${e.state==="pre"?fTime(e.date):`<b>${e.hs??0} - ${e.as??0}</b>`}</div><div class="tn a"><span>${esc(ar(e.a.name))}</span></div></div>`;
