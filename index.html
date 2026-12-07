@@ -601,6 +601,26 @@ async function getStandings(league){
 }
 const NOTE_AR={"champions league":"يتأهل لدوري أبطال أوروبا","europa league":"يتأهل للدوري الأوروبي","conference league":"يتأهل لدوري المؤتمر","qualifies for round of 16":"يتأهل لدور الـ16","qualifies for the round of 16":"يتأهل لدور الـ16","relegation":"منطقة الهبوط","relegation playoff":"ملحق الهبوط","playoffs":"ملحق","qualification":"يتأهل","eliminated":"خرج من المنافسة","clinched":"ضمن التأهل"};
 const noteAr=n=>{if(!n)return "";const k=String(n).toLowerCase().trim();if(NOTE_AR[k])return NOTE_AR[k];if(/champions league/i.test(n))return "يتأهل لدوري أبطال أوروبا";if(/europa league/i.test(n))return "يتأهل للدوري الأوروبي";if(/relegat/i.test(n))return "منطقة الهبوط";if(/round of 16/i.test(n))return "يتأهل لدور الـ16";return ""};
+const upCache={};
+async function upcomingFor(c){
+  const key=String(c.id)+c.league;
+  if(upCache[key]&&Date.now()-upCache[key].at<6e5)return upCache[key].list;
+  const days=[];for(let i=0;i<10;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(dkey(d))}
+  const all=[];
+  await Promise.all(days.map(async k=>{
+    try{const d=await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${c.league}/scoreboard?dates=${k}`,12000);
+      (d.events||[]).forEach(e=>{const comp=e.competitions[0];const cs=comp.competitors||[];
+        if(!cs.some(x=>String(x.team&&x.team.id)===String(c.id)))return;
+        const hh=cs.find(x=>x.homeAway==="home")||{},aa=cs.find(x=>x.homeAway==="away")||{};
+        const nm=t=>t&&(t.displayName||t.name)||"";
+        all.push({eid:e.id,date:new Date(e.date),state:(comp.status&&comp.status.type&&comp.status.type.state)||"pre",h:{name:nm(hh.team)},a:{name:nm(aa.team)}});
+      });
+    }catch(e){}
+  }));
+  const list=all.sort((x,y)=>x.date-y.date).slice(0,4);
+  upCache[key]={at:Date.now(),list:list};
+  return list;
+}
 const tsdbCache=L("tsdbSquad",{});
 async function tsdbSquad(name){
   const key=name.toLowerCase();
@@ -662,7 +682,8 @@ async function openClub(id){
   try{
     const d=await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${c.league}/teams/${c.id}/schedule`);
     const evs=(d.events||[]).map(e=>{const comp=e.competitions[0];const hh=comp.competitors.find(x=>x.homeAway==="home")||{};const aa=comp.competitors.find(x=>x.homeAway==="away")||{};const st=(comp.status&&comp.status.type&&comp.status.type.state)||"pre";const nm=t=>t&&(t.displayName||t.name)||"";const sc=v=>v&&typeof v==="object"?v.value:v;return {eid:e.id,date:new Date(e.date),state:st,h:{name:nm(hh.team)},a:{name:nm(aa.team)},hs:sc(hh.score),as:sc(aa.score)}});
-    const next=evs.filter(e=>e.state==="pre").sort((x,y)=>x.date-y.date).slice(0,4);
+    let next=evs.filter(e=>e.state==="pre").sort((x,y)=>x.date-y.date).slice(0,4);
+    if(!next.length)next=await upcomingFor(c);
     const past=evs.filter(e=>e.state==="post").sort((x,y)=>y.date-x.date).slice(0,5);
     const line=e=>`<div class="mrow" style="border-top:1px solid var(--line)"><div class="tn"><span>${esc(ar(e.h.name))}</span></div><div class="mid ${e.state==="in"?"live":""}">${e.state==="pre"?fTime(e.date):`<b>${e.hs??0} - ${e.as??0}</b>`}</div><div class="tn a"><span>${esc(ar(e.a.name))}</span></div></div>`;
     let fix="";
