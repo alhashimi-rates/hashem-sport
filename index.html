@@ -311,7 +311,7 @@ const dkey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1)
 const fTime=(d,o)=>new Intl.DateTimeFormat("ar-EG-u-nu-latn",o||{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(d));
 const fDay=d=>new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(d));
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);if(s<90)return "دقيقة";if(s<3600)return Math.round(s/60)+" دقيقة";if(s<86400)return Math.round(s/3600)+" ساعة";return Math.round(s/86400)+" يوم"};
-const ICON={chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
+const CHV={chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
 
 /* ================= leagues ================= */
 const LEAGUES=[
@@ -562,8 +562,8 @@ async function openSearch(){
     const cl=clubs.filter(c=>!qq||ar(c.name).includes(qq)||c.name.toLowerCase().includes(qq)).slice(0,12);
     const cp=LEAGUES.filter(l=>!qq||l.n.includes(qq));
     let h="";
-    if(cp.length)h+=`<div class="sec">البطولات</div><div class="card">`+cp.map(l=>`<button class="row" data-c="${l.k}"><span class="ico">🏆</span><div class="t"><b>${esc(l.n)}</b></div>${ICON.chev}</button>`).join("")+`</div>`;
-    if(cl.length)h+=`<div class="sec">الأندية</div><div class="card">`+cl.map(c=>`<button class="row" data-club="${esc(c.id)}"><img src="${esc(c.logo||"")}" alt="" style="width:26px;height:26px;object-fit:contain" onerror="this.style.visibility='hidden'"><div class="t"><b>${esc(ar(c.name))}</b><small>${esc(lgOf(c.league).n)}</small></div>${ICON.chev}</button>`).join("")+`</div>`;
+    if(cp.length)h+=`<div class="sec">البطولات</div><div class="card">`+cp.map(l=>`<button class="row" data-c="${l.k}"><span class="ico">🏆</span><div class="t"><b>${esc(l.n)}</b></div>${CHV.chev}</button>`).join("")+`</div>`;
+    if(cl.length)h+=`<div class="sec">الأندية</div><div class="card">`+cl.map(c=>`<button class="row" data-club="${esc(c.id)}"><img src="${esc(c.logo||"")}" alt="" style="width:26px;height:26px;object-fit:contain" onerror="this.style.visibility='hidden'"><div class="t"><b>${esc(ar(c.name))}</b><small>${esc(lgOf(c.league).n)}</small></div>${CHV.chev}</button>`).join("")+`</div>`;
     if(!h)h=`<div class="empty">مفيش نتايج</div>`;
     $("#qres").innerHTML=h;
     $$("#qres [data-club]").forEach(b=>b.onclick=()=>{saveRecent(ar(clubs.find(c=>String(c.id)===b.dataset.club).name));openClub(b.dataset.club)});
@@ -591,7 +591,7 @@ async function openClub(id){
     body+=`<div class="card"><div class="chd">المباريات الجاية</div>${next.length?next.map(line).join(""):'<div class="empty">مفيش مباريات قادمة معلنة</div>'}</div>`;
     body+=`<div class="card"><div class="chd">آخر النتايج</div>${past.length?past.map(line).join(""):'<div class="empty">مفيش نتايج</div>'}</div>`;
     const last=past[0];
-    if(last)body+=`<button class="row" id="clubXI" style="background:var(--card);margin:0 12px 12px;border-radius:14px"><span class="ico">👥</span><div class="t"><b>تشكيلة آخر مباراة</b><small>${esc(fDay(last.date))} · ${esc(ar(last.h.name))} ضد ${esc(ar(last.a.name))}</small></div>${ICON.chev}</button>`;
+    if(last)body+=`<button class="row" id="clubXI" style="background:var(--card);margin:0 12px 12px;border-radius:14px"><span class="ico">👥</span><div class="t"><b>تشكيلة آخر مباراة</b><small>${esc(fDay(last.date))} · ${esc(ar(last.h.name))} ضد ${esc(ar(last.a.name))}</small></div>${CHV.chev}</button>`;
     $("#clubBody").innerHTML=body;
     $("#clubFav").onclick=()=>{let f=favTeams();f=f.includes(c.id)?f.filter(x=>x!==c.id):f.concat([c.id]);S("favTeams",f);openClub(id);renderMatches()};
     if(last)$("#clubXI").onclick=async()=>{
@@ -773,4 +773,4 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 
 </script>
 </body>
-</html>
+ </html>
