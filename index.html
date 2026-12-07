@@ -6,6 +6,7 @@
 <title>هاشم سبورت</title>
 <meta name="description" content="هاشم سبورت: نتائج المباريات لحظة بلحظة وأخبار الرياضة بالعربي">
 <meta name="theme-color" content="#0b1512">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="هاشم سبورت">
 <meta property="og:description" content="نتائج المباريات لحظة بلحظة وأخبار الرياضة بالعربي">
 <style>
@@ -106,8 +107,6 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 (function(){
  const mk=(rel,href)=>{const l=document.createElement("link");l.rel=rel;l.href=href;document.head.appendChild(l)};
  mk("icon",ICON);mk("apple-touch-icon",ICON);
- try{const m={name:"هاشم سبورت",short_name:"هاشم سبورت",lang:"ar",dir:"rtl",start_url:location.pathname,scope:location.pathname,display:"standalone",background_color:"#0b1512",theme_color:"#0d6b5c",icons:[{src:ICON,sizes:"192x192",type:"image/png",purpose:"any"}]};
- mk("manifest",URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})))}catch(e){}
  document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("img[data-me]").forEach(i=>i.src=ME));
 })();
 </script>
