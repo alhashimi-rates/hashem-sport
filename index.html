@@ -384,7 +384,6 @@ async function loadDay(){
   buildClubIndexFromEvents(state.events);
   renderMatches();notifyGoals(state.events);
 }
-
 /* ================= club index ================= */
 let CLUBS=L("clubs",null), clubsAt=L("clubsAt",0);
 function buildClubIndexFromEvents(evs){
@@ -474,8 +473,9 @@ const posAr=p=>POS[p]||"لاعب";
 let curMatch=null,detail=null;
 async function openMatch(id){
   const e=state.events.find(x=>x.id===id);if(!e)return;
-  curMatch=e;detail=null;
+  curMatch=e;detail=null;s365Cur=null;
   renderMatchSheet();
+  loadS365Match(e);
   if(e.src==="espn"){
     try{detail=await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${e.league}/summary?event=${e.eid}`)}catch(x){detail={_err:1}}
     if(curMatch&&curMatch.id===id)renderMatchSheet();
@@ -499,19 +499,19 @@ function renderMatchSheet(){
   </div>`;
   h+=`<div class="card"><div class="chd">الترتيب والنقاط<span class="sp">${esc(lg.n)}</span></div><div id="mPts"><div class="kv"><span>بيتحمّل…</span><b></b></div></div></div>`;
   if(tv)h+=`<div class="banner">ناقل البطولة معناه الجهة اللي بتبث المسابقة في المنطقة، مش تأكيد إن المباراة دي هتتذاع عليها. القناة لكل مباراة مش متاحة من مصدر مجاني.</div>`;
-  if(e.src==="tsdb")h+=`<div class="banner">تفاصيل الأحداث والتشكيلة مش متاحة للدوريين المصري والليبي من المصدر المجاني.</div>`;
+  if(e.src==="tsdb")h+=`<div class="banner">أحداث المباراة (الأهداف والكروت) مش متاحة للدوريين المصري والليبي من المصدر المجاني. التشكيلة والغيابات بتيجي من مصدر تاني لما يكون متاح.</div>`;
   else if(!detail)h+=`<div class="skel"></div><div class="skel"></div>`;
   else if(detail._err)h+=`<div class="banner err">تعذّر تحميل تفاصيل المباراة دلوقتي.</div>`;
   else{
     const rs=detail.rosters||[];
     const anyStart=rs.some(r=>(r.roster||[]).some(p=>p.starter));
-    if(rs.length===2&&anyStart){
+    if(!s365Cur&&rs.length===2&&anyStart){
       h+=`<div class="card"><div class="chd">التشكيلة</div><div class="xi">`+rs.map(r=>{
         const st=(r.roster||[]).filter(p=>p.starter);
         return `<div class="col"><h4>${esc(ar(r.team&&r.team.displayName||""))} · ${esc(r.formation||"")}</h4><p>${st.map(p=>esc(trName(p.athlete&&p.athlete.displayName||""))+"<i>"+posAr(p.position&&p.position.abbreviation)+"</i>").join("<br>")}</p></div>`;
       }).join("")+`</div></div>`;
     }
-    else if(rs.length===2)h+=`<div class="banner">التشكيلة لسه مش معلنة للمباراة دي. المصدر بينشرها عادة قبل الضربة بحوالي ساعة.</div>`;
+    else if(!s365Cur&&rs.length===2)h+=`<div class="banner">التشكيلة لسه مش معلنة للمباراة دي. المصدر بينشرها عادة قبل الضربة بحوالي ساعة.</div>`;
     const ke=(detail.keyEvents||[]).filter(k=>k.type&&!["kickoff","halftime","start-2nd-half","end-regular-time","full-time","start-delay","end-delay"].includes(k.type.type)||k.scoringPlay);
     if(ke.length){h+=`<div class="card"><div class="chd">أحداث المباراة</div>`+ke.map(k=>{
       const t=k.type.type;const p=(k.participants||[]).map(x=>x.athlete&&x.athlete.displayName).filter(Boolean).map(trName);
@@ -528,6 +528,7 @@ function renderMatchSheet(){
       if(rows)h+=`<div class="card"><div class="chd">الإحصائيات</div>${rows}</div>`;
     }
   }
+  h+=s365MatchCard(e);
   h+=`<div class="foot">المصدر: ${e.src==="espn"?"إي إس بي إن":"ذا سبورتس دي بي"}</div>`;
   openSheet(h);
   if(e.src==="espn"){$$("#sheetInner .big .t").forEach((el,i)=>el.onclick=()=>openClub(i===0?e.h.id:e.a.id));fillMatchPoints(e)}
@@ -545,7 +546,6 @@ async function fillMatchPoints(e){
     $("#mPts").innerHTML=`<div class="kv"><span>${esc(ar(e.h.name))}</span><b>${a?`المركز ${a.rank} · ${a.pts} نقطة`:"—"}</b></div><div class="kv"><span>${esc(ar(e.a.name))}</span><b>${b?`المركز ${b.rank} · ${b.pts} نقطة`:"—"}</b></div>`;
   }catch(x){if($("#mPts"))$("#mPts").innerHTML='<div class="kv"><span>تعذّر تحميل الترتيب</span><b></b></div>'}
 }
-
 /* ================= filters ================= */
 function openFilters(){
   const comps=LEAGUES.map(l=>`<option value="${l.k}" ${state.league===l.k?"selected":""}>${esc(l.n)}</option>`).join("");
@@ -662,13 +662,7 @@ async function openClub(id){
   }
   const ath=(roster&&roster.athletes)||[];
   const injured=ath.filter(a=>{const st=a.status&&a.status.type;return (a.injuries&&a.injuries.length)||(st&&!/^active$/i.test(st))});
-  h+=`<div class="card"><div class="chd">الغيابات والإصابات</div>`;
-  if(injured.length){
-    h+=injured.map(a=>`<div class="row"><div class="t"><b>${esc(trName(a.displayName))}</b><small>${esc((a.position&&a.position.abbreviation)||"")}${a.injuries&&a.injuries[0]&&a.injuries[0].status?` · ${esc(a.injuries[0].status)}`:""}</small></div></div>`).join("");
-  }else{
-    h+=`<div class="adh"><p style="font-size:13px;color:var(--muted)">مصادر مجانية مش بتعلن إصابات الأندية. إي إس بي إن بيرجّع قائمة الفريق كلها بحالة «متاح» من غير تفاصيل إصابة، وذا سبورتس دي بي مفيهاش بيانات إصابات. عشان كده التطبيق مش بيعرض إصابات بدل ما يخترعها.</p></div>`;
-  }
-  h+=`</div>`;
+  h+=`<div class="card"><div class="chd">الغيابات والإصابات</div><div id="clubAbs"><div class="kv"><span>بيتحمّل…</span><b></b></div></div></div>`;
   if(ath.length){
     h+=`<div class="card"><div class="chd">قائمة الفريق<span class="sp">${ath.length} لاعب</span></div>`;
     if(ts&&ts.players&&ts.players.length)h+=`<div class="kv"><span>مصدر تاني</span><b style="font-size:12px;text-align:left">ذا سبورتس دي بي: ${ts.players.length} لاعب متاحين في النسخة المجانية</b></div>`;
@@ -696,6 +690,7 @@ async function openClub(id){
       </div>`;
     }
     $("#clubFix").innerHTML=fix;
+    fillClubAbs(c.league,next[0]||past[0],c.name);
     const showXI=async(eid,label)=>{
       openSheet(shHead(label)+'<div id="xiBody"><div class="skel"></div></div>');
       try{
@@ -711,7 +706,7 @@ async function openClub(id){
     };
     if($("#xiNext"))$("#xiNext").onclick=()=>showXI(next[0].eid,"تشكيلة المباراة الجاية");
     if($("#xiLast"))$("#xiLast").onclick=()=>showXI(past[0].eid,"تشكيلة آخر مباراة");
-  }catch(e){$("#clubFix").innerHTML=`<div class="banner err">تعذّر تحميل مباريات النادي دلوقتي.</div>`}
+  }catch(e){$("#clubFix").innerHTML=`<div class="banner err">تعذّر تحميل مباريات النادي دلوقتي.</div>`;if($("#clubAbs"))$("#clubAbs").innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">تعذّر تحميل الغيابات دلوقتي.</p></div>'}
 }
 
 /* ================= competitions ================= */
@@ -759,7 +754,6 @@ async function renderTable(){
     return `<div class="rank"><div class="p ${cls}">${r}</div><img src="${esc(e.logo)}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(ar(e.name))}</div>${mv}<div class="pt">${e.pts}</div></div>`}).join("");
   $("#tableFoot").textContent="الترتيب من إي إس بي إن · بيتحدّث كل تلات ساعات · النقطة = نقاط الفريق في المسابقة";
 }
-
 /* ================= adhkar ================= */
 const ADHKAR=[
  {t:"أذكار الصباح",items:[
@@ -877,6 +871,136 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
   setInterval(()=>{const live=state.events.some(e=>e.state==="in");if(!document.hidden&&(live||Date.now()-state.lastOk>18e4))loadDay()},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-state.lastOk>6e4)loadDay()});
 })();
+/* ================= 365Scores: lineups + absences ================= */
+const S365_COMPS={"eng.1":7,"esp.1":11,"ita.1":17,"ger.1":25,"fra.1":35,"uefa.champions":572,"ksa.1":649,"egy.1":552,"lby.1":559};
+const S365_BASE="https://webws.365scores.com/web";
+const S365_CACHE={};
+const S365_ST={Starting:"أساسي",Substitute:"بديل",Missing:"غايب",Doubtful:"مشكوك في مشاركته",Management:"جهاز فني"};
+const S365_MON={"january":"يناير","february":"فبراير","march":"مارس","april":"أبريل","may":"مايو","june":"يونيو","july":"يوليو","august":"أغسطس","september":"سبتمبر","october":"أكتوبر","november":"نوفمبر","december":"ديسمبر"};
+function s365Norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function s365MDY(d){const x=new Date(d);return String(x.getMonth()+1).padStart(2,"0")+"/"+String(x.getDate()).padStart(2,"0")+"/"+x.getFullYear()}
+function s365Same(a,b){
+  if(!a||!b)return false;
+  if(a===b)return true;
+  const A=a.split(" "),B=b.split(" ");
+  const common=A.filter(w=>B.includes(w)&&w.length>3);
+  return common.length>0&&(a.includes(b)||b.includes(a)||common.length>=2);
+}
+async function s365Games(cid,d){
+  const key="g"+cid+s365MDY(d);
+  const c=S365_CACHE[key];
+  if(c&&Date.now()-c.at<9e5)return c.games;
+  let games=[];
+  try{const r=await getJSON(`${S365_BASE}/games/?competitions=${cid}&startDate=${s365MDY(d)}&endDate=${s365MDY(d)}&appTypeId=5&langId=1`,14000);games=r.games||[]}catch(x){}
+  if(!games.length){try{const r=await getJSON(`${S365_BASE}/games/?competitions=${cid}&appTypeId=5&langId=1`,14000);games=r.games||[]}catch(x){}}
+  S365_CACHE[key]={at:Date.now(),games:games};
+  return games;
+}
+async function s365FindGame(league,date,hName,aName){
+  const cid=S365_COMPS[league];
+  if(!cid)return null;
+  const games=await s365Games(cid,date);
+  const nh=s365Norm(hName),na=s365Norm(aName);
+  let hit=games.find(g=>{const h=s365Norm(g.homeCompetitor&&g.homeCompetitor.name),a=s365Norm(g.awayCompetitor&&g.awayCompetitor.name);return s365Same(h,nh)&&s365Same(a,na)});
+  if(!hit)hit=games.find(g=>{const h=s365Norm(g.homeCompetitor&&g.homeCompetitor.name),a=s365Norm(g.awayCompetitor&&g.awayCompetitor.name);return s365Same(h,nh)||s365Same(a,na)});
+  return hit?hit.id:null;
+}
+function s365Side(c,names){
+  const L=c&&c.lineups;if(!L)return null;
+  const mem=(L.members||[]).map(m=>({name:names[m.id]||"",st:m.statusText||"",pos:(m.position&&m.position.name)||"",role:(m.formation&&m.formation.name)||"",susp:(m.suspension&&m.suspension.name)||"",ret:(m.injury&&m.injury.expectedReturn)||""})).filter(m=>m.name);
+  if(!mem.length)return null;
+  return {status:L.status||"",formation:L.formation||"",mem:mem};
+}
+async function s365Detail(gid){
+  const key="d"+gid;
+  const c=S365_CACHE[key];
+  if(c&&Date.now()-c.at<6e5)return c.data;
+  try{
+    const r=await getJSON(`${S365_BASE}/game/?gameId=${gid}&appTypeId=5&langId=27`,14000);
+    const g=r&&r.game;if(!g)return null;
+    const names={};(g.members||[]).forEach(m=>{if(m&&m.id!=null)names[m.id]=m.name});
+    const data={home:s365Side(g.homeCompetitor,names),away:s365Side(g.awayCompetitor,names),state:g.statusText||""};
+    if(!data.home&&!data.away)return null;
+    S365_CACHE[key]={at:Date.now(),data:data};
+    return data;
+  }catch(x){return null}
+}
+function s365Ret(en){
+  if(!en)return "";
+  const s=String(en).toLowerCase();
+  const mon=Object.keys(S365_MON).find(m=>s.indexOf(m)>=0);
+  if(!mon)return "";
+  const when=/early/.test(s)?"أول":/mid/.test(s)?"منتصف":/late|end/.test(s)?"آخر":"";
+  return when?`${when} ${S365_MON[mon]}`:S365_MON[mon];
+}
+function s365Reason(m){
+  if(m.st==="Management")return "جهاز فني";
+  if(m.susp)return m.susp;
+  if(m.ret)return "إصابة · رجوع متوقع "+s365Ret(m.ret);
+  if(m.st==="Doubtful")return "مشكوك في مشاركته";
+  return "غياب";
+}
+let s365Cur=null,s365CurId=null;
+async function loadS365Match(e){
+  s365Cur=null;s365CurId=e.id;
+  try{
+    const gid=await s365FindGame(e.league,e.date,e.h.name,e.a.name);
+    if(!gid)return;
+    const d=await s365Detail(gid);
+    if(!d)return;
+    if(!curMatch||curMatch.id!==e.id)return;
+    s365Cur=d;renderMatchSheet();
+  }catch(x){}
+}
+function s365XICol(side,teamName){
+  const st=side.mem.filter(m=>m.st==="Starting"&&m.role!=="المدرب");
+  const coach=side.mem.find(m=>m.st==="Management");
+  if(!st.length)return "";
+  return `<div class="col"><h4>${esc(teamName)} · ${esc(side.formation||"")}</h4><p>${st.map(m=>esc(m.name)+"<i>"+esc(m.role||m.pos)+"</i>").join("<br>")}${coach?`<br><span style="color:var(--muted)">المدرب: ${esc(coach.name)}</span>`:""}</p></div>`;
+}
+function s365MatchCard(e){
+  if(!s365Cur)return "";
+  const h=s365Cur.home,a=s365Cur.away;
+  const sure=(h&&h.status&&/^$|مؤكد|Confirmed/.test(h.status))||(a&&a.status&&/^$|مؤكد|Confirmed/.test(a.status));
+  let out="";
+  if((h&&h.mem.some(m=>m.st==="Starting"))||(a&&a.mem.some(m=>m.st==="Starting"))){
+    out+=`<div class="card"><div class="chd">التشكيلة<span class="sp">${sure?"مؤكدة":"تشكيل متوقع"}</span></div><div class="xi">${h?s365XICol(h,ar(e.h.name)):""}${a?s365XICol(a,ar(e.a.name)):""}</div></div>`;
+    const subs=[];
+    if(h)h.mem.filter(m=>m.st==="Substitute").forEach(m=>subs.push(ar(e.h.name)+": "+m.name));
+    if(a)a.mem.filter(m=>m.st==="Substitute").forEach(m=>subs.push(ar(e.a.name)+": "+m.name));
+    if(subs.length)out+=`<div class="card"><div class="chd">البدلاء<span class="sp">${subs.length}</span></div><div class="adh"><p style="font-size:13px;line-height:1.9">${subs.map(esc).join("<br>")}</p></div></div>`;
+  }
+  const abs=[];
+  if(h)h.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful").forEach(m=>abs.push({team:ar(e.h.name),m:m}));
+  if(a)a.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful").forEach(m=>abs.push({team:ar(e.a.name),m:m}));
+  if(abs.length){
+    out+=`<div class="card"><div class="chd">الغيابات والمشكوك فيهم<span class="sp">${abs.length}</span></div>`+abs.map(x=>`<div class="row"><div class="t"><b>${esc(x.m.name)}</b><small>${esc(x.team)} · ${esc(S365_ST[x.m.st]||x.m.st)} · ${esc(s365Reason(x.m))}</small></div></div>`).join("")+`</div>`;
+  }
+  if(out)out+=`<div class="foot" style="padding:6px">التشكيلة والغيابات من مصدر رياضي مستقل</div>`;
+  return out;
+}
+async function fillClubAbs(league,ev,clubName){
+  const el=$("#clubAbs");if(!el||!ev)return;
+  try{
+    const gid=await s365FindGame(league,ev.date,ev.h.name,ev.a.name);
+    if(!gid){el.innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">مفيش قائمة غيابات معلنة للمباراة الجاية من المصدر المتاح. الغيابات بتظهر هنا أول ما المصدر ينشرها قبل المباراة.</p></div>';return}
+    const d=await s365Detail(gid);if(!$("#clubAbs"))return;
+    if(!d){el.innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">المصدر مش بيرد دلوقتي. جرّب تفتح النادي تاني بعد شوية.</p></div>';return}
+    const mine=s365Same(s365Norm(ev.h.name),s365Norm(clubName))?d.home:d.away;
+    const other=s365Same(s365Norm(ev.h.name),s365Norm(clubName))?d.away:d.home;
+    const abs=mine?mine.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful"):[];
+    let h="";
+    if(abs.length){
+      h+=abs.map(m=>`<div class="row"><div class="t"><b>${esc(m.name)}</b><small>${esc(S365_ST[m.st]||m.st)} · ${esc(s365Reason(m))}</small></div></div>`).join("");
+      h+=`<div class="foot" style="padding:6px">الغيابات من مصدر رياضي مستقل · مباراة ${esc(fDay(ev.date))}</div>`;
+    }else{
+      h+='<div class="adh"><p style="font-size:13px;color:var(--muted)">المصدر مش ناشر غيابات للفريق ده في مباراته الجاية لحد دلوقتي. التطبيق مش بيعرض غيابات من عنده.</p></div>';
+    }
+    const otherAbs=other?other.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful"):[];
+    if(otherAbs.length)h+=`<div class="kv"><span>غيابات الفريق التاني</span><b>${otherAbs.length} لاعب</b></div>`;
+    el.innerHTML=h;
+  }catch(x){if($("#clubAbs"))$("#clubAbs").innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">تعذّر تحميل الغيابات دلوقتي.</p></div>'}
+}
 
 </script>
 </body>
