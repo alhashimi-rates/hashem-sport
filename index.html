@@ -299,6 +299,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -2156,20 +2157,52 @@ setInterval(()=>{if(!document.hidden&&$("#p-news").classList.contains("on")&&Dat
 boot();
 setTimeout(()=>trDom(document.body),400);
 setTimeout(()=>trDom(document.body),2000);
-/* ================= social: predictions + comments (Supabase) ================= */
+/* ================= social: predictions + comments (Supabase, server-enforced) ================= */
 const SB_URL="https://ugnxtemsflyfcqqebsmd.supabase.co/rest/v1";
+const SB_AUTH="https://ugnxtemsflyfcqqebsmd.supabase.co/auth/v1";
 const SB_KEY="sb_publishable_pPEJNxY4-PI-1119QJ4yCg_VzY59kDN";
-function sbH(extra){return Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},extra||{})}
-async function sbGet(path){const r=await fetch(SB_URL+path,{headers:sbH()});if(!r.ok)throw new Error("sb"+r.status);return r.json()}
-async function sbPost(path,body,pref){const r=await fetch(SB_URL+path,{method:"POST",headers:sbH({"Prefer":pref||"return=representation"}),body:JSON.stringify(body)});if(!r.ok)throw new Error("sb"+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
-async function sbPatch(path,body){const r=await fetch(SB_URL+path,{method:"PATCH",headers:sbH({"Prefer":"return=minimal"}),body:JSON.stringify(body)});if(!r.ok)throw new Error("sb"+r.status);return true}
-async function sbDel(path){const r=await fetch(SB_URL+path,{method:"DELETE",headers:sbH({"Prefer":"return=minimal"})});if(!r.ok)throw new Error("sb"+r.status);return true}
-function socUser(){
-let u=null;try{u=JSON.parse(localStorage.getItem("hs_soc_user")||"null")}catch(e){}
-if(!u||!u.id){u={id:"u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36),name:""};socSave(u)}
-return u;
+function socSess(){try{return JSON.parse(localStorage.getItem("hs_sb_sess")||"null")}catch(e){return null}}
+function socSetSess(s){try{if(s)localStorage.setItem("hs_sb_sess",JSON.stringify(s));else localStorage.removeItem("hs_sb_sess")}catch(e){}}
+function socName(){try{return JSON.parse(localStorage.getItem("hs_soc_name")||"\"\"")||""}catch(e){return ""}}
+function socSetName(n){try{localStorage.setItem("hs_soc_name",JSON.stringify(n))}catch(e){}}
+async function socSignIn(){
+const s=socSess();
+if(s&&s.token&&s.exp&&Date.now()<s.exp-60000)return s;
+if(s&&s.refresh){
+try{
+const r=await fetch(SB_AUTH+"/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.refresh})});
+if(r.ok){const j=await r.json();const n={uid:j.user.id,token:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};socSetSess(n);return n}
+}catch(e){}
 }
-function socSave(u){try{localStorage.setItem("hs_soc_user",JSON.stringify(u))}catch(e){}}
+const r=await fetch(SB_AUTH+"/signup",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"});
+const j=await r.json();
+if(!j.access_token)throw new Error("no-session");
+const n={uid:j.user.id,token:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};
+socSetSess(n);return n;
+}
+async function sbReq(path,opts){
+let s=await socSignIn();
+const go=t=>fetch(SB_URL+path,Object.assign({},opts||{},{headers:Object.assign({apikey:SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},(opts&&opts.headers)||{})}));
+let r=await go(s.token);
+if(r.status===401){socSetSess(null);s=await socSignIn();r=await go(s.token)}
+if(!r.ok&&r.status!==200&&r.status!==201&&r.status!==204)throw new Error("sb"+r.status);
+const tx=await r.text();
+return tx?JSON.parse(tx):null;
+}
+const sbGet=p=>sbReq(p,{method:"GET"});
+const sbPost=(p,b,pref)=>sbReq(p,{method:"POST",headers:{"Prefer":pref||"return=minimal"},body:JSON.stringify(b)});
+const sbPatch=(p,b)=>sbReq(p,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(b)});
+const sbDel=p=>sbReq(p,{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+let socModCache=null;
+async function socIsMod(){
+if(socModCache!==null)return socModCache;
+try{
+const s=await socSignIn();
+const rows=await sbGet("/moderators?select=user_id");
+socModCache=(rows||[]).some(r=>r.user_id===s.uid);
+}catch(e){socModCache=false}
+return socModCache;
+}
 function socCss(){
 if(document.getElementById("socCss"))return;
 const s=document.createElement("style");s.id="socCss";
@@ -2181,7 +2214,7 @@ s.textContent=`
 #socBox .cmh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted,#9aa)}
 #socBox .cmh b{color:inherit;font-size:14px}
 #socBox .cmb{font-size:15px;line-height:1.5;margin-top:2px;word-break:break-word}
-#socBox .cmx{background:none;border:0;color:inherit;font-size:16px;padding:2px 6px}
+#socBox .cmx{background:none;border:0;color:inherit;font-size:16px;padding:2px 6px;font-family:inherit}
 #socBox .cmf{display:flex;gap:6px;margin-top:10px}
 #socBox .cmf input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line,#2a2a2a);background:rgba(255,255,255,.04);color:inherit;font-family:inherit;font-size:15px}
 #socBox .cmf button{padding:10px 14px;border-radius:10px;border:1px solid var(--gold,#d4af37);background:transparent;color:var(--gold,#d4af37);font-family:inherit;font-size:15px}
@@ -2218,26 +2251,35 @@ if(list)list.onclick=async ev=>{
 const bt=ev.target.closest("[data-del],[data-hide]");if(!bt)return;
 const row=bt.closest(".cm");if(!row)return;
 const cid=row.dataset.cid;if(!cid)return;
-if(bt.dataset.arm!=="1"){bt.dataset.arm="1";bt.textContent=bt.hasAttribute("data-del")?t("تأكيد الحذف؟"):t("تأكيد الإخفاء؟");bt.style.fontSize="12px";return}
-if(bt.hasAttribute("data-del")){
-try{await sbDel(`/comments?id=eq.${encodeURIComponent(cid)}`);socComments(curMatch)}catch(x){alert(t("مش قادر أحذف دلوقتي"))}
-}else{
-try{await sbPatch(`/comments?id=eq.${encodeURIComponent(cid)}`,{hidden:true});socComments(curMatch)}catch(x){alert(t("مش قادر أخفي دلوقتي"))}
+if(bt.dataset.arm!=="1"){
+bt.dataset.arm="1";bt.textContent=t(bt.hasAttribute("data-del")?"تأكيد الحذف؟":"تأكيد الإخفاء؟");bt.style.fontSize="12px";return;
 }
+try{
+if(bt.hasAttribute("data-del")){
+await sbDel(`/comments?id=eq.${encodeURIComponent(cid)}`);
+}else if(bt.dataset.hide==="mod"){
+await sbPatch(`/comments?id=eq.${encodeURIComponent(cid)}`,{hidden:true});
+}else{
+const s=await socSignIn();
+await sbPost("/comment_hides",{comment_id:cid,user_id:s.uid});
+}
+socComments(curMatch);
+}catch(x){alert(t("العملية مش مسموحة دلوقتي"))}
 };
 socFill(curMatch);
 }
 async function socFill(e){
-const u=socUser(),mid=String(e.id);
-sbGet(`/predictions?user_id=eq.${encodeURIComponent(u.id)}&select=points`).then(rows=>{
+const mid=String(e.id);
+socSignIn().then(s=>sbGet(`/predictions?user_id=eq.${encodeURIComponent(s.uid)}&select=points`)).then(rows=>{
 const p=(rows||[]).reduce((a,x)=>a+(x.points||0),0);
 const el=$("#socPts");if(el&&p)el.textContent=p+" "+t("نقطة");
 }).catch(()=>{});
 try{
+const s=await socSignIn();
 const rows=await sbGet(`/predictions?match_id=eq.${encodeURIComponent(mid)}&select=pick,user_id`);
 if(!$("#pickStat"))return;
 const n={home:0,draw:0,away:0};(rows||[]).forEach(r=>{if(n[r.pick]!=null)n[r.pick]++});
-const mine=(rows||[]).find(r=>r.user_id===u.id);
+const mine=(rows||[]).find(r=>r.user_id===s.uid);
 const tot=(rows||[]).length||1;
 $("#pickStat").innerHTML=`<div class="bar"><div class="l"><b>${n.home}</b><span>${esc(t("فوز")+" "+ar(e.h.name))}</span><b>${n.away}</b></div><div class="t"><i style="width:${Math.round(n.home/tot*100)}%"></i><u></u></div></div>
 <div class="kv"><span>${esc(t("تعادل"))}</span><b>${n.draw} · ${(rows||[]).length} ${esc(t("مشارك"))}</b></div>`;
@@ -2247,21 +2289,34 @@ socComments(e);
 }
 async function socComments(e){
 const list=$("#cmList");if(!list)return;
-const u=socUser(),mid=String(e.id);
+const mid=String(e.id);
 try{
-const rows=await sbGet(`/comments?match_id=eq.${encodeURIComponent(mid)}&hidden=eq.false&select=id,user_id,user_name,body&order=created_at.desc&limit=60`);
+const s=await socSignIn();
+const [rows,hides,mod]=await Promise.all([
+sbGet(`/comments?match_id=eq.${encodeURIComponent(mid)}&hidden=eq.false&select=id,user_id,user_name,body&order=created_at.desc&limit=60`),
+sbGet(`/comment_hides?select=comment_id`).catch(()=>[]),
+socIsMod()
+]);
 if(!$("#cmList"))return;
-const c=$("#cmCount");if(c)c.textContent=(rows||[]).length?String(rows.length):"";
-if(!(rows||[]).length){$("#cmList").innerHTML=`<div class="kv"><span>${esc(t("لسه مفيش تعليقات. كن أول واحد."))}</span><b></b></div>`;return}
-$("#cmList").innerHTML=rows.map(r=>`<div class="cm" data-cid="${esc(r.id)}"><div class="cmh"><b>${esc(r.user_name||t("مستخدم"))}</b>${r.user_id===u.id?`<button class="cmx" data-del="1" aria-label="${esc(t("حذف"))}">✕</button>`:`<button class="cmx" data-hide="1" aria-label="${esc(t("إخفاء"))}">⋯</button>`}</div><div class="cmb">${esc(r.body)}</div></div>`).join("");
+const hid=new Set((hides||[]).map(h=>h.comment_id));
+const vis=(rows||[]).filter(r=>!hid.has(r.id));
+const c=$("#cmCount");if(c)c.textContent=vis.length?String(vis.length):"";
+if(!vis.length){$("#cmList").innerHTML=`<div class="kv"><span>${esc(t("لسه مفيش تعليقات. كن أول واحد."))}</span><b></b></div>`;return}
+$("#cmList").innerHTML=vis.map(r=>{
+const own=r.user_id===s.uid;
+const btn=own?`<button class="cmx" data-del="1" aria-label="${esc(t("حذف"))}">✕</button>`
+:`<button class="cmx" data-hide="${mod?"mod":"me"}" aria-label="${esc(t(mod?"إخفاء للكل":"إخفاء عندي"))}">${mod?"✕":"⋯"}</button>`;
+return `<div class="cm" data-cid="${esc(r.id)}"><div class="cmh"><b>${esc(r.user_name||t("مستخدم"))}</b>${btn}</div><div class="cmb">${esc(r.body)}</div></div>`;
+}).join("");
 }catch(x){if($("#cmList"))$("#cmList").innerHTML=`<div class="kv"><span>${esc(t("تعذّر تحميل التعليقات"))}</span><b></b></div>`}
 }
 async function socPick(pk){
 const e=curMatch;if(!e)return;
-const u=socUser();
-if(!u.name){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;u.name=n.slice(0,24);socSave(u)}
+let nm=socName();
+if(!nm){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;nm=n.slice(0,24);socSetName(nm)}
 try{
-await sbPost(`/predictions?on_conflict=match_id,user_id`,{match_id:String(e.id),user_id:u.id,user_name:u.name,pick:pk},"resolution=merge-duplicates,return=minimal");
+const s=await socSignIn();
+await sbPost(`/predictions?on_conflict=match_id,user_id`,{match_id:String(e.id),user_id:s.uid,user_name:nm,pick:pk},"resolution=merge-duplicates,return=minimal");
 socFill(e);
 }catch(x){alert(t("مش قادر أسجل توقعك دلوقتي"))}
 }
@@ -2269,11 +2324,12 @@ async function socSend(){
 const e=curMatch;if(!e)return;
 const inp=$("#cmInput");if(!inp)return;
 const body=(inp.value||"").trim();if(!body)return;
-const u=socUser();
-if(!u.name){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;u.name=n.slice(0,24);socSave(u)}
+let nm=socName();
+if(!nm){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;nm=n.slice(0,24);socSetName(nm)}
 inp.value="";
 try{
-await sbPost(`/comments`,{match_id:String(e.id),user_id:u.id,user_name:u.name,body:body.slice(0,300)},"return=minimal");
+const s=await socSignIn();
+await sbPost("/comments",{match_id:String(e.id),user_id:s.uid,user_name:nm,body:body.slice(0,300)});
 socComments(e);
 }catch(x){inp.value=body;alert(t("مش قادر أبعت التعليق دلوقتي"))}
 }
@@ -2284,7 +2340,7 @@ if(!e||e.state!=="post"||e.h.score==null||e.a.score==null)return;
 const res=e.h.score>e.a.score?"home":(e.h.score<e.a.score?"away":"draw");
 const rows=await sbGet(`/predictions?match_id=eq.${encodeURIComponent(String(e.id))}&settled=eq.false&select=id,pick`);
 for(const r of (rows||[])){
-await sbPatch(`/predictions?id=eq.${encodeURIComponent(r.id)}`,{settled:true,points:r.pick===res?3:0});
+try{await sbPatch(`/predictions?id=eq.${encodeURIComponent(r.id)}`,{settled:true,points:r.pick===res?3:0})}catch(x){}
 }
 }catch(x){}
 }
