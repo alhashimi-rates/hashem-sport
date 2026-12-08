@@ -298,6 +298,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1352,10 +1353,11 @@ if(g&&g.game)info=g.game;
 if(!$("#mExtra"))return;
 let h="";
 if(info){
-if(info.roundName)h+=`<div class="kv"><span>${t("الدور")}</span><b>${esc(info.roundName)}</b></div>`;
+const rn=String(info.roundName||"").trim();
+if(rn&&rn!=="الجولة"&&rn!=="جولة")h+=`<div class="kv"><span>${t("الدور")}</span><b>${esc(rn)}</b></div>`;
 const off=(info.officials||[])[0];
 if(off&&off.name)h+=`<div class="kv"><span>${t("الحكم")}</span><b><span data-ref="${esc(off.name)}" style="text-decoration:underline">${esc(off.name)}</span></b></div>`;
-if(info.venue&&info.venue.name)h+=`<div class="kv"><span>${t("الملعب")}</span><b><span data-ven="${esc(info.venue.name)}" style="text-decoration:underline">${esc(info.venue.name)}</span>${info.venue.capacity?` · <span dir="ltr">${esc(String(info.venue.capacity))}</span>`:""}</b></div>`;
+if(info.venue&&info.venue.name&&!(curMatch&&curMatch.venue))h+=`<div class="kv"><span>${t("الملعب")}</span><b><span data-ven="${esc(info.venue.name)}" style="text-decoration:underline">${esc(info.venue.name)}</span>${info.venue.capacity?` · <span dir="ltr">${esc(String(info.venue.capacity))}</span>`:""}</b></div>`;
 }
 if(!h)h=`<div class="kv"><span>${t("بيانات إضافية")}</span><b style="font-size:14px;color:var(--muted)">${t("المصدر مش ناشر تفاصيل أكتر للمباراة دي")}</b></div>`;
 el.innerHTML=`<div class="card"><div class="chd">${t("تفاصيل المباراة")}</div>${h}</div>`;
@@ -1523,11 +1525,10 @@ const hs=e.state==="pre"?fTime(e.date):`${e.h.score??0} - ${e.a.score??0}`;
 const stl=e.state==="pre"?fDay(e.date):live?(e.sname==="STATUS_HALFTIME"?"استراحة":(e.clock||"مباشر")):"انتهت";
 let h=shHead(`<span data-lg="${esc(e.league)}">${esc(lg.n)}</span>`,`<button class="ib ${fav?"":"mint"}" id="favBtn" aria-label="مفضلة" style="color:${fav?"var(--gold)":"inherit"}">${fav?"★":"☆"}</button>`);
 h+=`<div class="big"><div class="t">${e.h.logo?`<img src="${esc(e.h.logo)}" alt="">`:""}${esc(ar(e.h.name))}</div><div class="bs">${hs}<small class="${live?"live":""}">${esc(stl)}</small></div><div class="t">${e.a.logo?`<img src="${esc(e.a.logo)}" alt="">`:""}${esc(ar(e.a.name))}</div></div>`;
-const cc=(typeof compCarrier==="function")?compCarrier(e.league):null;
 const tv=lg.tv||"";
 h+=`<div class="card">
 ${typeof chRow==="function"?chRow(e):`<div class="kv"><span>القناة</span><b>غير معروفة</b></div>`}
-<div class="kv"><span>ناقل البطولة</span><b>${cc?`<span data-chx="${esc(cc.ch)}" style="text-decoration:underline">${esc(cc.ch)}</span> <small style="color:var(--muted)">(${cc.n} من ${cc.tot} مباريات النهاردة)</small>`:(tv?`<span data-lg="${esc(e.league)}" style="text-decoration:underline">${esc(tv)}</span>`:`<span style="font-size:14px;color:var(--muted)">${t("مش مذكور في الجداول المتاحة")}</span>`)}</b></div>
+${tv?`<div class="kv"><span>ناقل البطولة</span><b><span data-lg="${esc(e.league)}" style="text-decoration:underline">${esc(tv)}</span></b></div>`:""}
 <div class="kv"><span>التوقيت</span><b>${esc(fDay(e.date))} · ${fTime(e.date)}</b></div>
 ${e.venue?`<div class="kv"><span>الملعب</span><b><span data-ven="${esc(trName(e.venue))}" data-tid="${esc(e.h.id||"")}" data-lgv="${esc(e.league)}" style="text-decoration:underline">${esc(trName(e.venue))}</span></b></div>`:""}
 </div>`;
