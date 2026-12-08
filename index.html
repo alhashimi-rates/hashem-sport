@@ -269,6 +269,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -433,7 +434,7 @@ const TR_EN={
 "البيانات الأساسية":"Basic info",
 "الاسم":"Name",
 "الاسم بالإنجليزي":"Name in English",
-"المركز":"Position",
+"مركز اللعب":"Playing position",
 "الجنسية":"Nationality",
 "تاريخ الميلاد":"Date of birth",
 "السن":"Age",
@@ -441,7 +442,7 @@ const TR_EN={
 "غير متاح":"Not available",
 "النادي الحالي":"Current club",
 "المسيرة":"Career",
-"البطولات":"Honours",
+"الألقاب والبطولات":"Honours",
 "آخر لقب دوري في السجل":"Last league title on record",
 "المسيرة والبطولات مش متاحة للاعب ده من مصدر مجاني موثوق. اللي فوق ده من بيانات المباريات بس.":"Career and honours are not available for this player from a reliable free source. What is above comes from match data only.",
 "المصدر: مصدر المباريات":"Source: match data",
@@ -449,10 +450,7 @@ const TR_EN={
 "مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.":"No career is recorded for this player on Wikidata.",
 "مفيش بطولات مسجلة للاعب ده في ويكي بيانات.":"No honours are recorded for this player on Wikidata.",
 "المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات":"Career and honours from Wikidata (Wikipedia) · player data from match data",
-"لاعب":"Player",
 "تعذّر تحميل بيانات اللاعب دلوقتي. جرّب تفتحه تاني بعد شوية.":"Could not load this player's data right now. Try opening it again in a moment.",
-"الملعب":"Stadium",
-"المدرب":"Coach",
 "البلد":"Country",
 "بطولات النادي":"Club honours",
 "مفيش بطولات مسجلة للنادي ده في المصدر المجاني.":"No honours are recorded for this club in the free source.",
@@ -483,7 +481,6 @@ const TR_EN={
 "ضيف بطولة من تاب المسابقات":"add a competition from the competitions tab",
 "القناة":"Channel","غير معروفة":"unknown","غير معروف":"unknown","ناقل البطولة":"Competition broadcaster","الملعب":"Stadium",
 "الترتيب والنقاط":"Standings and points","المركز":"Position","النقاط":"Points","التشكيلة":"Line-up","البدلاء":"Substitutes",
-"المدرب":"Coach","أحداث المباراة":"Match events","استراحة":"Half time","انتهت":"Full time","مباشر":"Live",
 "الغيابات والمشكوك فيهم":"Absences and doubts","إصابة":"Injury","إيقاف":"Suspension","مشكوك في مشاركته":"Doubtful",
 "غايب":"Out","عقوبة تأديبية":"Disciplinary","بطاقة حمراء":"Red card","بطاقة صفراء":"Yellow card","جهاز فني":"Staff",
 "أساسي":"Starter","بديل":"Substitute","حارس":"Goalkeeper","دفاع":"Defender","وسط":"Midfielder","مهاجم":"Forward",
@@ -526,7 +523,7 @@ const TR_FR={
 "البيانات الأساسية":"Infos de base",
 "الاسم":"Nom",
 "الاسم بالإنجليزي":"Nom en anglais",
-"المركز":"Poste",
+"مركز اللعب":"Playing position",
 "الجنسية":"Nationalité",
 "تاريخ الميلاد":"Date de naissance",
 "السن":"Âge",
@@ -534,7 +531,7 @@ const TR_FR={
 "غير متاح":"Non disponible",
 "النادي الحالي":"Club actuel",
 "المسيرة":"Carrière",
-"البطولات":"Palmarès",
+"الألقاب والبطولات":"Palmarès",
 "آخر لقب دوري في السجل":"Dernier titre de champion enregistré",
 "المسيرة والبطولات مش متاحة للاعب ده من مصدر مجاني موثوق. اللي فوق ده من بيانات المباريات بس.":"La carrière et le palmarès ne sont pas disponibles pour ce joueur via une source gratuite fiable. Ce qui précède vient uniquement des données de match.",
 "المصدر: مصدر المباريات":"Source : données de match",
@@ -542,10 +539,7 @@ const TR_FR={
 "مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.":"Aucune carrière enregistrée pour ce joueur sur Wikidata.",
 "مفيش بطولات مسجلة للاعب ده في ويكي بيانات.":"Aucun palmarès enregistré pour ce joueur sur Wikidata.",
 "المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات":"Carrière et palmarès issus de Wikidata (Wikipédia) · données du joueur issues des données de match",
-"لاعب":"Joueur",
 "تعذّر تحميل بيانات اللاعب دلوقتي. جرّب تفتحه تاني بعد شوية.":"Impossible de charger les données de ce joueur pour le moment. Réessayez dans un instant.",
-"الملعب":"Stade",
-"المدرب":"Entraîneur",
 "البلد":"Pays",
 "بطولات النادي":"Palmarès du club",
 "مفيش بطولات مسجلة للنادي ده في المصدر المجاني.":"Aucun palmarès enregistré pour ce club dans la source gratuite.",
@@ -576,7 +570,6 @@ const TR_FR={
 "ضيف بطولة من تاب المسابقات":"ajoutez une compétition depuis l'onglet compétitions",
 "القناة":"Chaîne","غير معروفة":"inconnue","غير معروف":"inconnu","ناقل البطولة":"Diffuseur de la compétition","الملعب":"Stade",
 "الترتيب والنقاط":"Classement et points","المركز":"Place","النقاط":"Points","التشكيلة":"Composition","البدلاء":"Remplaçants",
-"المدرب":"Entraîneur","أحداث المباراة":"Faits du match","استراحة":"Mi-temps","انتهت":"Terminé","مباشر":"En direct",
 "الغيابات والمشكوك فيهم":"Absents et incertains","إصابة":"Blessure","إيقاف":"Suspension","مشكوك في مشاركته":"Incertain",
 "غايب":"Absent","عقوبة تأديبية":"Disciplinaire","بطاقة حمراء":"Carton rouge","بطاقة صفراء":"Carton jaune","جهاز فني":"Staff",
 "أساسي":"Titulaire","بديل":"Remplaçant","حارس":"Gardien","دفاع":"Défenseur","وسط":"Milieu","مهاجم":"Attaquant",
@@ -620,7 +613,7 @@ const TR_ES={
 "البيانات الأساسية":"Datos básicos",
 "الاسم":"Nombre",
 "الاسم بالإنجليزي":"Nombre en inglés",
-"المركز":"Posición",
+"مركز اللعب":"Demarcación",
 "الجنسية":"Nacionalidad",
 "تاريخ الميلاد":"Fecha de nacimiento",
 "السن":"Edad",
@@ -628,7 +621,7 @@ const TR_ES={
 "غير متاح":"No disponible",
 "النادي الحالي":"Club actual",
 "المسيرة":"Trayectoria",
-"البطولات":"Palmarés",
+"الألقاب والبطولات":"Palmarés",
 "آخر لقب دوري في السجل":"Último título de liga registrado",
 "المسيرة والبطولات مش متاحة للاعب ده من مصدر مجاني موثوق. اللي فوق ده من بيانات المباريات بس.":"La trayectoria y el palmarés no están disponibles para este jugador en una fuente gratuita fiable. Lo de arriba viene solo de los datos de los partidos.",
 "المصدر: مصدر المباريات":"Fuente: datos de los partidos",
@@ -636,10 +629,7 @@ const TR_ES={
 "مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.":"No hay trayectoria registrada para este jugador en Wikidata.",
 "مفيش بطولات مسجلة للاعب ده في ويكي بيانات.":"No hay palmarés registrado para este jugador en Wikidata.",
 "المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات":"Trayectoria y palmarés de Wikidata (Wikipedia) · datos del jugador de los datos de los partidos",
-"لاعب":"Jugador",
 "تعذّر تحميل بيانات اللاعب دلوقتي. جرّب تفتحه تاني بعد شوية.":"No se pudieron cargar los datos de este jugador ahora. Inténtalo de nuevo en un momento.",
-"الملعب":"Estadio",
-"المدرب":"Entrenador",
 "البلد":"País",
 "بطولات النادي":"Palmarés del club",
 "مفيش بطولات مسجلة للنادي ده في المصدر المجاني.":"No hay palmarés registrado para este club en la fuente gratuita.",
@@ -670,7 +660,6 @@ const TR_ES={
 "ضيف بطولة من تاب المسابقات":"añade una competición desde la pestaña competiciones",
 "القناة":"Canal","غير معروفة":"desconocido","غير معروف":"desconocido","ناقل البطولة":"Emisora de la competición","الملعب":"Estadio",
 "الترتيب والنقاط":"Clasificación y puntos","المركز":"Puesto","النقاط":"Puntos","التشكيلة":"Alineación","البدلاء":"Suplentes",
-"المدرب":"Entrenador","أحداث المباراة":"Eventos del partido","استراحة":"Descanso","انتهت":"Final","مباشر":"En directo",
 "الغيابات والمشكوك فيهم":"Bajas y dudas","إصابة":"Lesión","إيقاف":"Sanción","مشكوك في مشاركته":"Duda",
 "غايب":"Baja","عقوبة تأديبية":"Disciplinaria","بطاقة حمراء":"Tarjeta roja","بطاقة صفراء":"Tarjeta amarilla","جهاز فني":"Cuerpo técnico",
 "أساسي":"Titular","بديل":"Suplente","حارس":"Portero","دفاع":"Defensa","وسط":"Centrocampista","مهاجم":"Delantero",
@@ -713,7 +702,7 @@ const TR_TR={
 "البيانات الأساسية":"Temel bilgiler",
 "الاسم":"Ad",
 "الاسم بالإنجليزي":"İngilizce adı",
-"المركز":"Pozisyon",
+"مركز اللعب":"Demarcación",
 "الجنسية":"Uyruk",
 "تاريخ الميلاد":"Doğum tarihi",
 "السن":"Yaş",
@@ -721,7 +710,7 @@ const TR_TR={
 "غير متاح":"Mevcut değil",
 "النادي الحالي":"Güncel kulüp",
 "المسيرة":"Kariyer",
-"البطولات":"Kupalar",
+"الألقاب والبطولات":"Kupalar",
 "آخر لقب دوري في السجل":"Kayıtlı son lig şampiyonluğu",
 "المسيرة والبطولات مش متاحة للاعب ده من مصدر مجاني موثوق. اللي فوق ده من بيانات المباريات بس.":"Bu oyuncunun kariyeri ve kupaları güvenilir ücretsiz bir kaynakta yok. Yukarıdakiler yalnızca maç verilerinden.",
 "المصدر: مصدر المباريات":"Kaynak: maç verileri",
@@ -729,10 +718,7 @@ const TR_TR={
 "مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.":"Bu oyuncu için Wikidata'da kariyer kaydı yok.",
 "مفيش بطولات مسجلة للاعب ده في ويكي بيانات.":"Bu oyuncu için Wikidata'da kupa kaydı yok.",
 "المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات":"Kariyer ve kupalar Wikidata'dan (Vikipedi) · oyuncu verileri maç verilerinden",
-"لاعب":"Oyuncu",
 "تعذّر تحميل بيانات اللاعب دلوقتي. جرّب تفتحه تاني بعد شوية.":"Bu oyuncunun verileri şu anda yüklenemedi. Birazdan tekrar dene.",
-"الملعب":"Stadyum",
-"المدرب":"Teknik direktör",
 "البلد":"Ülke",
 "بطولات النادي":"Kulüp kupaları",
 "مفيش بطولات مسجلة للنادي ده في المصدر المجاني.":"Bu kulüp için ücretsiz kaynakta kupa kaydı yok.",
@@ -763,7 +749,6 @@ const TR_TR={
 "ضيف بطولة من تاب المسابقات":"turnuvalar sekmesinden turnuva ekle",
 "القناة":"Kanal","غير معروفة":"bilinmiyor","غير معروف":"bilinmiyor","ناقل البطولة":"Turnuva yayıncısı","الملعب":"Stadyum",
 "الترتيب والنقاط":"Puan durumu ve puanlar","المركز":"Sıra","النقاط":"Puan","التشكيلة":"Kadro","البدلاء":"Yedekler",
-"المدرب":"Teknik direktör","أحداث المباراة":"Maç olayları","استراحة":"İlk yarı","انتهت":"Bitti","مباشر":"Canlı",
 "الغيابات والمشكوك فيهم":"Eksikler ve şüpheliler","إصابة":"Sakatlık","إيقاف":"Ceza","مشكوك في مشاركته":"Şüpheli",
 "غايب":"Yok","عقوبة تأديبية":"Disiplin","بطاقة حمراء":"Kırmızı kart","بطاقة صفراء":"Sarı kart","جهاز فني":"Teknik ekip",
 "أساسي":"İlk 11","بديل":"Yedek","حارس":"Kaleci","دفاع":"Defans","وسط":"Orta saha","مهاجم":"Forvet",
@@ -806,7 +791,7 @@ const TR_PT={
 "البيانات الأساسية":"Dados básicos",
 "الاسم":"Nome",
 "الاسم بالإنجليزي":"Nome em inglês",
-"المركز":"Posição",
+"مركز اللعب":"Demarcación",
 "الجنسية":"Nacionalidade",
 "تاريخ الميلاد":"Data de nascimento",
 "السن":"Idade",
@@ -814,7 +799,7 @@ const TR_PT={
 "غير متاح":"Não disponível",
 "النادي الحالي":"Clube atual",
 "المسيرة":"Carreira",
-"البطولات":"Títulos",
+"الألقاب والبطولات":"Títulos",
 "آخر لقب دوري في السجل":"Último título de liga registado",
 "المسيرة والبطولات مش متاحة للاعب ده من مصدر مجاني موثوق. اللي فوق ده من بيانات المباريات بس.":"A carreira e os títulos não estão disponíveis para este jogador numa fonte gratuita fiável. O que está acima vem apenas dos dados dos jogos.",
 "المصدر: مصدر المباريات":"Fonte: dados dos jogos",
@@ -822,10 +807,7 @@ const TR_PT={
 "مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.":"Sem carreira registada para este jogador no Wikidata.",
 "مفيش بطولات مسجلة للاعب ده في ويكي بيانات.":"Sem títulos registados para este jogador no Wikidata.",
 "المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات":"Carreira e títulos do Wikidata (Wikipédia) · dados do jogador dos dados dos jogos",
-"لاعب":"Jogador",
 "تعذّر تحميل بيانات اللاعب دلوقتي. جرّب تفتحه تاني بعد شوية.":"Não foi possível carregar os dados deste jogador agora. Tenta outra vez daqui a pouco.",
-"الملعب":"Estádio",
-"المدرب":"Treinador",
 "البلد":"País",
 "بطولات النادي":"Títulos do clube",
 "مفيش بطولات مسجلة للنادي ده في المصدر المجاني.":"Sem títulos registados para este clube na fonte gratuita.",
@@ -856,7 +838,6 @@ const TR_PT={
 "ضيف بطولة من تاب المسابقات":"adiciona uma competição no separador competições",
 "القناة":"Canal","غير معروفة":"desconhecido","غير معروف":"desconhecido","ناقل البطولة":"Emissora da competição","الملعب":"Estádio",
 "الترتيب والنقاط":"Classificação e pontos","المركز":"Posição","النقاط":"Pontos","التشكيلة":"Onze","البدلاء":"Suplentes",
-"المدرب":"Treinador","أحداث المباراة":"Eventos do jogo","استراحة":"Intervalo","انتهت":"Terminado","مباشر":"Ao vivo",
 "الغيابات والمشكوك فيهم":"Ausências e dúvidas","إصابة":"Lesão","إيقاف":"Suspensão","مشكوك في مشاركته":"Dúvida",
 "غايب":"Ausente","عقوبة تأديبية":"Disciplinar","بطاقة حمراء":"Cartão vermelho","بطاقة صفراء":"Cartão amarelo","جهاز فني":"Equipa técnica",
 "أساسي":"Titular","بديل":"Suplente","حارس":"Guarda-redes","دفاع":"Defesa","وسط":"Médio","مهاجم":"Avançado",
@@ -1073,7 +1054,7 @@ async function wdEnt(qid){
     const d=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims|labels&languages=ar|en&format=json&origin=*`,14000);
     const E=d&&d.entities&&d.entities[qid];if(!E||E.missing!==undefined)return null;
     const cl=E.claims||{};
-    const val=x=>{try{return x.mainsnak.datavalue.value}catch(e){return null}};
+    const val=x=>{try{return (x.mainsnak||x).datavalue.value}catch(e){return null}};
     const tm=x=>{const v=val(x);return v&&v.time?v.time:""};
     const teams=(cl.P54||[]).map(x=>{
       const v=val(x);if(!v||!v.id)return null;
@@ -1217,7 +1198,7 @@ function plBodyHtml(info,w,names,o){
   h+=`<div class="card"><div class="chd">${t_("البيانات الأساسية")}</div>
     <div class="kv"><span>${t_("الاسم")}</span><b>${esc(info.name||o.name||"—")}</b></div>
     ${info.en&&info.en!==info.name?`<div class="kv"><span>${t_("الاسم بالإنجليزي")}</span><b>${esc(info.en)}</b></div>`:""}
-    <div class="kv"><span>${t_("المركز")}</span><b>${esc(info.pos||"—")}</b></div>
+    <div class="kv"><span>${t_("مركز اللعب")}</span><b>${esc(info.pos||"—")}</b></div>
     <div class="kv"><span>${t_("الجنسية")}</span><b>${esc(info.nat||"—")}</b></div>
     <div class="kv"><span>${t_("تاريخ الميلاد")}</span><b>${born?esc(born):t_("غير متاح")}</b></div>
     <div class="kv"><span>${t_("السن")}</span><b>${info.age?esc(String(info.age)+" "+t_("سنة")):t_("غير متاح")}</b></div>
@@ -1251,10 +1232,10 @@ function plBodyHtml(info,w,names,o){
   }
   h+=`</div>`;
   const aw=plAwards(w,names);
-  h+=`<div class="card"><div class="chd">${t_("البطولات")}${aw.length?`<span class="sp">${aw.length}</span>`:""}</div>`;
+  h+=`<div class="card"><div class="chd">${t_("الألقاب والبطولات")}${aw.length?`<span class="sp">${aw.length}</span>`:""}</div>`;
   if(aw.length){
     h+=aw.map(x=>`<div class="kv"><span>${esc(x.label)}${x.teamName?`<small style="display:block;color:var(--muted);font-size:11px">${esc(x.teamName)}</small>`:""}</span><b>${esc(x.years.join(" · "))}</b></div>`).join("");
-    const lgAw=aw.filter(x=>/دوري|league|liga|campeonato|ligue|süper|serie/i.test(x.label)&&!/كأس|cup|copa|coupe|أبطال|champions/i.test(x.label));
+    const lgAw=aw.filter(x=>/دوري|league|liga|campeonato|ligue|süper|serie|premier/i.test(x.label)&&!/كأس|cup|copa|coupe|أبطال|champions|جائزة|حذاء|لاعب|هدف|تشكيلة|ميدالية|مواطن|لقب|award|boot|player|goal|team of|medal/i.test(x.label));
     const best=lgAw.sort((a,b)=>String(b.top).localeCompare(String(a.top)))[0];
     if(best)h+=`<div class="kv"><span>${t_("آخر لقب دوري في السجل")}</span><b>${esc(best.label)}${best.top?" · "+esc(best.top):""}</b></div>`;
   }else{
