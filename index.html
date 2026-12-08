@@ -603,6 +603,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -4445,6 +4446,82 @@ return '<div class="benchrow" data-aid="'+esc(m.aid||'')+'"><div class="bph">'+m
 }).join("");
 return mm2Card(t("الغيابات"),rows,abs.length);
 }
+/* ================= live path: 10s polling, instant render, dedupe, latency log ================= */
+const LIVE={timer:null,last:0,err:0,busy:false,log:[],n:0};
+function livePollMs(){
+const base=10000;
+return LIVE.err?Math.min(60000,base*Math.min(6,LIVE.err+1)):base;
+}
+function liveIds(){
+const out=[];
+(state.events||[]).forEach(function(e){
+if(e.src!=="s365"||!e.g365)return;
+if(e.state==="in"){out.push(e.g365);return}
+if(e.state==="pre"&&e.date){const t=new Date(e.date).getTime();if(t-Date.now()<12*60e3&&t-Date.now()>-3*36e5)out.push(e.g365)}
+});
+if(curMatch&&curMatch.g365&&out.indexOf(curMatch.g365)<0)out.push(curMatch.g365);
+return out;
+}
+function liveSchedule(){
+if(LIVE.timer)clearTimeout(LIVE.timer);
+LIVE.timer=setTimeout(function(){
+LIVE.timer=null;
+if(document.hidden)return;
+livePoll();
+},livePollMs());
+}
+function liveFlash(scope){
+try{
+const rows=scope.querySelectorAll(".evr");
+if(!rows.length)return;
+const r=rows[0];
+r.style.transition="background .3s";
+r.style.background="rgba(45,212,191,.18)";
+setTimeout(function(){r.style.background=""},2600);
+}catch(x){}
+}
+async function livePoll(){
+if(LIVE.busy)return;
+const ids=liveIds();
+if(!ids.length){LIVE.err=0;liveSchedule();return}
+LIVE.busy=true;
+try{
+const r=await getJSON(S365_BASE+"/games/?games="+ids.join(",")+"&appTypeId=5&langId="+S365_LANG,10000);
+const games=(r&&r.games)||[];
+let changed=false,openChanged=false;
+games.forEach(function(g){
+const idx=(state.events||[]).findIndex(function(e){return e.g365===g.id});
+if(idx<0)return;
+const old=state.events[idx];
+const nu=normS365(g,lgOf(old.league));
+const diff=nu.state!==old.state||nu.h.score!==old.h.score||nu.a.score!==old.a.score||nu.clock!==old.clock||nu.sname!==old.sname;
+if(diff){
+state.events[idx]=nu;changed=true;
+if(curMatch&&curMatch.g365===g.id){
+curMatch=nu;openChanged=true;
+LIVE.log.push({at:Date.now(),delta:Date.now()-(LIVE.last||Date.now())});
+if(LIVE.log.length>200)LIVE.log.shift();
+}
+}
+});
+LIVE.err=0;LIVE.last=Date.now();LIVE.n++;
+try{window.__liveLatency={polls:LIVE.n,lastDelta:LIVE.log.length?LIVE.log[LIVE.log.length-1].delta:null,samples:LIVE.log.slice(-20)}}catch(x){}
+if(openChanged&&curMatch){
+delete S365_CACHE["d"+curMatch.g365];
+renderMatchSheet();
+const inner=document.getElementById("sheetInner");
+if(inner)liveFlash(inner);
+}
+if(changed){try{renderMatches()}catch(x){}}
+}catch(x){LIVE.err++}
+LIVE.busy=false;
+liveSchedule();
+}
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){if(LIVE.timer){clearTimeout(LIVE.timer);LIVE.timer=null}}
+else livePoll();
+});
+if(!LIVE.timer&&!document.hidden)livePoll();
 </script>
 </body>
 </html>
