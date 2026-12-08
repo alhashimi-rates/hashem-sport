@@ -313,6 +313,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -965,20 +966,46 @@ if(cl&&typeof openClub==="function"){openClub(cl.dataset.club);return}
 });
 /* ================= club facts: founding year + country flag (Wikidata) ================= */
 const CFACT={};
+/* loose Arabic normalisation + a wikipedia title resolver that survives spelling differences */
+function wNorm(s){return String(s||"").toLowerCase().replace(/[أإآا]/g,"ا").replace(/[ىي]/g,"ي").replace(/ة/g,"ه").replace(/[\u064B-\u0652]/g,"").replace(/\s+/g," ").trim()}
+function wSim(a,b){
+a=wNorm(a).replace(/\bال/g,"");b=wNorm(b).replace(/\bال/g,"");
+if(a===b)return 3;
+if(a.includes(b)||b.includes(a))return 2;
+const at=a.split(" ").filter(x=>x.length>2),bt=b.split(" ").filter(x=>x.length>2);
+return at.some(x=>bt.some(y=>x===y||x.includes(y)||y.includes(x)))?1:0;
+}
+async function wikiSearchTitle(lang,name,prop){
+const tries=(lang==="ar")?[name+" نادي كرة قدم",name]:[name+" football club",name];
+for(const q of tries){
+if(!q)continue;
+try{
+const sr=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=${prop||"info"}&format=json&origin=*`,12000);
+const pages=Object.values((sr&&sr.query&&sr.query.pages)||{});
+if(!pages.length)continue;
+let best=null,bs=0;
+pages.forEach(pg=>{const sc=wSim(pg.title,name);if(sc>bs){bs=sc;best=pg}});
+if(best&&bs>0)return best;
+}catch(e){}
+}
+return null;
+}
 async function wikiClubFacts(name,lang){
 const key=String(name||"").toLowerCase()+"|"+(lang||"ar");
 if(CFACT[key]!==undefined)return CFACT[key];
-const out={founded:"",country:"",cc:"",x:""};
+const out={founded:"",country:"",cc:"",x:"",en:"",ar:""};
 try{
 const lg0=lang||"ar";
-const sr=await getJSON(`https://${lg0}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(lg0==="ar"?name+" نادي كرة قدم":name+" football club")}&gsrlimit=5&prop=pageprops&format=json&origin=*`,12000);
-const pages=(sr&&sr.query&&sr.query.pages)||{};
-let qid="";
-Object.keys(pages).forEach(k=>{const pp=pages[k].pageprops||{};if(!qid&&pp.wikibase_item)qid=pp.wikibase_item});
+const pg0=await wikiSearchTitle(lg0,name,"pageprops");
+let qid=pg0&&pg0.pageprops&&pg0.pageprops.wikibase_item||"";
+if(!qid&&lg0!=="en"){const pg1=await wikiSearchTitle("en",name,"pageprops");qid=pg1&&pg1.pageprops&&pg1.pageprops.wikibase_item||""}
 if(!qid)throw 0;
-const wd=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims|labels&languages=ar|en&format=json&origin=*`,14000);
+const wd=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims|labels|sitelinks&languages=ar|en&format=json&origin=*`,14000);
 const ent=wd&&wd.entities&&wd.entities[qid];
 if(!ent)throw 0;
+const sl=ent.sitelinks||{};
+out.en=(sl.enwiki&&sl.enwiki.title)||"";
+out.ar=(sl.arwiki&&sl.arwiki.title)||"";
 const cl=ent.claims||{};
 const inc=(cl.P571||[])[0];
 if(inc&&inc.mainsnak&&inc.mainsnak.datavalue){
@@ -1013,9 +1040,8 @@ if(CPAGE[k]!==undefined)return CPAGE[k];
 const out={coach:"",stadium:""};
 try{
 const lg0=lang||"ar";
-const sr=await getJSON(`https://${lg0}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(lg0==="ar"?name+" نادي كرة قدم":name+" football club")}&gsrlimit=3&prop=info&format=json&origin=*`,12000);
-const pages=(sr&&sr.query&&sr.query.pages)||{};
-const title=Object.keys(pages).map(x=>pages[x].title)[0];
+const pgh=await wikiSearchTitle(lg0,name,"info");
+const title=pgh&&pgh.title;
 if(!title)throw 0;
 const w=await getJSON(`https://${lg0}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=wikitext&format=json&origin=*`,14000);
 const wtx=(w&&w.parse&&w.parse.wikitext&&(w.parse.wikitext["*"]||w.parse.wikitext))||"";
@@ -1115,10 +1141,8 @@ for(const lang of ["ar","en"]){
 for(const nm of names){
 if(!nm)continue;
 try{
-const q=lang==="ar"?nm+" نادي كرة قدم":nm+" football club";
-const sr=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=info&format=json&origin=*`,12000);
-const pages=(sr&&sr.query&&sr.query.pages)||{};
-const title=Object.keys(pages).map(x=>pages[x].title)[0];
+const pgh=await wikiSearchTitle(lang,nm,"info");
+const title=pgh&&pgh.title;
 if(!title)continue;
 const got=await wikiHonoursPage(lang,title);
 if(got&&got.lines.length)return got;
@@ -1158,7 +1182,8 @@ if(comp&&comp.id)tr=await s365Trophies(comp.id);
 if(!tr){
 try{
 const toks=String(cn||"").split(/\s+/).filter(Boolean);
-const cands=[cn,c.name];
+let facts=null;try{facts=await wikiClubFacts(c.name)}catch(e){}
+const cands=[cn,c.name,(facts&&facts.en)||"",(facts&&facts.ar)||""];
 if(toks.length>1)cands.push(toks.slice(0,2).join(" "));
 if(toks.length)cands.push(toks[0]);
 const loose=await s365CompLoose(cands);
@@ -1167,7 +1192,8 @@ if(loose&&loose.id){comp=comp||{id:loose.id,name:loose.name};tr=await s365Trophi
 }
 let honours=null;
 if(!(tr&&tr.cards&&tr.cards.length)){
-try{honours=await wikiHonoursFor([cn,c.name])}catch(e){}
+try{let facts2=null;try{facts2=await wikiClubFacts(c.name)}catch(e){}
+honours=await wikiHonoursFor([(facts2&&facts2.ar)||"",(facts2&&facts2.en)||"",cn,c.name])}catch(e){}
 }
 if(!$("#clubInfo"))return;
 let h="";
