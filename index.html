@@ -716,6 +716,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -5282,23 +5283,38 @@ return String(s||"")
 .map(function(w){return w.replace(/^ال/,"")})
 .filter(Boolean).join(" ");
 }
+function commLev(a,b){
+if(a===b)return 0;
+if(!a||!b)return Math.max(a.length,b.length);
+let prev=[];for(let j2=0;j2<=b.length;j2++)prev[j2]=j2;
+for(let i2=1;i2<=a.length;i2++){
+const cur=[i2];
+for(let j3=1;j3<=b.length;j3++){
+cur[j3]=Math.min(prev[j3]+1,cur[j3-1]+1,prev[j3-1]+(a[i2-1]===b[j3-1]?0:1));
+}
+prev=cur;
+}
+return prev[b.length];
+}
+function commSim(a,b){
+const x=commNorm(a),y=commNorm(b);
+if(!x||!y)return 0;
+return 1-commLev(x,y)/Math.max(x.length,y.length);
+}
 function commFind(tab,day,h,a){
 const rows=((tab&&tab.days&&tab.days[day])||[]);
 if(!rows.length)return null;
 const nh=commNorm(h),na=commNorm(a);
-const eq=function(x,y){return x===y};
 for(const r of rows){
 const x=commNorm(r.h),y=commNorm(r.a);
-if((eq(x,nh)&&eq(y,na))||(eq(x,na)&&eq(y,nh)))return r;
+if((x===nh&&y===na)||(x===na&&y===nh))return r;
 }
-const tk=function(s){return new Set(s.split(" ").filter(Boolean))};
-const ov=function(s1,s2){let n=0;s1.forEach(function(t){if(s2.has(t))n++});return n};
-const H=tk(nh),A=tk(na);
+let best=null,bs=0;
 for(const r of rows){
-const X=tk(commNorm(r.h)),Y=tk(commNorm(r.a));
-if((ov(X,H)&&ov(Y,A))||(ov(X,A)&&ov(Y,H)))return r;
+const s=Math.max((commSim(r.h,h)+commSim(r.a,a))/2,(commSim(r.h,a)+commSim(r.a,h))/2);
+if(s>bs){bs=s;best=r}
 }
-return null;
+return bs>=0.62?best:null;
 }
 async function mmCommFill(e){
 try{
