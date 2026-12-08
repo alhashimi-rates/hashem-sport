@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
- --bg:#0a0e12;--card:#12171d;--card2:#161d25;--line:#1e262f;--txt:#eef2f5;--muted:#8a97a4;
- --mint:#35e0c2;--mint2:#1f6f62;--gold:#f2c14e;--purple:#8b6cf0;--red:#e0554f;--blue:#4a9df0;
+ --bg:#0a101c;--card:#141d2e;--card2:#1c2740;--line:#22304a;--txt:#eaf1fa;--muted:#8ea0b8;
+ --mint:#2fe3b6;--mint2:#12463f;--gold:#f2c14e;--purple:#8b6cf0;--red:#e0554f;--blue:#4a9df0;
  --r:16px;--fs:17px;
 }
 html[data-theme="light"]{--bg:#f4f6f8;--card:#ffffff;--card2:#eef2f6;--line:#e2e8ee;--txt:#101720;--muted:#63707d;}
@@ -21,8 +21,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 .app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:78px}
 .pane{display:none}.pane.on{display:block}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg)}
-.ib{width:40px;height:40px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:0;padding:8px 8px;background:var(--bg)}
+.ib{width:38px;height:38px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ib:active{background:var(--card2)}
 .ib svg{width:20px;height:20px;stroke:var(--txt);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ib.mint svg{stroke:var(--mint)}
 .brand{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
@@ -38,17 +39,35 @@ a{color:inherit;text-decoration:none}
 .chd{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:600;font-size:15.5px}
 .chd .sp{margin-inline-start:auto;color:var(--muted);font-size:13px;font-weight:400}
 .chd .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
-.mrow{display:flex;align-items:center;gap:6px;width:100%;padding:11px 12px;border-top:1px solid var(--line);text-align:right}
-.mrow:first-of-type{border-top:0}
-.mrow .tn{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0;font-size:15.5px}
-.mrow .tn.a{justify-content:flex-start;flex-direction:row-reverse}
-.mrow .tn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mrow .tn img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
-.mrow .mid{flex:0 0 74px;text-align:center;font-size:15px;font-weight:600;color:var(--muted)}
-.mrow .mid.live{color:var(--red)}
-.mrow .mid b{display:block;color:var(--txt);font-size:16.5px;line-height:1.2}
-.mrow .mid.live b{color:var(--red)}
-.mrow .star{margin-inline-start:4px;color:var(--gold);font-size:15px}
+.mid{flex:0 0 74px;text-align:center;font-size:15px;font-weight:600;color:var(--muted)}
+.mid.live{color:var(--red)}
+.mid b{display:block;color:var(--txt);font-size:16.5px;line-height:1.2}
+.mid.live b{color:var(--red)}
+.star{margin-inline-start:4px;color:var(--gold);font-size:15px}
+/* ===== match list: navy cards, crest over name, big score ===== */
+.mgrp{margin:0 10px 12px}
+.mgh{display:flex;align-items:center;gap:8px;width:100%;padding:12px;background:var(--card);border-radius:15px;margin-bottom:6px;font-weight:700;font-size:15px;text-align:right}
+.mgh img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
+.mgh .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgh .sp{color:var(--muted);font-size:12.5px;font-weight:400}
+.mgh .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.mgh.favh{color:var(--gold)}
+.mrow{position:relative;display:flex;align-items:center;gap:4px;width:100%;padding:12px 10px;background:var(--card);border-radius:15px;margin-bottom:6px;text-align:center}
+.mrow:active{background:var(--card2)}
+.mrow .side{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.mrow .side img{width:46px;height:46px;object-fit:contain}
+.mrow .side span{font-size:13.5px;line-height:1.3;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mrow .cen{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mrow .cen .sc{font-size:27px;font-weight:800;letter-spacing:1.5px;line-height:1.15;direction:ltr}
+.mrow .cen .st{font-size:11.5px;color:var(--muted)}
+.mrow .cen .ch{font-size:10.5px;font-weight:700;color:var(--mint);max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .tpill{display:inline-flex;flex-direction:column;align-items:center;padding:7px 12px;border-radius:13px;background:var(--card2);font-size:14.5px;font-weight:700;line-height:1.15;direction:ltr}
+.mrow .tpill small{font-size:10.5px;color:var(--muted);font-weight:500}
+.mrow .favstar{position:absolute;top:7px;inset-inline-start:9px;color:var(--gold);font-size:11px;line-height:1}
+.arc{position:relative;width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.arc::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.arc b{position:relative;z-index:2;font-size:14.5px;font-weight:800;color:var(--mint);direction:ltr}
+.arc .ball{position:absolute;z-index:3;font-size:10px;line-height:1;transform:translate(-50%,-50%);filter:saturate(.6) brightness(1.6)}
 .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:15px}
 .banner{margin:0 12px 12px;padding:10px 12px;border-radius:12px;font-size:14.5px;background:var(--card2);color:var(--muted)}
 .banner.err{background:#2a1414;color:#f2a19d}
@@ -79,7 +98,7 @@ a{color:inherit;text-decoration:none}
 .pill.pur{background:var(--purple);color:#fff}
 .pill.gold{background:#2a2410;color:var(--gold)}
 .btn{display:block;width:calc(100% - 32px);margin:14px 16px;padding:15px;border-radius:16px;background:var(--mint);color:#04241f;font-weight:700;font-size:17px;text-align:center}
-.bottom{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;display:flex;background:#0d1218;border-top:1px solid var(--line);padding:6px 0 8px;z-index:30}
+.bottom{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;display:flex;background:#0a101c;border-top:1px solid var(--line);padding:6px 0 8px;z-index:30}
 html[data-theme="light"] .bottom{background:#fff}
 .bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);padding:4px 0}
 .bottom button svg{width:21px;height:21px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -172,13 +191,13 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 <section class="pane on" id="p-matches">
   <div class="topbar">
-    <button class="ib" id="mPrev" aria-label="اليوم السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button class="ib" id="mNext" aria-label="اليوم التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="brand">هاشم سبورت <img data-me alt=""></div>
     <span class="spacer"></span>
-    <button class="ib" id="mToday" aria-label="اليوم"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button>
-    <button class="ib" id="mSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     <button class="ib" id="mFilter" aria-label="الفلاتر"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button>
+    <button class="ib" id="mSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <button class="ib" id="mPrev" aria-label="اليوم السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib" id="mToday" aria-label="اليوم"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button>
+    <button class="ib" id="mNext" aria-label="اليوم التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   </div>
   <div class="datebar"><span id="mDate"></span><span id="mCount"></span></div>
   <div class="days" id="mDays"></div>
@@ -257,6 +276,10 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
+
 
 
 
@@ -408,7 +431,12 @@ function trName(n){
 }
 const EV_AR={"goal":"هدف","own-goal":"هدف عكسي","penalty---scored":"هدف من ركلة جزاء","penalty---missed":"ركلة جزاء مهدرة","penalty---saved":"ركلة جزاء تصدّى لها الحارس","yellow-card":"بطاقة صفراء","red-card":"بطاقة حمراء","substitution":"تبديل","corner":"ركنية","foul":"خطأ","offside":"تسلل","var":"فار","shot":"تسديدة","shot-on-target":"تسديدة على المرمى","save":"تصدٍّ","free-kick":"ركلة حرة","throw-in":"رمية تماس","injury":"إصابة","delay":"تأخير","start-delay":"تأخير"};
 
-const ar=n=>{const k=(n||"").toLowerCase();return AR[k]||AR[k.normalize("NFD").replace(/[\u0300-\u036f]/g,"")]||trName(n)||""};
+const NAMES_AR={"national bank of egypt":"البنك الاهلي","el gounah":"الجونة","el geish":"طلائع الجيش","wadi degla":"وادي دجلة","al ittehad":"الاتحاد السكندري","enppi":"إنبي","ceramica cleopatra":"سيراميكا كليوباترا","al mokawloon al arab":"المقاولون العرب","al raed":"الرائد","albukiryah":"البكيرية","al jabalain":"الجبلين","al-jndal":"الجندل","al-najma":"النجمة","al-adalah":"العدالة","al gharafa":"الغرافة","al nassr fc riyadh":"النصر","al ahli jeddah":"الأهلي","al hussein":"الحسين إربد","al seeb sc":"السيب","al shorta baghdad":"الشرطة","east bengal":"إيست بنغال","kazma sc":"كاظمة","al ettifaq":"الاتفاق","erbil fc":"أربيل","ajman club":"عجمان","al duhail":"الدحيل","afc bournemouth":"بورنموث","arsenal":"أرسنال","aston villa":"أستون فيلا","brentford":"برينتفورد","chelsea":"تشيلسي","crystal palace":"كريستال بالاس","everton":"إيفرتون","fulham":"فولهام","hull city":"هال سيتي","leeds united":"ليدز يونايتد","liverpool":"ليفربول","manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","newcastle united":"نيوكاسل يونايتد","nottingham forest":"نوتنجهام فورست","sunderland":"سندرلاند","alavés":"ألافيس","athletic club":"أتلتيك كلوب","atlético madrid":"أتلتيكو مدريد","barcelona":"برشلونة","celta vigo":"سيلتا فيجو","elche":"إلتشي","espanyol":"إسبانيول","getafe":"خيتافي","levante":"ليفانتي","málaga":"مالقا","osasuna":"أوساسونا","racing santander":"راسينج سانتاندير","rayo vallecano":"رايو فاييكانو","real betis":"ريال بيتيس","real madrid":"ريال مدريد","real sociedad":"ريال سوسيداد","sevilla":"إشبيلية","valencia":"فالنسيا","villarreal":"فياريال","ac milan":"ميلان","as roma":"روما","atalanta":"أتالانتا","bologna":"بولونيا","cagliari":"كالياري","como":"كومو","fiorentina":"فيورنتينا","frosinone":"فروزينوني","genoa":"جنوى","juventus":"يوفنتوس","lazio":"لاتسيو","lecce":"ليتشي","monza":"مونزا","napoli":"نابولي","parma":"بارما","sassuolo":"ساسولو","torino":"تورينو","udinese":"أودينيزي","venezia":"فينيزيا","bayer leverkusen":"باير ليفركوزن","bayern munich":"بايرن ميونخ","borussia dortmund":"بوروسيا دورتموند","borussia mönchengladbach":"بوروسيا مونشنجلادباخ","eintracht frankfurt":"آينتراخت فرانكفورت","fc augsburg":"أوغسبورغ","hamburg sv":"هامبورج","mainz":"ماينز 05","rb leipzig":"لايبزيج","sc freiburg":"فرايبورج","sc paderborn 07":"بادربورن","schalke 04":"شالكة","werder bremen":"فيردر بريمن","as monaco":"موناكو","angers":"أنجيه","brest":"بريست","le havre ac":"لي آفر","le mans":"لومان","lens":"لانس","lille":"ليل","lorient":"لوريان","lyon":"أولمبيك ليون","paris fc":"باريس أف.سي.","strasbourg":"ستراسبورج","toulouse":"تولوز","troyes":"تروا","aek athens":"أيك أثينا","bodo/glimt":"بودو جليمت","club brugge":"كلوب بروج","fc porto":"بورتو","fenerbahce":"فنربخشة","galatasaray":"جلطة سراي","lask linz":"لاسك لينز","psv eindhoven":"آيندهوفن","sabah fk":"صباح","shakhtar donetsk":"شاختار دونيتسك","slovan bratislava":"سلوفان براتيسلافا","sporting cp":"سبورتنج لشبونة","viking fk":"فايكينج","abha":"أبها","al ahli":"الأهلي","al faisaly":"الفيصلي","al fateh":"الفتح","al hilal":"الهلال","al ittihad":"الإتحاد","al khaleej":"الخليج","al riyadh":"الرياض","al taawoun":"التعاون","neom sc":"نيوم","az alkmaar":"ألكمار","anderlecht":"أندرلخت","ararat-armenia":"أرارات أرمينيا","benfica":"بنفيكا","besiktas":"بشكتاش","celtic":"سيلتيك","dinamo zagreb":"دينامو زغرب","ferencvaros":"فيرينتسفاروشي","lech poznan":"ليخ بوزنان","levski sofia":"ليفسكي صوفيا","lillestrom":"ليلستروم","nec nijmegen":"نيميخين","nk celje":"تسيليى","ofi crete":"أوفي كريت","olympiacos":"أولمبياكوس","sk sturm graz":"شتورم غراتس","torreense":"توريينسي","union st.-gilloise":"يونيون سانت جيلواز","viktoria plzen":"فيكتوريا بلزن","borac banja luka":"بوراك بانيالوكا","braga":"سبورتينج براغا","cska sofia":"سيسكا - صوفيا","egnatia":"روغورجينة","fc lugano":"لوغانو","fc midtjylland":"ميتييلاند","fc nordsjælland":"نوردشيللان","fc thun":"تون","fc twente":"تفينتي","iberia 1999":"سابورتالو","jablonec":"يابلونك","kaa gent":"غينت","kairat almaty":"كايرات ألماتي","kauno zalgiris":"سبيريس كاوناس","lincoln red imps":"لينكولن ريد امبس","mjällby aif":"ميالبو سولفسبورغ","pafos":"أيه.أي. بافوس","riga fc":"ريجا","trabzonspor":"طرابزون سبور","universitatea craiova":"أونيفرسيتاتيا كرايوفا","blackburn rovers":"بلاكبيرن روفرز","bristol city":"بريستول سيتي","burnley":"بيرنلي","middlesbrough":"ميدلزبره","millwall":"ميلوال","norwich city":"نورويتش سيتي","portsmouth":"بورتسموث","southampton":"ساوثهامبتون","stoke city":"ستوك سيتي","watford":"واتفورد","west ham united":"وست هام يونايتد","wrexham":"ريكسهام","ado den haag":"أدو دين هاج","excelsior":"أكسيلسيور","fc groningen":"غرونينغين","fortuna sittard":"فورتونا سيتارد","go ahead eagles":"غو أهيد إيغيلز","heerenveen":"هيرنفين","pec zwolle":"زفولي","sparta rotterdam":"سبارتا روتردام","telstar":"تيلستار","willem ii":"فيليم ٢","alverca":"ألفيركا","arouca":"آروكا","casa pia":"كازا بيا","estoril":"إشتوريل برايا","gil vicente":"جيل فيسنتي بارسيلوش","maritimo":"ماريتيمو","moreirense":"موريرنسي","rio ave":"ريو آفي","santa clara":"سانتا كلارا","aberdeen":"أبردين","dundee":"دوندي","dundee united":"دندي يونايتد","falkirk":"فالكيرك","hibernian":"هيبرنيان","kilmarnock":"كيلمارنوك","motherwell":"ماذرويل","rangers":"رينجرز","st johnstone":"سانت جونستون","st mirren":"سانت ميرين","atlanta united fc":"أتلانتا يونايتد","austin fc":"أوستن","cf montréal":"مونتريال امباكت","charlotte fc":"شارلوت","chicago fire fc":"شيكاغو فاير","colorado rapids":"كولورادو رابيدز","columbus crew":"كولومبوس كرو","fc cincinnati":"سينسيناتي","fc dallas":"دالاس","houston dynamo fc":"هيوستن دينامو","inter miami cf":"انتر ميامي","minnesota united fc":"مينيسوتا يونايتد","nashville sc":"ناشفيل","new england revolution":"نيو إنغلاند ريفوليوشن","new york city fc":"نيويورك سيتي","orlando city sc":"أورلاندو سيتي","philadelphia union":"فيلادلفيا يونيون","portland timbers":"بورتلاند تيمبرز","real salt lake":"ريال سالت لايك","san diego fc":"سان دييجو","san jose earthquakes":"سان خوسيه إرثكويكس","seattle sounders fc":"سياتيل ساونديرز","st. louis city sc":"سانت لويس سيتي","toronto fc":"تورونتو","vancouver whitecaps":"فانكوفر وايت كابس","américa":"كلوب أمريكا","atlante":"أتلانتي","atlas":"أطلس","cruz azul":"كروز أزول","fc juárez":"خواريز","guadalajara":"غودالاخارا","león":"نادي ليون","monterrey":"مونتيري","necaxa":"نيكاسا","pachuca":"باتشوكا","puebla":"بويبلا","pumas unam":"بوماس يونام","querétaro":"كويريتارو","santos":"سانتوس","tigres uanl":"تيغريس","tijuana":"نادي تيخوانا","toluca":"تولوكا","atlético-mg":"ديبور أغوابلانكا","bahia":"باهيا","botafogo":"بوتافوغو","chapecoense":"شابيكوينسي","corinthians":"كورينثيانز","coritiba":"كوريتيبا","cruzeiro":"كروزيرو","flamengo":"فلامنجو","fluminense":"فلومينينسي","grêmio":"غريميو","internacional":"إنترناسيونال","mirassol":"ميراسول","palmeiras":"بالميراس","remo":"ريمو","são paulo":"ساو باولو","vasco da gama":"فاسكو دي غاما","vitória":"فيتوريا","vfb stuttgart":"نادي شتوتغارت","aj auxerre":"نادي أوكسير","marseille":"مرسيليا","nice":"نيس","paris saint-germain":"باريس سان جيرمان","al diriyah":"الدرعية","al fayha":"نادي الفيحاء","al hazem":"نادي الحزم","heart of midlothian":"هارت أوف ميدلوثيان","kups kuopio":"كووبيون بالوسيورا","panathinaikos":"باناثينايكوس","red star belgrade":"النجم الأحمر بلغراد","wolverhampton wanderers":"وولفرهامبتون","feyenoord rotterdam":"فاينورد","al nassr":"النصر","al kholood":"الخلود","coventry city":"كوفنتري سيتي","brighton & hove albion":"برايتون","fc cologne":"كولن","tsg hoffenheim":"هوفنهايم","stade rennais":"ستاد رين","slavia prague":"سلافيا براغ","sc cambuur":"كامبور ليواردن","vitória de guimaraes":"فيتوريا غيماريش","fc famalicao":"فاماليكاو","la galaxy":"لوس أنجلوس غالاكسي","red bull new york":"نيويورك ريد بولز","sheffield united":"شيفيلد يونايتد","swansea city":"سوانزي سيتي","west bromwich albion":"وست بروميتش ألبيون","queens park rangers":"كوينز بارك رينجرز","preston north end":"بريستون نورث إند","bolton wanderers":"بولتون وانديررز","ipswich town":"إبسويتش تاون","académico de viseu":"أكاديميكو فيزيو","al qadsiah":"القادسية","sint-truidense":"سينت ترويدن","rb salzburg":"ريد بول سالزبورغ","f.c. københavn":"كوبنهاجن","hajduk split":"هايدوك سبليت","sparta prague":"سبارتا براغ","sk brann":"بران بيرغن","omonia nicosia":"أومونيا نيقوسيا","agf":"آرهوس","inter d'escaldes":"إنتر إسكالديس","deportivo":"ديبورتيفو لاكورونيا","internazionale":"إنتر ميلان","1. fc union berlin":"يونيون برلين","birmingham city":"برمنغهام","charlton athletic":"تشارلتون اثلتيك","lincoln city":"لينكولن ريد امبس","estrela":"إستريلا دا أمادورا","red bull bragantino":"ريد بل براغانتينو","fc utrecht":"أوتريخت","hapoel be'er":"هبوعيل بئر السبع","ajax amsterdam":"أياكس","tottenham hotspur":"توتنهام هوتسبير"};
+const latinClean=n=>String(n||"").replace(/\b(FC|FK|SC|AC|AFC|CF|CD|Club|Calcio|SV|SK|IF|CS|AS|US|SS|SSC|KF|NK|HK|PFC|CA|EC|SD|UD|RC)\b\.?/gi,"").replace(/\s+/g," ").trim()||String(n||"");
+const ALIAS_AR={"الشرقية إنبي":"إنبي"};
+const arLookup=n=>{const raw=String(n||"");const k=raw.toLowerCase();const k2=k.normalize("NFD").replace(/[\u0300-\u036f]/g,"");return ALIAS_AR[raw.trim()]||AR[k]||AR[k2]||NAMES_AR[k]||NAMES_AR[k2]||""};
+const ar=n=>{const a=arLookup(n);return a||latinClean(n)};
+const arTr=n=>{const a=arLookup(n);return a||trName(n)||""};
 /* ================= i18n ================= */
 const LANGS={
 ar:{n:"العربي",loc:"ar-EG-u-nu-latn",dir:"rtl",s365:27},
@@ -606,7 +634,7 @@ const S=(k,v)=>{try{localStorage.setItem("hs_"+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dkey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
 const fTime=(d,o)=>new Intl.DateTimeFormat(curLoc(),o||{hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(d));
-const fDay=d=>new Intl.DateTimeFormat(curLoc(),{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(d));
+const fDay=d=>{const x=new Date(d);const p=n=>String(n).padStart(2,"0");return p(x.getDate())+"/"+p(x.getMonth()+1)+"/"+x.getFullYear()};
 const ago=ts=>{const s=Math.max(0,(Date.now()-ts)/1000);if(s<90)return U("min");if(s<3600)return Math.round(s/60)+" "+U("min");if(s<86400)return Math.round(s/3600)+" "+U("hour");return Math.round(s/86400)+" "+U("day")};
 const CHV={chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
 /* ================= leagues ================= */
@@ -1331,7 +1359,7 @@ function chMatch(e){
 if(!e)return {ch:"",src:""};
 const key=e.id||("" + e.h.name + e.a.name);
 if(CHCACHE.has(key))return CHCACHE.get(key);
-const hn=ar(e.h.name)||e.h.name,an=ar(e.a.name)||e.a.name;
+const hn=arTr(e.h.name)||e.h.name,an=arTr(e.a.name)||e.a.name;
 const em=(e.date instanceof Date)?(e.date.getHours()*60+e.date.getMinutes()):null;
 const cands=[];
 const push=(rows,base)=>(rows||[]).forEach((r,i)=>{
@@ -1608,13 +1636,23 @@ box.innerHTML=h;
 box.querySelectorAll(".day").forEach(b=>b.onclick=()=>{state.day=+b.dataset.d;renderDays();loadDay()});
 }
 /* ================= matches list ================= */
+function liveArc(e){
+const m=String(e.clock||"").match(/(\d+)/);
+const ht=e.sname==="STATUS_HALFTIME";
+const mins=ht?45:(m?+m[1]:0);
+const frac=Math.max(.08,Math.min(1,mins/90));
+const deg=Math.round(frac*360);
+const rad=(deg-90)*Math.PI/180;
+const bx=50+Math.cos(rad)*46, by=50+Math.sin(rad)*46;
+const label=ht?"45'":(m?mins+"'":t("مباشر"));
+return `<div class="arc" style="background:conic-gradient(var(--mint) 0deg ${deg}deg, var(--card2) ${deg}deg 360deg)"><b>${esc(label)}</b><i class="ball" style="left:${bx.toFixed(1)}%;top:${by.toFixed(1)}%">⚽</i></div>`;
+}
 function midHtml(e){
 const chv=e.ch||(typeof chFor==="function"?chFor(e):"");
-const ch=chv?`<small class="chtv">${esc(typeof chShort==="function"?chShort(chv):chv)}</small>`:"";
-if(e.state==="pre")return `<div class="mid">${fTime(e.date)}${ch}</div>`;
-const live=e.state==="in";
-const clk=live?(e.sname==="STATUS_HALFTIME"?"استراحة":(e.clock||"مباشر")):"انتهت";
-return `<div class="mid ${live?"live":""}"><b>${e.h.score??0} - ${e.a.score??0}</b>${clk}${ch}</div>`;
+const ch=chv?`<small class="ch">${esc(typeof chShort==="function"?chShort(chv):chv)}</small>`:"";
+if(e.state==="pre")return `<div class="cen"><span class="tpill">${fTime(e.date)}</span>${ch}</div>`;
+if(e.state==="in")return `<div class="cen">${liveArc(e)}${ch}</div>`;
+return `<div class="cen"><span class="sc">${e.h.score??0} - ${e.a.score??0}</span><span class="st">${t("انتهت")}</span>${ch}</div>`;
 }
 function passes(e){
 const fav=favTeams(),fc=favComps();
@@ -1629,18 +1667,18 @@ return true;
 function renderMatches(){
 const list=state.events.filter(passes);
 const box=$("#mList");
-$("#mDate").textContent=(()=>{const d=new Date();d.setDate(d.getDate()+state.day);return fDay(d)})();
+$("#mDate").textContent=(()=>{const d=new Date();d.setDate(d.getDate()+state.day);const wd=new Intl.DateTimeFormat(curLoc(),{weekday:"long"}).format(d);return fDay(d)+"، "+wd})();
 $("#mCount").textContent=list.length?list.length+" "+U("matches"):"";
 if(!list.length){box.innerHTML=`<div class="empty">${state.liveOnly?"مفيش مباريات مباشرة دلوقتي":"مفيش مباريات في اليوم ده"}</div>`;return}
 const fav=favTeams();
 const isFav=e=>fav.includes(e.h.id)||fav.includes(e.a.id);
-const row=e=>`<button class="mrow" data-id="${e.id}"><div class="tn"><img src="${esc(e.h.logo||"")}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(nm(e.h.name))}</span></div>${midHtml(e)}<div class="tn a"><img src="${esc(e.a.logo||"")}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(nm(e.a.name))}</span></div>${isFav(e)?'<span class="star">★</span>':""}</button>`;
+const row=e=>`<button class="mrow" data-id="${e.id}">${isFav(e)?'<span class="favstar">★</span>':""}<div class="side"><img src="${esc(e.h.logo||"")}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(nm(e.h.name))}</span></div>${midHtml(e)}<div class="side"><img src="${esc(e.a.logo||"")}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(nm(e.a.name))}</span></div></button>`;
 let h="";
 const favs=list.filter(isFav).sort((a,b)=>a.date-b.date);
-if(favs.length)h+=`<div class="card"><div class="chd favh">★ المفضلة<span class="sp">${favs.length}</span></div>${favs.map(row).join("")}</div>`;
+if(favs.length)h+=`<div class="mgrp"><div class="mgh favh">★ المفضلة<span class="sp">${favs.length}</span></div>${favs.map(row).join("")}</div>`;
 if(state.sort==="time"){
 const sorted=[...list].sort((a,b)=>state.timeAsc?a.date-b.date:b.date-a.date);
-h+=`<div class="card">${sorted.map(row).join("")}</div>`;
+h+=`<div class="mgrp">${sorted.map(row).join("")}</div>`;
 }else{
 const keys=LEAGUES.map(l=>l.k).filter(k=>list.some(e=>e.league===k));
 list.forEach(e=>{if(!keys.includes(e.league))keys.push(e.league)});
@@ -1650,12 +1688,12 @@ const ms=list.filter(e=>e.league===k).sort((a,b)=>(a.state==="in"?-1:0)-(b.state
 if(!ms.length)return;
 const logo=LEAGUE_LOGOS[k];
 const fc=favComps().includes(k);
-h+=`<div class="card"><button class="chd lgh" data-l="${esc(k)}">${logo?`<img src="${esc(logo)}" alt="" onerror="this.style.visibility='hidden'">`:""}<span class="nm">${esc(lgName(k))}</span>${fc?'<span class="star" style="color:var(--gold)">★</span>':""}<span class="sp">${ms.length}</span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>${ms.map(row).join("")}</div>`;
+h+=`<div class="mgrp"><button class="mgh" data-l="${esc(k)}">${logo?`<img src="${esc(logo)}" alt="" onerror="this.style.visibility='hidden'">`:""}<span class="nm">${esc(lgName(k))}</span>${fc?'<span class="star" style="color:var(--gold)">★</span>':""}<span class="sp">${ms.length}</span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>${ms.map(row).join("")}</div>`;
 });
 }
 box.innerHTML=h;
 box.querySelectorAll(".mrow").forEach(b=>b.onclick=()=>openMatch(b.dataset.id));
-box.querySelectorAll(".lgh").forEach(b=>b.onclick=()=>{tableLeague=b.dataset.l;S("tableLeague",tableLeague);go("table")});
+box.querySelectorAll(".mgh[data-l]").forEach(b=>b.onclick=()=>{tableLeague=b.dataset.l;S("tableLeague",tableLeague);go("table")});
 trDom(box);
 const bad=Object.keys(state.errs||{});
 $("#mBanner").innerHTML=bad.length?`<div class="banner err">مصدر مش بيرد دلوقتي (${bad.map(k=>lgName(k)).join("، ")}). الباقي معروض عادي.</div>`:"";
@@ -2530,4 +2568,4 @@ if(b)b.onclick=socClaim;
 })();
 </script>
 </body>
-                                                                          </html>
+ </html>
