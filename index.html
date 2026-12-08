@@ -314,6 +314,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1081,7 +1082,7 @@ if(!h)h=`<div class="kv"><span>${t("سنة التأسيس")}</span><b style="fon
 el.innerHTML=`<div class="card"><div class="chd">${t("النادي")}</div>${h}</div><div class="foot">${t("التأسيس والعلم من ويكي بيانات · المدرب والملعب من ويكيبيديا")}</div>`;
 }
 /* ================= club honours: 365Scores first, Wikipedia honours section as a second route ================= */
-const YOUTH_RE=/تحت|شباب|نساء|سيدات|U\d{2}|U-\d{2}|Youth|Reserves|Women|Basket|Handball|Futsal|Beach/i;
+const YOUTH_RE=/تحت|شباب|نساء|سيدات|U\d{2}|U-\d{2}|\(W\)|Women|Youth|Reserves|Basket|Handball|Futsal|Beach/i;
 async function s365Trophies(id){
 if(!id)return null;
 try{
@@ -1216,7 +1217,11 @@ rows+=`<div class="kv"><span>${esc(x.name)}${x.n?`<small style="display:block;co
 if(rows)h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div>`;
 }else if(honours&&honours.lines.length){
 let rows="";
-honours.lines.forEach(l=>{rows+=`<div class="kv"><span style="font-size:14.5px">${esc(l)}</span><b></b></div>`});
+honours.lines.forEach(l=>{
+const m=String(l).match(/^(.*?):\s*([\d,\s–\-–—].*)$/);
+const nm=m?m[1]:l, se=m?m[2].trim():"";
+rows+=`<div class="kv"><span style="font-size:14.5px">${esc(nm)}</span><b dir="ltr" style="font-size:13px;max-width:55%;text-align:left;color:var(--muted)">${esc(se)}</b></div>`;
+});
 h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div><div class="foot">${t("الألقاب من ويكيبيديا")} (${honours.lang})</div>`;
 }else{
 h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:15px;color:var(--muted)">${t("مش قادر أوصل لبيانات بطولات النادي من المصادر المتاحة دلوقتي.")}</p></div></div>`;
