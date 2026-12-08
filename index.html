@@ -295,6 +295,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -2152,6 +2153,143 @@ setInterval(()=>{if(!document.hidden&&$("#p-news").classList.contains("on")&&Dat
 boot();
 setTimeout(()=>trDom(document.body),400);
 setTimeout(()=>trDom(document.body),2000);
+/* ================= social: predictions + comments (Supabase) ================= */
+const SB_URL="https://ugnxtemsflyfcqqebsmd.supabase.co/rest/v1";
+const SB_KEY="sb_publishable_pPEJNxY4-PI-1119QJ4yCg_VzY59kDN";
+function sbH(extra){return Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},extra||{})}
+async function sbGet(path){const r=await fetch(SB_URL+path,{headers:sbH()});if(!r.ok)throw new Error("sb"+r.status);return r.json()}
+async function sbPost(path,body,pref){const r=await fetch(SB_URL+path,{method:"POST",headers:sbH({"Prefer":pref||"return=representation"}),body:JSON.stringify(body)});if(!r.ok)throw new Error("sb"+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
+async function sbPatch(path,body){const r=await fetch(SB_URL+path,{method:"PATCH",headers:sbH({"Prefer":"return=minimal"}),body:JSON.stringify(body)});if(!r.ok)throw new Error("sb"+r.status);return true}
+async function sbDel(path){const r=await fetch(SB_URL+path,{method:"DELETE",headers:sbH({"Prefer":"return=minimal"})});if(!r.ok)throw new Error("sb"+r.status);return true}
+function socUser(){
+let u=null;try{u=JSON.parse(localStorage.getItem("hs_soc_user")||"null")}catch(e){}
+if(!u||!u.id){u={id:"u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36),name:""};socSave(u)}
+return u;
+}
+function socSave(u){try{localStorage.setItem("hs_soc_user",JSON.stringify(u))}catch(e){}}
+function socCss(){
+if(document.getElementById("socCss"))return;
+const s=document.createElement("style");s.id="socCss";
+s.textContent=`
+#socBox .pk{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line,#2a2a2a);background:transparent;color:inherit;font-size:14px;font-family:inherit}
+#socBox .pk.on{border-color:var(--gold,#d4af37);color:var(--gold,#d4af37);font-weight:700}
+#socBox .pkr{display:flex;gap:6px;margin:6px 0}
+#socBox .cm{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#socBox .cmh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted,#9aa)}
+#socBox .cmh b{color:inherit;font-size:14px}
+#socBox .cmb{font-size:15px;line-height:1.5;margin-top:2px;word-break:break-word}
+#socBox .cmx{background:none;border:0;color:inherit;font-size:16px;padding:2px 6px}
+#socBox .cmf{display:flex;gap:6px;margin-top:10px}
+#socBox .cmf input{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line,#2a2a2a);background:rgba(255,255,255,.04);color:inherit;font-family:inherit;font-size:15px}
+#socBox .cmf button{padding:10px 14px;border-radius:10px;border:1px solid var(--gold,#d4af37);background:transparent;color:var(--gold,#d4af37);font-family:inherit;font-size:15px}
+`;
+document.head.appendChild(s);
+}
+function socHTML(){
+return `<div class="chd">${t("التوقعات")}<span class="sp" id="socPts"></span></div>
+<div class="pkr" id="pickRow">
+<button class="pk" data-pk="home">${esc(t("فوز")+" "+(curMatch?ar(curMatch.h.name):""))}</button>
+<button class="pk" data-pk="draw">${esc(t("تعادل"))}</button>
+<button class="pk" data-pk="away">${esc(t("فوز")+" "+(curMatch?ar(curMatch.a.name):""))}</button>
+</div>
+<div id="pickStat"><div class="kv"><span>${esc(t("بيتحمّل…"))}</span><b></b></div></div>
+<div class="chd" style="margin-top:14px">${t("التعليقات")}<span class="sp" id="cmCount"></span></div>
+<div id="cmList"><div class="kv"><span>${esc(t("بيتحمّل…"))}</span><b></b></div></div>
+<div class="cmf"><input id="cmInput" maxlength="300" placeholder="${esc(t("اكتب تعليقك…"))}" aria-label="${esc(t("تعليق"))}"><button id="cmSend">${esc(t("إرسال"))}</button></div>
+<div class="banner">${esc(t("توقعات ونقاط للتسلية بس، من غير أي فلوس أو مراهنات."))}</div>`;
+}
+function socMount(){
+const inner=$("#sheetInner");if(!inner||!curMatch)return;
+if(!inner.querySelector(".big"))return;
+socCss();
+if(inner.querySelector("#socBox"))return;
+const d=document.createElement("div");d.className="card";d.id="socBox";d.innerHTML=socHTML();
+const foot=inner.querySelector(".foot");
+if(foot)inner.insertBefore(d,foot);else inner.appendChild(d);
+try{if(typeof trDom==="function")trDom(d)}catch(e){}
+$$("#pickRow .pk").forEach(b=>b.onclick=()=>socPick(b.dataset.pk));
+const send=$("#cmSend");if(send)send.onclick=socSend;
+const inp=$("#cmInput");if(inp)inp.onkeydown=ev=>{if(ev.key==="Enter")socSend()};
+const list=$("#cmList");
+if(list)list.onclick=async ev=>{
+const bt=ev.target.closest("[data-del],[data-hide]");if(!bt)return;
+const row=bt.closest(".cm");if(!row)return;
+const cid=row.dataset.cid;if(!cid)return;
+if(bt.hasAttribute("data-del")){
+if(!confirm(t("تحذف تعليقك؟")))return;
+try{await sbDel(`/comments?id=eq.${encodeURIComponent(cid)}`);socComments(curMatch)}catch(x){alert(t("مش قادر أحذف دلوقتي"))}
+}else{
+if(!confirm(t("تخفي التعليق ده للكل؟")))return;
+try{await sbPatch(`/comments?id=eq.${encodeURIComponent(cid)}`,{hidden:true});socComments(curMatch)}catch(x){alert(t("مش قادر أخفي دلوقتي"))}
+}
+};
+socFill(curMatch);
+}
+async function socFill(e){
+const u=socUser(),mid=String(e.id);
+sbGet(`/predictions?user_id=eq.${encodeURIComponent(u.id)}&select=points`).then(rows=>{
+const p=(rows||[]).reduce((a,x)=>a+(x.points||0),0);
+const el=$("#socPts");if(el&&p)el.textContent=p+" "+t("نقطة");
+}).catch(()=>{});
+try{
+const rows=await sbGet(`/predictions?match_id=eq.${encodeURIComponent(mid)}&select=pick,user_id`);
+if(!$("#pickStat"))return;
+const n={home:0,draw:0,away:0};(rows||[]).forEach(r=>{if(n[r.pick]!=null)n[r.pick]++});
+const mine=(rows||[]).find(r=>r.user_id===u.id);
+const tot=(rows||[]).length||1;
+$("#pickStat").innerHTML=`<div class="bar"><div class="l"><b>${n.home}</b><span>${esc(t("فوز")+" "+ar(e.h.name))}</span><b>${n.away}</b></div><div class="t"><i style="width:${Math.round(n.home/tot*100)}%"></i><u></u></div></div>
+<div class="kv"><span>${esc(t("تعادل"))}</span><b>${n.draw} · ${(rows||[]).length} ${esc(t("مشارك"))}</b></div>`;
+$$("#pickRow .pk").forEach(b=>b.classList.toggle("on",!!mine&&mine.pick===b.dataset.pk));
+}catch(x){const st=$("#pickStat");if(st)st.innerHTML=`<div class="kv"><span>${esc(t("التوقعات مش متاحة دلوقتي"))}</span><b></b></div>`}
+socComments(e);
+}
+async function socComments(e){
+const list=$("#cmList");if(!list)return;
+const u=socUser(),mid=String(e.id);
+try{
+const rows=await sbGet(`/comments?match_id=eq.${encodeURIComponent(mid)}&hidden=eq.false&select=id,user_id,user_name,body&order=created_at.desc&limit=60`);
+if(!$("#cmList"))return;
+const c=$("#cmCount");if(c)c.textContent=(rows||[]).length?String(rows.length):"";
+if(!(rows||[]).length){$("#cmList").innerHTML=`<div class="kv"><span>${esc(t("لسه مفيش تعليقات. كن أول واحد."))}</span><b></b></div>`;return}
+$("#cmList").innerHTML=rows.map(r=>`<div class="cm" data-cid="${esc(r.id)}"><div class="cmh"><b>${esc(r.user_name||t("مستخدم"))}</b>${r.user_id===u.id?`<button class="cmx" data-del="1" aria-label="${esc(t("حذف"))}">✕</button>`:`<button class="cmx" data-hide="1" aria-label="${esc(t("إخفاء"))}">⋯</button>`}</div><div class="cmb">${esc(r.body)}</div></div>`).join("");
+}catch(x){if($("#cmList"))$("#cmList").innerHTML=`<div class="kv"><span>${esc(t("تعذّر تحميل التعليقات"))}</span><b></b></div>`}
+}
+async function socPick(pk){
+const e=curMatch;if(!e)return;
+const u=socUser();
+if(!u.name){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;u.name=n.slice(0,24);socSave(u)}
+try{
+await sbPost(`/predictions?on_conflict=match_id,user_id`,{match_id:String(e.id),user_id:u.id,user_name:u.name,pick:pk},"resolution=merge-duplicates,return=minimal");
+socFill(e);
+}catch(x){alert(t("مش قادر أسجل توقعك دلوقتي"))}
+}
+async function socSend(){
+const e=curMatch;if(!e)return;
+const inp=$("#cmInput");if(!inp)return;
+const body=(inp.value||"").trim();if(!body)return;
+const u=socUser();
+if(!u.name){const n=(prompt(t("اسمك اللي هيظهر على التوقع والتعليقات؟"))||"").trim();if(!n)return;u.name=n.slice(0,24);socSave(u)}
+inp.value="";
+try{
+await sbPost(`/comments`,{match_id:String(e.id),user_id:u.id,user_name:u.name,body:body.slice(0,300)},"return=minimal");
+socComments(e);
+}catch(x){inp.value=body;alert(t("مش قادر أبعت التعليق دلوقتي"))}
+}
+/* award points once a match has a final score */
+async function socSettle(e){
+try{
+if(!e||e.state!=="post"||e.h.score==null||e.a.score==null)return;
+const res=e.h.score>e.a.score?"home":(e.h.score<e.a.score?"away":"draw");
+const rows=await sbGet(`/predictions?match_id=eq.${encodeURIComponent(String(e.id))}&settled=eq.false&select=id,pick`);
+for(const r of (rows||[])){
+await sbPatch(`/predictions?id=eq.${encodeURIComponent(r.id)}`,{settled:true,points:r.pick===res?3:0});
+}
+}catch(x){}
+}
+const _rmsSoc=renderMatchSheet;
+renderMatchSheet=function(){_rmsSoc.apply(this,arguments);try{socMount()}catch(e){}};
+const _omSoc=openMatch;
+openMatch=async function(id){await _omSoc.apply(this,arguments);try{socSettle(curMatch)}catch(e){}};
 </script>
 </body>
  </html>
