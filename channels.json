@@ -1,42 +1,13 @@
 {
- "generated_at": "2026-12-08T19:23:49.319Z",
- "date": "2026-12-08",
+ "generated_at": "2026-12-08T22:14:34.637Z",
+ "date": "2026-12-09",
  "source": "365Scores",
  "article": "",
- "rows": [
-  {
-   "comp": "",
-   "h": "ليفربول",
-   "a": "بورتو",
-   "time": "",
-   "channel": "beIN Sports 3"
-  },
-  {
-   "comp": "",
-   "h": "أرسنال",
-   "a": "ريال مدريد",
-   "time": "",
-   "channel": "beIN SPORTS"
-  },
-  {
-   "comp": "",
-   "h": "بوروسيا دورتموند",
-   "a": "إنتر ميلان",
-   "time": "",
-   "channel": "beIN SPORTS"
-  },
-  {
-   "comp": "",
-   "h": "منتخب السويس بتروجت",
-   "a": "بيراميدز",
-   "time": "",
-   "channel": "أون سبورت ماكس"
-  }
- ],
+ "rows": [],
  "stats": {
-  "posts": 100,
-  "channelPosts": 10,
+  "posts": 0,
+  "channelPosts": 0,
   "fromTable": 0,
-  "fromMatch": 4
+  "fromMatch": 0
  }
 }
