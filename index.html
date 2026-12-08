@@ -187,11 +187,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
   <div class="foot" id="newsFoot">الأخبار من 365Scores · بتتحدّث كل ٣ دقايق</div>
 </section>
 
-<section class="pane" id="p-adhkar">
-  <div class="topbar"><button class="ib" id="adhBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="brand" style="margin:0">الأذكار</div><button class="ib" id="adhReset" aria-label="تصفير"><svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M20 9a8 8 0 0 0-14-4L4 7M4 15a8 8 0 0 0 14 4l2-2"/></svg></button></div>
-  <div id="adhList"></div>
-  <div class="foot">أذكار مأثورة عن النبي ﷺ، والعدّاد بيتحفظ على موبايلك.</div>
-</section>
+
 
 <section class="pane" id="p-comps">
   <div class="topbar"><div class="brand" style="margin:0">المسابقات</div></div>
@@ -225,7 +221,6 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
   </div>
   <div class="sec">محتوى</div>
   <div class="card">
-    <button class="row" id="btnAdhkar"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/><path d="M11 8h2M11 12h2M11 16h2"/></svg></span><div class="t"><b>الأذكار</b><small>أذكار مأثورة وعدّاد بيتحفظ</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   </div>
   <div class="sec">الكورة</div>
   <div class="card">
@@ -253,6 +248,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 
@@ -423,7 +419,7 @@ function setLang(l){
   if(typeof tableCache!=="undefined"){for(const k in tableCache)delete tableCache[k]}
   if(typeof upCache!=="undefined"){for(const k in upCache)delete upCache[k]}
   if(typeof NEWS!=="undefined"){NEWS.items=[];NEWS.at=0}
-  renderDays();renderComps();renderAdhkar();renderMore();
+  renderDays();renderComps();renderMore();
   if($("#p-table").classList.contains("on"))renderTable();
   if($("#p-news").classList.contains("on"))renderNews(true);
   loadDay();
@@ -486,7 +482,7 @@ const TR_EN={
 "اختار اللون":"Pick a colour","اللون بيتحفظ على جهازك بس":"the colour is saved on your device only",
 "ضيف التطبيق على الشاشة الرئيسية":"Add the app to your home screen","مطلوب عشان الإشعارات توصل على الآيفون":"needed for notifications on iPhone",
 "طريقة":"How","ترتيب المباريات حسب":"Sort matches by","البطولة":"Competition","التوقيت":"Time",
-"محتوى":"Content","الأذكار":"Adhkar","أذكار مأثورة وعدّاد بيتحفظ":"Prophetic remembrances with a saved counter",
+"محتوى":"Content",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -531,9 +527,9 @@ const TR_EN={
 "مباريات أنديتك المفضلة":"your favourite clubs' matches","مباريات بطولاتك وأنديتك المفضلة":"your competitions' and clubs' matches",
 "المباريات اللي بتتلعب دلوقتي":"matches playing now","إصابة · رجوع متوقع":"injury · expected return",
 "الترتيب من":"Standings from","نقاط الفريق في المسابقة":"the team's points in the competition","بيتحدّث كل تلات ساعات":"updates every three hours",
-"المباراة":"Match","أذكار مأثورة عن النبي":"remembrances from the Prophet","والعدّاد بيتحفظ على موبايلك":"and the counter is saved on your phone",
+"المباراة":"Match",
 "ضيف التطبيق للشاشة":"Add the app to the screen","اتنسخ اللينك":"Link copied","نتايج وأخبار الكورة":"football scores and news",
-"أذكار الصباح":"Morning remembrances","أذكار المساء":"Evening remembrances","أذكار النوم":"Sleep remembrances"
+
 };
 const TR_FR={
 "معلومات النادي":"Infos du club",
@@ -585,7 +581,7 @@ const TR_FR={
 "اختار اللون":"Choisir une couleur","اللون بيتحفظ على جهازك بس":"la couleur est enregistrée sur votre appareil uniquement",
 "ضيف التطبيق على الشاشة الرئيسية":"Ajouter l'application à l'écran d'accueil","مطلوب عشان الإشعارات توصل على الآيفون":"nécessaire pour les notifications sur iPhone",
 "طريقة":"Comment","ترتيب المباريات حسب":"Trier les matchs par","البطولة":"Compétition","التوقيت":"Heure",
-"محتوى":"Contenu","الأذكار":"Invocations","أذكار مأثورة وعدّاد بيتحفظ":"invocations prophétiques avec compteur enregistré",
+"محتوى":"Contenu",
 "الكورة":"Football","الهدافين":"Meilleurs buteurs","ترتيب هدافي البطولات":"Buteurs par compétition",
 "الانتقالات":"Transferts","آخر انتقالات كل بطولة":"Derniers transferts par compétition",
 "التطبيق":"Application","مشاركة التطبيق":"Partager l'application","ابعت اللينك لأي حد":"envoyez le lien à qui vous voulez",
@@ -630,9 +626,9 @@ const TR_FR={
 "مباريات أنديتك المفضلة":"les matchs de vos clubs favoris","مباريات بطولاتك وأنديتك المفضلة":"les matchs de vos compétitions et clubs favoris",
 "المباريات اللي بتتلعب دلوقتي":"les matchs en cours","إصابة · رجوع متوقع":"blessure · retour prévu",
 "الترتيب من":"Classement de","نقاط الفريق في المسابقة":"les points de l'équipe dans la compétition","بيتحدّث كل تلات ساعات":"mise à jour toutes les trois heures",
-"المباراة":"Match","أذكار مأثورة عن النبي":"invocations du Prophète","والعدّاد بيتحفظ على موبايلك":"et le compteur est enregistré sur votre téléphone",
+"المباراة":"Match",
 "ضيف التطبيق للشاشة":"Ajouter l'application à l'écran","اتنسخ اللينك":"Lien copié","نتايج وأخبار الكورة":"scores et actus du foot",
-"أذكار الصباح":"Invocations du matin","أذكار المساء":"Invocations du soir","أذكار النوم":"Invocations du sommeil"
+
 };
 /* ================= dictionaries: es / tr / pt ================= */
 const TR_ES={
@@ -685,7 +681,7 @@ const TR_ES={
 "اختار اللون":"Elige un color","اللون بيتحفظ على جهازك بس":"el color se guarda solo en tu dispositivo",
 "ضيف التطبيق على الشاشة الرئيسية":"Añade la app a la pantalla de inicio","مطلوب عشان الإشعارات توصل على الآيفون":"necesario para las notificaciones en iPhone",
 "طريقة":"Cómo","ترتيب المباريات حسب":"Ordenar partidos por","البطولة":"Competición","التوقيت":"Hora",
-"محتوى":"Contenido","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr del Profeta con contador guardado",
+"محتوى":"Contenido",
 "الكورة":"Fútbol","الهدافين":"Goleadores","ترتيب هدافي البطولات":"Goleadores por competición",
 "الانتقالات":"Traspasos","آخر انتقالات كل بطولة":"Últimos traspasos por competición",
 "التطبيق":"App","مشاركة التطبيق":"Compartir la app","ابعت اللينك لأي حد":"envía el enlace a quien quieras",
@@ -730,9 +726,9 @@ const TR_ES={
 "مباريات أنديتك المفضلة":"los partidos de tus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"los partidos de tus competiciones y clubes favoritos",
 "المباريات اللي بتتلعب دلوقتي":"partidos en juego ahora","إصابة · رجوع متوقع":"lesión · vuelta prevista",
 "الترتيب من":"Clasificación de","نقاط الفريق في المسابقة":"los puntos del equipo en la competición","بيتحدّث كل تلات ساعات":"se actualiza cada tres horas",
-"المباراة":"Partido","أذكار مأثورة عن النبي":"dhikr del Profeta","والعدّاد بيتحفظ على موبايلك":"y el contador se guarda en tu móvil",
+"المباراة":"Partido",
 "ضيف التطبيق للشاشة":"Añadir la app a la pantalla","اتنسخ اللينك":"Enlace copiado","نتايج وأخبار الكورة":"resultados y noticias de fútbol",
-"أذكار الصباح":"Dhikr de la mañana","أذكار المساء":"Dhikr de la tarde","أذكار النوم":"Dhikr para dormir"
+
 };
 const TR_TR={
 "معلومات النادي":"Kulüp bilgileri",
@@ -784,7 +780,7 @@ const TR_TR={
 "اختار اللون":"Renk seç","اللون بيتحفظ على جهازك بس":"renk yalnızca cihazınızda saklanır",
 "ضيف التطبيق على الشاشة الرئيسية":"Uygulamayı ana ekrana ekle","مطلوب عشان الإشعارات توصل على الآيفون":"iPhone'da bildirimler için gerekli",
 "طريقة":"Nasıl","ترتيب المباريات حسب":"Maçları sırala","البطولة":"Turnuva","التوقيت":"Saat",
-"محتوى":"İçerik","الأذكار":"Zikirler","أذكار مأثورة وعدّاد بيتحفظ":"Peygamber zikirleri ve kaydedilen sayaç",
+"محتوى":"İçerik",
 "الكورة":"Futbol","الهدافين":"Gol kralları","ترتيب هدافي البطولات":"Turnuvalara göre golcüler",
 "الانتقالات":"Transferler","آخر انتقالات كل بطولة":"Turnuvalara göre son transferler",
 "التطبيق":"Uygulama","مشاركة التطبيق":"Uygulamayı paylaş","ابعت اللينك لأي حد":"bağlantıyı istediğin kişiye gönder",
@@ -829,9 +825,9 @@ const TR_TR={
 "مباريات أنديتك المفضلة":"favori kulüplerinizin maçları","مباريات بطولاتك وأنديتك المفضلة":"favori turnuva ve kulüplerinizin maçları",
 "المباريات اللي بتتلعب دلوقتي":"şu anda oynanan maçlar","إصابة · رجوع متوقع":"sakatlık · tahmini dönüş",
 "الترتيب من":"Puan durumu:","نقاط الفريق في المسابقة":"takımın turnuvadaki puanı","بيتحدّث كل تلات ساعات":"üç saatte bir güncellenir",
-"المباراة":"Maç","أذكار مأثورة عن النبي":"Peygamber zikirleri","والعدّاد بيتحفظ على موبايلك":"sayaç telefonunuzda saklanır",
+"المباراة":"Maç",
 "ضيف التطبيق للشاشة":"Uygulamayı ekrana ekle","اتنسخ اللينك":"Bağlantı kopyalandı","نتايج وأخبار الكورة":"futbol sonuçları ve haberleri",
-"أذكار الصباح":"Sabah zikirleri","أذكار المساء":"Akşam zikirleri","أذكار النوم":"Uyku zikirleri"
+
 };
 const TR_PT={
 "معلومات النادي":"Dados do clube",
@@ -883,7 +879,7 @@ const TR_PT={
 "اختار اللون":"Escolhe uma cor","اللون بيتحفظ على جهازك بس":"a cor fica guardada só no teu dispositivo",
 "ضيف التطبيق على الشاشة الرئيسية":"Adiciona a app ao ecrã principal","مطلوب عشان الإشعارات توصل على الآيفون":"necessário para notificações no iPhone",
 "طريقة":"Como","ترتيب المباريات حسب":"Ordenar jogos por","البطولة":"Competição","التوقيت":"Hora",
-"محتوى":"Conteúdo","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr do Profeta com contador guardado",
+"محتوى":"Conteúdo",
 "الكورة":"Futebol","الهدافين":"Melhores marcadores","ترتيب هدافي البطولات":"Marcadores por competição",
 "الانتقالات":"Transferências","آخر انتقالات كل بطولة":"Últimas transferências por competição",
 "التطبيق":"App","مشاركة التطبيق":"Partilhar a app","ابعت اللينك لأي حد":"envia o link a quem quiseres",
@@ -928,9 +924,9 @@ const TR_PT={
 "مباريات أنديتك المفضلة":"os jogos dos teus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"os jogos das tuas competições e clubes favoritos",
 "المباريات اللي بتتلعب دلوقتي":"jogos a decorrer agora","إصابة · رجوع متوقع":"lesão · regresso previsto",
 "الترتيب من":"Classificação de","نقاط الفريق في المسابقة":"os pontos da equipa na competição","بيتحدّث كل تلات ساعات":"atualiza a cada três horas",
-"المباراة":"Jogo","أذكار مأثورة عن النبي":"dhikr do Profeta","والعدّاد بيتحفظ على موبايلك":"e o contador fica guardado no teu telemóvel",
+"المباراة":"Jogo",
 "ضيف التطبيق للشاشة":"Adicionar a app ao ecrã","اتنسخ اللينك":"Link copiado","نتايج وأخبار الكورة":"resultados e notícias de futebol",
-"أذكار الصباح":"Dhikr da manhã","أذكار المساء":"Dhikr da tarde","أذكار النوم":"Dhikr para dormir"
+
 };
 const TR={en:TR_EN,fr:TR_FR,es:TR_ES,tr:TR_TR,pt:TR_PT};
 /* ================= helpers ================= */
@@ -1775,35 +1771,6 @@ async function renderTable(){
   $("#tableFoot").textContent=t("الترتيب من")+" "+src+" · "+t("بيتحدّث كل تلات ساعات")+" · "+t("نقاط الفريق في المسابقة");
   trDom($("#tableBody"));trDom($("#tableTabs"));
 }
-/* ================= adhkar ================= */
-const ADHKAR=[
- {t:"أذكار الصباح",items:[
-  {x:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",n:1},
-  {x:"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",n:1},
-  {x:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",n:100},
-  {x:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",n:3},
-  {x:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",n:3}
- ]},
- {t:"أذكار المساء",items:[
-  {x:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",n:1},
-  {x:"اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",n:1},
-  {x:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",n:100},
-  {x:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",n:3}
- ]},
- {t:"أذكار النوم",items:[
-  {x:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",n:1},
-  {x:"اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَجْمَعُ عِبَادَكَ",n:3},
-  {x:"سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ",n:33}
- ]}
-];
-let adhCount=L("adhCount",{});
-function renderAdhkar(){
-  $("#adhList").innerHTML=ADHKAR.map((sec,si)=>`<div class="card"><div class="chd">${esc(sec.t)}</div>`+sec.items.map((it,ii)=>{
-    const key=si+"-"+ii;const c=adhCount[key]||0;
-    return `<div class="adh"><p>${esc(it.x)}</p><div class="cnt"><b>${c}</b><span style="color:var(--muted);font-size:14px">من ${it.n}</span><button data-k="${key}" data-n="${it.n}">عدّ</button></div></div>`}).join("")+`</div>`).join("");
-  $$("#adhList .cnt button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;adhCount[k]=(adhCount[k]||0)+1;S("adhCount",adhCount);b.previousElementSibling.previousElementSibling.textContent=adhCount[k]});
-}
-
 /* ================= notifications ================= */
 async function initSW(){if("serviceWorker" in navigator){try{await navigator.serviceWorker.register("sw.js")}catch(e){}}}
 function notifState(){
@@ -1852,7 +1819,7 @@ $("#btnShare").onclick=async()=>{
   try{if(navigator.share)await navigator.share({title:"هاشم سبورت",text:"نتايج وأخبار الكورة",url});else{await navigator.clipboard.writeText(url);alert("اتنسخ اللينك")}}catch(e){}
 };
 $("#btnContact").onclick=()=>{location.href="https://wa.me/201104719410"};
-$("#btnPrivacy").onclick=()=>openSheet(shHead("سياسة الخصوصية")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">التطبيق مش بيسألك على أي بيانات ومفيش تسجيل دخول. اللي بيتحفظ على موبايلك بس: أنديتك المفضلة، البطولات المفضلة، حجم الخط، الوضع الليلي، وعدّاد الأذكار. مفيش أي حاجة بتتبعت لمكان تاني.<br><br>التنبيهات محلية على جهازك، ومش بتوصل لو التطبيق مقفول لأن مفيش سيرفر بيبعتها.<br><br>البيانات (نتايج وأخبار) بتيجي من مواقع عامة: إي إس بي إن، ذا سبورتس دي بي، وسكاي نيوز عربية. التطبيق لا يعرض ولا يربط بأي بث للمباريات.</p></div></div>`);
+$("#btnPrivacy").onclick=()=>openSheet(shHead("سياسة الخصوصية")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">التطبيق مش بيسألك على أي بيانات ومفيش تسجيل دخول. اللي بيتحفظ على موبايلك بس: أنديتك المفضلة، البطولات المفضلة، حجم الخط، الوضع الليلي. مفيش أي حاجة بتتبعت لمكان تاني.<br><br>التنبيهات محلية على جهازك، ومش بتوصل لو التطبيق مقفول لأن مفيش سيرفر بيبعتها.<br><br>البيانات (نتايج وأخبار) بتيجي من مواقع عامة: إي إس بي إن، ذا سبورتس دي بي، وسكاي نيوز عربية. التطبيق لا يعرض ولا يربط بأي بث للمباريات.</p></div></div>`);
 $("#btnAbout").onclick=()=>openSheet(shHead("عن التطبيق والمصادر")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">
 <b>هاشم سبورت</b> — تطبيق نتايج وأخبار كورة، عربي بالكامل، من غير بث.<br><br>
 <b>النتايج والمباريات:</b> إي إس بي إن (الدوريات الكبرى، دوري الأبطال، الدوري السعودي). التحديث كل 30 ثانية وقت وجود مباراة مباشرة، وإلا كل 3 دقايق.<br>
@@ -1925,21 +1892,18 @@ function go(tab){
 $$(".bottom button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $("#mPrev").onclick=()=>{if(state.day>-3){state.day--;renderDays();loadDay()}};
 $("#mNext").onclick=()=>{if(state.day<4){state.day++;renderDays();loadDay()}};
-$("#btnAdhkar").onclick=()=>go("adhkar");
 $("#btnLang").onclick=openLang;
-$("#adhBack").onclick=()=>go("more");
 $("#mSearch").onclick=openSearch;
 $("#mFilter").onclick=openFilters;
 $("#mToday").onclick=()=>{state.day=0;renderDays();loadDay()};
 $("#compQ").oninput=renderComps;
-$("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 
 function boot(){
   document.documentElement.dataset.theme=L("theme","dark");
   document.documentElement.dataset.fs=L("fs","m");
   applyAccent(L("accent","mint"));
   $$("img[data-me]").forEach(i=>i.src=ME);
-  renderDays();renderComps();renderAdhkar();renderMore();
+  renderDays();renderComps();renderMore();
   loadDay();
   initPush();
   setTimeout(syncPushTags,6000);
