@@ -192,6 +192,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div class="t"><b>الإشعارات</b><small id="notifState">—</small></div><button class="pill" id="btnNotif">تفعيل</button></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="t"><b>توقيت المباريات</b><small id="tzNow"></small></div></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span><div class="t"><b>لون التطبيق</b><small id="accentNow">نعناعي</small></div><button class="pill" id="btnAccent">تغيير</button></div>
+    <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div class="t"><b>ضيف التطبيق على الشاشة الرئيسية</b><small>مطلوب عشان الإشعارات توصل على الآيفون</small></div><button class="pill" id="btnInstall">طريقة</button></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="t"><b>ترتيب المباريات حسب</b><small id="sortNow">البطولة</small></div><button class="pill" id="btnSort">تغيير</button></div>
   </div>
   <div class="sec">الكورة</div>
@@ -220,6 +221,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
@@ -876,6 +878,21 @@ $("#btnAccent").onclick=()=>{
   openSheet(shHead("لون التطبيق")+`<div class="card"><div class="chd">اختار اللون<span class="sp">${esc(accentName())}</span></div>`+Object.keys(ACCENTS).map(k=>`<button class="row" data-acc="${k}"><span class="ico"><span style="display:block;width:20px;height:20px;border-radius:6px;background:${ACCENTS[k][0]}"></span></span><div class="t"><b>${esc(ACCENTS[k][2])}</b></div>${k===cur?'<span style="color:var(--mint);font-size:16px">✓</span>':''}</button>`).join("")+`</div><div class="foot">اللون بيتحفظ على جهازك بس</div>`);
   $$("#sheetInner [data-acc]").forEach(b=>b.onclick=()=>{applyAccent(b.dataset.acc);S("accent",b.dataset.acc);closeSheet();renderMore()});
 };
+const OS_APP_ID="";
+async function initPush(){
+  if(!OS_APP_ID)return;
+  try{
+    await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    window.OneSignalDeferred.push(async function(OneSignal){
+      await OneSignal.init({appId:OS_APP_ID,serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"}});
+    });
+  }catch(e){}
+}
+$("#btnInstall").onclick=()=>{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  openSheet(shHead("ضيف التطبيق للشاشة")+`<div class="card"><div class="adh"><p style="font-size:13.5px;line-height:2">${ios?"على الآيفون: افتح التطبيق في سفاري ← اضغط زرار المشاركة (المربع اللي فوقه سهم) ← اختار «إضافة إلى الشاشة الرئيسية» ← إضافة.":"على أندرويد: افتح التطبيق في كروم ← اضغط النقط التلاتة فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}<br><br>بعد كده افتح التطبيق من الأيقونة، واضغط «تفعيل» جنب الإشعارات. الآيفون مش بيسمح بأي إشعارات لموقع مفتوح في المتصفح — لازم من الأيقونة على الشاشة.</p></div></div>`);
+};
 $("#btnScorers").onclick=()=>openScorers();
 $("#btnTransfers").onclick=()=>openTransfers();
 
@@ -901,6 +918,7 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
   $$("img[data-me]").forEach(i=>i.src=ME);
   renderDays();renderComps();renderAdhkar();renderMore();
   loadDay();
+  initPush();
   initSW().then(()=>{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{swReg=r})});
   setInterval(()=>{const live=state.events.some(e=>e.state==="in");if(!document.hidden&&(live||Date.now()-state.lastOk>18e4))loadDay()},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-state.lastOk>6e4)loadDay()});
