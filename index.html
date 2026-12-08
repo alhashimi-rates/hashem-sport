@@ -715,6 +715,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -3447,7 +3448,8 @@ h+='<div class="dlist">';
 h+=mm3Row("البطولة",lg.n,' data-lg="'+esc(e.league)+'"');
 h+=mm3Row("الجولة",round);
 h+='<div class="drow" id="mmVen"'+(venue?' data-ven="'+esc(trName(venue))+'" data-tid="'+esc(e.h.id||"")+'" data-lgv="'+esc(e.league)+'"':' style="display:none"')+'><span class="dl">'+esc(t("ملعب المباراة"))+'</span><b class="dv">'+esc(venue)+'</b><i class="chev">‹</i></div>';
-if(lg.tv)h+=mm3Row("القناة الناقلة",lg.tv,' data-lg="'+esc(e.league)+'"');
+h+='<div class="drow" id="mmCh"'+(lg.tv?' data-lg="'+esc(e.league)+'"':' style="display:none"')+'><span class="dl">'+esc(t("القناة الناقلة"))+'</span><b class="dv">'+esc(lg.tv||"")+'</b><i class="chev">‹</i></div>';
+h+='<div class="drow" id="mmComm" style="display:none"><span class="dl">'+esc(t("المعلق"))+'</span><b class="dv"></b><i class="chev">‹</i></div>';
 h+='<div class="drow" id="mmRef"'+(off?'':' style="display:none"')+'><span class="dl">'+esc(t("حكم المباراة"))+'</span><b class="dv">'+esc(off)+'</b><i class="chev">‹</i></div>';
 h+=mm3Row("وقت المباراة",fTime(d)+" ( "+tz+" )");
 h+=mm3Row("تاريخ المباراة",mm3Weekday(d)+" ( "+mm3Date(d)+" )");
@@ -5259,7 +5261,65 @@ v2.style.display="";
 }catch(x){}
 }
 const _mmDetailsV1=mmDetails;
-mmDetails=function(e){const h=_mmDetailsV1(e);try{setTimeout(function(){mm365Fill(e)},60)}catch(x){}return h};
+mmDetails=function(e){const h=_mmDetailsV1(e);try{setTimeout(function(){mm365Fill(e);mmCommFill(e)},60)}catch(x){}return h};
+/* ---- commentator + per-match channel from kooora daily table (same-origin snapshot) ---- */
+let COMM_T=null;
+function commDay(d){
+try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}catch(x){return ""}
+}
+async function commTable(){
+if(COMM_T)return COMM_T;
+const v=commDay(new Date());
+try{COMM_T=(await getJSON("commentators.json?v="+v,12000))||{}}catch(x){COMM_T={}}
+return COMM_T;
+}
+function commNorm(s){
+return String(s||"")
+.replace(/[\u064B-\u0652\u0640]/g,"")
+.replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+.replace(/[^\u0621-\u064A0-9 ]/g," ")
+.split(/\s+/).filter(Boolean)
+.map(function(w){return w.replace(/^ال/,"")})
+.filter(Boolean).join(" ");
+}
+function commFind(tab,day,h,a){
+const rows=((tab&&tab.days&&tab.days[day])||[]);
+if(!rows.length)return null;
+const nh=commNorm(h),na=commNorm(a);
+const eq=function(x,y){return x===y};
+for(const r of rows){
+const x=commNorm(r.h),y=commNorm(r.a);
+if((eq(x,nh)&&eq(y,na))||(eq(x,na)&&eq(y,nh)))return r;
+}
+const tk=function(s){return new Set(s.split(" ").filter(Boolean))};
+const ov=function(s1,s2){let n=0;s1.forEach(function(t){if(s2.has(t))n++});return n};
+const H=tk(nh),A=tk(na);
+for(const r of rows){
+const X=tk(commNorm(r.h)),Y=tk(commNorm(r.a));
+if((ov(X,H)&&ov(Y,A))||(ov(X,A)&&ov(Y,H)))return r;
+}
+return null;
+}
+async function mmCommFill(e){
+try{
+if(!e)return;
+const d=new Date(e.date||Date.now());
+const day=commDay(d);
+const tab=await commTable();
+const row=commFind(tab,day,e.h&&e.h.name,e.a&&e.a.name);
+if(!row)return;
+const cm=document.getElementById("mmComm");
+if(cm&&row.r&&!(cm.querySelector(".dv").textContent||"").trim()){
+cm.querySelector(".dv").textContent=row.r;cm.style.display="";
+}
+const ch=document.getElementById("mmCh");
+if(ch&&row.ch){
+const b=ch.querySelector(".dv");
+if(b&&!(b.textContent||"").trim())b.textContent=row.ch;
+ch.style.display="";
+}
+}catch(x){}
+}
 </script>
 </body>
 </html>
