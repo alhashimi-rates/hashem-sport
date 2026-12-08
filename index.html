@@ -312,6 +312,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1053,6 +1054,79 @@ if(pg.stadium)h+=`<div class="kv"><span>${t("الملعب")}</span><b>${esc(pg.s
 if(!h)h=`<div class="kv"><span>${t("سنة التأسيس")}</span><b style="font-size:14px;color:var(--muted)">${t("مفيش بيانات مسجلة للنادي ده")}</b></div>`;
 el.innerHTML=`<div class="card"><div class="chd">${t("النادي")}</div>${h}</div><div class="foot">${t("التأسيس والعلم من ويكي بيانات · المدرب والملعب من ويكيبيديا")}</div>`;
 }
+/* ================= club honours: 365Scores first, Wikipedia honours section as a second route ================= */
+const YOUTH_RE=/تحت|شباب|نساء|سيدات|U\d{2}|U-\d{2}|Youth|Reserves|Women|Basket|Handball|Futsal|Beach/i;
+async function s365Trophies(id){
+if(!id)return null;
+try{
+const t=await getJSON(`${S365_BASE}/trophies/?competitorId=${id}&appTypeId=5&langId=${S365_LANG}`,14000);
+if(!(t&&t.cards&&t.cards.length))return null;
+const ids=[];
+t.cards.forEach(cd=>(cd.competitionsWon||[]).forEach(x=>{if(x.competitionId)ids.push(x.competitionId)}));
+let names={};
+if(ids.length){
+const uniq=[...new Set(ids)].slice(0,40);
+try{
+const cn=await getJSON(`${S365_BASE}/competitions/?competitions=${uniq.join(",")}&appTypeId=5&langId=${S365_LANG}`,14000);
+(cn.competitions||[]).forEach(x=>{names[x.id]=x.name});
+}catch(e){}
+}
+const cards=t.cards.map(cd=>({title:cd.title||"",won:(cd.competitionsWon||[]).map(x=>({name:names[x.competitionId]||"",n:x.numberOfWins||0,seasons:(x.seasonsWon||[]).map(s=>(s.season&&s.season.name)||"").filter(Boolean)})).filter(x=>x.name)}));
+const any=cards.some(c=>c.won.length);
+return any?{cards}:null;
+}catch(e){return null}
+}
+async function s365CompLoose(cands){
+for(const q of cands){
+if(!q)continue;
+try{
+const r=await getJSON(`${S365_BASE}/search/?query=${encodeURIComponent(q)}&appTypeId=5&langId=${S365_LANG}`,12000);
+const arr=((r&&r.competitors)||[]).filter(x=>x&&x.id&&x.name&&!YOUTH_RE.test(x.name));
+if(!arr.length)continue;
+const qn=s365Norm(q);
+const hit=arr.find(x=>s365Same(s365Norm(x.name),qn))||arr[0];
+if(hit&&hit.id)return hit;
+}catch(e){}
+}
+return null;
+}
+function wikiClean(l){
+let v=String(l||"").replace(/^[\*#\s]+/,"");
+v=v.replace(/\{\{[^{}]*\}\}/g,"").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,"$2").replace(/\[\[([^\]]+)\]\]/g,"$1");
+v=v.replace(/<[^>]+>/g,"").replace(/'+/g,"").replace(/\s+/g," ").trim();
+return v;
+}
+async function wikiHonoursPage(lang,title){
+try{
+const w=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&prop=wikitext&format=json&origin=*`,14000);
+const tx=(w&&w.parse&&w.parse.wikitext&&(w.parse.wikitext["*"]||w.parse.wikitext))||"";
+if(!tx)return null;
+const secs=tx.split(/\n==+\s*/);
+const sec=secs.find(x=>/^(الألقاب|البطولات|الإنجازات|الانجازات|Honours|Honors)/i.test(x.trim()));
+if(!sec)return null;
+const body=sec.split(/\n==+/)[0];
+const lines=body.split("\n").filter(l=>/^[\*#]/.test(l.trim())).map(wikiClean).filter(v=>v&&v.length>2&&v.length<150);
+if(!lines.length)return null;
+return {lang,title,lines:lines.slice(0,12)};
+}catch(e){return null}
+}
+async function wikiHonoursFor(names){
+for(const lang of ["ar","en"]){
+for(const nm of names){
+if(!nm)continue;
+try{
+const q=lang==="ar"?nm+" نادي كرة قدم":nm+" football club";
+const sr=await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=info&format=json&origin=*`,12000);
+const pages=(sr&&sr.query&&sr.query.pages)||{};
+const title=Object.keys(pages).map(x=>pages[x].title)[0];
+if(!title)continue;
+const got=await wikiHonoursPage(lang,title);
+if(got&&got.lines.length)return got;
+}catch(e){}
+}
+}
+return null;
+}
 /* ================= club info (country / stadium / trophies) ================= */
 async function fillClubInfo(c,ev){
 const el=$("#clubInfo");if(!el)return;
@@ -1079,23 +1153,22 @@ if(!venue&&gg.venue&&gg.venue.name)venue={name:gg.venue.name,cap:0,city:"",count
 if(isHome&&gg.venue&&gg.venue.capacity&&venue)venue.cap=gg.venue.capacity;
 }
 }
-if(comp&&comp.id){
-const t=await getJSON(`${S365_BASE}/trophies/?competitorId=${comp.id}&appTypeId=5&langId=${S365_LANG}`,14000);
-if(t&&t.cards&&t.cards.length){
-const ids=[];
-t.cards.forEach(cd=>(cd.competitionsWon||[]).forEach(x=>{if(x.competitionId)ids.push(x.competitionId)}));
-let names={};
-if(ids.length){
-const uniq=[...new Set(ids)].slice(0,40);
+if(comp&&comp.id)tr=await s365Trophies(comp.id);
+}catch(e){}
+if(!tr){
 try{
-const cn=await getJSON(`${S365_BASE}/competitions/?competitions=${uniq.join(",")}&appTypeId=5&langId=${S365_LANG}`,14000);
-(cn.competitions||[]).forEach(x=>{names[x.id]=x.name});
+const toks=String(cn||"").split(/\s+/).filter(Boolean);
+const cands=[cn,c.name];
+if(toks.length>1)cands.push(toks.slice(0,2).join(" "));
+if(toks.length)cands.push(toks[0]);
+const loose=await s365CompLoose(cands);
+if(loose&&loose.id){comp=comp||{id:loose.id,name:loose.name};tr=await s365Trophies(loose.id)}
 }catch(e){}
 }
-tr={cards:t.cards.map(cd=>({title:cd.title||"",won:(cd.competitionsWon||[]).map(x=>({name:names[x.competitionId]||"",n:x.numberOfWins||0,seasons:(x.seasonsWon||[]).map(s=>(s.season&&s.season.name)||"").filter(Boolean)})).filter(x=>x.name)}))};
+let honours=null;
+if(!(tr&&tr.cards&&tr.cards.length)){
+try{honours=await wikiHonoursFor([cn,c.name])}catch(e){}
 }
-}
-}catch(e){}
 if(!$("#clubInfo"))return;
 let h="";
 const co=comp||{};
@@ -1115,8 +1188,12 @@ rows+=`<div class="kv"><span>${esc(x.name)}${x.n?`<small style="display:block;co
 });
 });
 if(rows)h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div>`;
+}else if(honours&&honours.lines.length){
+let rows="";
+honours.lines.forEach(l=>{rows+=`<div class="kv"><span style="font-size:14.5px">${esc(l)}</span><b></b></div>`});
+h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div><div class="foot">${t("الألقاب من ويكيبيديا")} (${honours.lang})</div>`;
 }else{
-h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:15px;color:var(--muted)">${comp?t("مفيش بطولات مسجلة للنادي ده في المصدر المجاني."):t("مش قادر أوصل لبيانات بطولات النادي من المصدر دلوقتي.")}</p></div></div>`;
+h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:15px;color:var(--muted)">${t("مش قادر أوصل لبيانات بطولات النادي من المصادر المتاحة دلوقتي.")}</p></div></div>`;
 }
 if(h)h+=`<div class="foot">${t("الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل")}</div>`;
 el.innerHTML=h||`<div class="banner">${t("مفيش معلومات إضافية للنادي ده من المصادر المجانية.")}</div>`;
