@@ -278,6 +278,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1398,11 +1399,30 @@ async function s365CompByName(name){
 }
 /* ================= TV channels ================= */
 const CHSTATE={at:0,date:"",rows:[],src:"",article:""};
-const chNorm=s=>String(s==null?"":s).replace(/[\u064B-\u0652\u0640]/g,"")
-  .replace(/^(نادي|فريق|منتخب)\s+/,"")
-  .replace(/\s+(السعودي|الإماراتي|المصري|القطري|الكويتي|البحريني|العماني|الأردني|العراقي|المغربي|التونسي|الجزائري|السوداني|الليبي)\s*$/,"")
-  .replace(/[^\u0621-\u064Aa-zA-Z0-9]/g,"").toLowerCase();
-const chSame=(a,b)=>{const x=chNorm(a),y=chNorm(b);if(!x||!y)return false;if(x===y)return true;return x.length>=4&&y.length>=4&&(x.indexOf(y)>=0||y.indexOf(x)>=0)};
+const CHSTOP=new Set(["فك","افك","كلوب","نادي","فريق","اس","سي","fc","fk","club","sc","ac","afc","sa","cd","cf"]);
+const chTok=s=>String(s==null?"":s).toLowerCase()
+  .replace(/[أإآ]/g,"ا").replace(/[ى]/g,"ي").replace(/ة/g,"ه")
+  .replace(/[\u064B-\u0652\u0640]/g,"")
+  .replace(/[^\u0621-\u064Aa-z0-9 ]/g," ")
+  .split(/\s+/).filter(t=>t&&t.length>1&&!CHSTOP.has(t));
+function chLev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=new Array(n+1);for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}prev=cur}
+  return prev[n];
+}
+function chTokSame(a,b){
+  if(a===b)return true;
+  const L=Math.max(a.length,b.length);
+  if(Math.abs(a.length-b.length)>2)return false;
+  return chLev(a,b)<=(L<=5?1:2);
+}
+function chTeamSame(a,b){
+  const A=chTok(a),B=chTok(b);
+  if(!A.length||!B.length)return false;
+  for(const x of A)for(const y of B)if(chTokSame(x,y))return true;
+  return false;
+}
 function chShort(c){
   return String(c||"").replace(/beIN\s*SPORTS/i,"beIN").replace(/أون\s*سبورت\s*ماكس/,"أون ماكس")
     .replace(/أون\s*سبورت/,"أون").replace(/On\s*Sport\s*Plus/i,"ON+").replace(/On\s*Sport/i,"ON")
@@ -1424,8 +1444,8 @@ async function loadChannels(force){
 }
 function chFor(e){
   if(!e||!CHSTATE.rows.length)return "";
-  const hn=LANG==="ar"?e.h.name:ar(e.h.name),an=LANG==="ar"?e.a.name:ar(e.a.name);
-  const hit=CHSTATE.rows.find(r=>(chSame(r.h,hn)&&chSame(r.a,an))||(chSame(r.h,an)&&chSame(r.a,hn)));
+  const hn=ar(e.h.name)||e.h.name,an=ar(e.a.name)||e.a.name;
+  const hit=CHSTATE.rows.find(r=>(chTeamSame(r.h,hn)&&chTeamSame(r.a,an))||(chTeamSame(r.h,an)&&chTeamSame(r.a,hn)));
   return hit?hit.channel:"";
 }
 function chRow(e){
