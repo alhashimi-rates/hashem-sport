@@ -479,6 +479,10 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -3207,6 +3211,117 @@ h+='<div id="mExtra"></div>';
 if(e.src==="espn")h+='<div class="card" id="goalCard"><div class="chd">'+t("حسابات الأندية الرسمية")+'</div><div class="kv"><span>'+esc(t("بيتحمّل…"))+'</span><b></b></div></div>';
 return h;
 }
+/* ================= match page: 365-sourced lineups on the pitch ================= */
+function mm4Photo(aid){return aid?"https://imagecache.365scores.com/image/upload/f_png,w_160,h_160,c_limit,q_auto:eco/v1/Athletes/"+aid:""}
+function mm4Pcard(m){
+const name=m.name||"";
+const img=m.aid?'<img src="'+esc(mm4Photo(m.aid))+'" alt="" loading="lazy" onerror="this.remove()">':'';
+return '<div class="pcard"><div class="ph">'+img+'</div><div class="pn">'+esc(name)+'</div></div>';
+}
+function mm4Rows(side){
+const st=(side.mem||[]).filter(m=>m.st==="Starting");
+if(!st.length)return [];
+const isGK=m=>/حارس|goalkeeper/i.test(m.pos||"");
+const gk=st.filter(isGK);
+const rest=st.filter(m=>!isGK(m));
+const rows=[gk.length?gk:[rest.shift()]];
+const digits=String(side.formation||"").split("-").map(x=>parseInt(x,10)).filter(n=>n>0);
+const total=digits.reduce((a,b)=>a+b,0);
+if(digits.length>=2&&total===rest.length){
+let p=0;digits.forEach(n=>{rows.push(rest.slice(p,p+n));p+=n});
+}else{
+const lines=digits.length>=2?digits.length:3;
+const per=Math.ceil(rest.length/lines);
+for(let k=0;k<lines;k++){const seg=rest.slice(k*per,(k+1)*per);if(seg.length)rows.push(seg)}
+}
+return rows;
+}
+function mm4Side(side,team){
+const rows=mm4Rows(side);
+if(!rows.length)return "";
+const pitch='<div class="pitch">'+rows.map(r=>'<div class="prow">'+r.map(mm4Pcard).join("")+'</div>').join("")+'</div>';
+const lbl=side.formation?'<div class="flbl">'+esc(side.formation)+'</div>':"";
+return pitch+lbl;
+}
+function mm4Bench(side){
+const b=(side.mem||[]).filter(m=>m.st==="Substitute");
+if(!b.length)return "";
+const rows=b.map(m=>'<div class="benchrow"><div class="bph">'+(m.aid?'<img src="'+esc(mm4Photo(m.aid))+'" alt="" loading="lazy" onerror="this.remove()">':'·')+'</div><div class="bnm">'+esc(m.name||"")+'<small>'+esc(m.pos||"")+'</small></div></div>').join("");
+return mm2Card(t("مقاعد البدلاء"),rows,b.length);
+}
+function mm4Missing(side){
+const abs=(side.mem||[]).filter(m=>m.st==="Missing"||m.st==="Doubtful");
+if(!abs.length)return "";
+const rows=abs.map(m=>'<div class="benchrow"><div class="bph">'+(m.aid?'<img src="'+esc(mm4Photo(m.aid))+'" alt="" loading="lazy" onerror="this.remove()">':'·')+'</div><div class="bnm">'+esc(m.name||"")+'<small>'+esc(S365_ST[m.st]||m.st)+" · "+esc(s365Reason(m))+'</small></div></div>').join("");
+return mm2Card(t("الغيابات"),rows,abs.length);
+}
+const _mmLineupsV1=mmLineups;
+mmLineups=function(e){
+if(!s365Cur||(!s365Cur.home&&!s365Cur.away))return _mmLineupsV1(e);
+const h=s365Cur.home,a=s365Cur.away;
+const hName=nm(e.h.name),aName=nm(e.a.name);
+const sure=(h&&h.status==="مؤكد")||(a&&a.status==="مؤكد");
+let out='<div class="ptog"><button class="on" data-lt="h">'+(e.h.logo?'<img src="'+esc(e.h.logo)+'" alt="">':'')+'<span>'+esc(hName)+'</span></button>'
++'<button data-lt="a">'+(e.a.logo?'<img src="'+esc(e.a.logo)+'" alt="">':'')+'<span>'+esc(aName)+'</span></button></div>';
+const hs=h?mm4Side(h,e.h):"",as=a?mm4Side(a,e.a):"";
+if(!hs&&!as)return _mmLineupsV1(e);
+out+='<div class="lpitch" data-lt="h">'+(hs||mm2Banner(t("المصدر مش ناشر تشكيلة الفريق ده دلوقتي.")))+'</div>';
+out+='<div class="lpitch" data-lt="a" style="display:none">'+(as||mm2Banner(t("المصدر مش ناشر تشكيلة الفريق ده دلوقتي.")))+'</div>';
+out+='<div class="lbench" data-lt="h">'+(h?mm4Bench(h):"")+(h?mm4Missing(h):"")+'</div>';
+out+='<div class="lbench" data-lt="a" style="display:none">'+(a?mm4Bench(a):"")+(a?mm4Missing(a):"")+'</div>';
+if(typeof mm2Subs==="function")out+=mm2Subs(e);
+out+='<div class="foot" style="padding:8px 4px">'+esc(t("التشكيلة"))+' · '+(sure?esc(t("مؤكدة")):esc(t("تشكيل متوقع")))+'</div>';
+return out;
+};
+/* ---- photos + shirt numbers for 365 lineups: join the game's members by name ---- */
+const MM5_MEM={};
+const mm5Key=s=>String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/\s+/g," ").trim();
+async function mm5Members(gid){
+if(!gid)return null;
+if(MM5_MEM[gid]&&Date.now()-MM5_MEM[gid].at<18e5)return MM5_MEM[gid].map;
+try{
+const r=await getJSON(S365_BASE+"/game/?gameId="+gid+"&appTypeId=5&langId="+S365_LANG,14000);
+const mem=((r&&r.game&&r.game.members)||[]);
+const map={};
+mem.forEach(m=>{
+if(!m||!m.athleteId)return;
+const k=mm5Key(m.name||"");
+if(k)map[k]={aid:String(m.athleteId),jn:m.jerseyNumber||""};
+});
+MM5_MEM[gid]={at:Date.now(),map:map};
+return map;
+}catch(x){return null}
+}
+async function mm5Hydrate(scope,e){
+const gid=e&&(e.g365||(e.id&&String(e.id).replace(/^s/,"")));
+if(!gid)return;
+const map=await mm5Members(gid);
+if(!map)return;
+Array.from(scope.querySelectorAll(".pcard,.benchrow")).forEach(el=>{
+const bnm=el.querySelector(".bnm");const pn=el.querySelector(".pn");const name=bnm?String((bnm.childNodes[0]&&bnm.childNodes[0].nodeValue)||"").trim():((pn&&pn.textContent)||"").trim();
+const hit=map[mm5Key(name)];
+if(!hit||!hit.aid)return;
+const ph=el.querySelector(".ph")||el.querySelector(".bph");
+if(ph&&!ph.querySelector("img"))ph.innerHTML='<img src="'+esc(mm4Photo(hit.aid))+'" alt="" loading="lazy" onerror="this.remove()">';
+if(hit.jn){
+const jn=el.querySelector(".jn");
+if(jn)jn.textContent=hit.jn;
+else{
+const d=document.createElement("i");d.className="jn";d.textContent=hit.jn;
+const card=el.classList.contains("pcard")?el:null;
+if(card)card.appendChild(d);
+}
+}
+});
+}
+const _rmsV2=renderMatchSheet;
+renderMatchSheet=function(){
+_rmsV2.apply(this,arguments);
+try{
+const inner=document.getElementById("sheetInner");
+if(inner&&curMatch&&curMatch.src==="s365")mm5Hydrate(inner,curMatch);
+}catch(x){}
+};
 </script>
 </body>
 </html>
