@@ -293,6 +293,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1004,8 +1006,11 @@ for(const kk of keys){
 const re=new RegExp("\\|\\s*"+kk+"\\s*=\\s*([^\\n|]+)");
 const m=wtx.match(re);
 if(m){
-let v=m[1].replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,"$2").replace(/\[\[|\]\]/g,"").replace(/\{\{[^}]*\}\}/g,"").replace(/<[^>]+>/g,"").replace(/'+/g,"").trim();
+let v=m[1];
+for(let q=0;q<5;q++)v=v.replace(/\{\{[^{}]*\}\}/g,"").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,"$2").replace(/\[\[|\]\]/g,"");
+v=v.replace(/<[^>]+>/g,"").replace(/'+/g,"").replace(/\s+/g," ").trim();
 v=v.split("\n")[0].trim();
+if(/[{}<>\[\]]/.test(v))v="";
 if(v&&v.length<70)return v;
 }
 }
@@ -1330,6 +1335,28 @@ rows.forEach(e=>{const c=chFor(e);if(c)cnt[c]=(cnt[c]||0)+1});
 const arr=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
 return arr.length?{ch:arr[0],n:cnt[arr[0]],tot:rows.length}:null;
 }
+/* extra match details: round, referee, venue from the match source */
+async function fillMatchExtra(e){
+const el=$("#mExtra");if(!el)return;
+let info=null;
+try{
+const gid=await s365FindGame(e.league,e.date,e.h.name,e.a.name,e.g365);
+if(gid){
+const g=await getJSON(`${S365_BASE}/game/?gameId=${gid}&appTypeId=5&langId=${S365_LANG}`,14000);
+if(g&&g.game)info=g.game;
+}
+}catch(x){}
+if(!$("#mExtra"))return;
+let h="";
+if(info){
+if(info.roundName)h+=`<div class="kv"><span>${t("الدور")}</span><b>${esc(info.roundName)}</b></div>`;
+const off=(info.officials||[])[0];
+if(off&&off.name)h+=`<div class="kv"><span>${t("الحكم")}</span><b><span data-ref="${esc(off.name)}" style="text-decoration:underline">${esc(off.name)}</span></b></div>`;
+if(info.venue&&info.venue.name)h+=`<div class="kv"><span>${t("الملعب")}</span><b><span data-ven="${esc(info.venue.name)}" style="text-decoration:underline">${esc(info.venue.name)}</span>${info.venue.capacity?` · <span dir="ltr">${esc(String(info.venue.capacity))}</span>`:""}</b></div>`;
+}
+if(!h)h=`<div class="kv"><span>${t("بيانات إضافية")}</span><b style="font-size:14px;color:var(--muted)">${t("المصدر مش ناشر تفاصيل أكتر للمباراة دي")}</b></div>`;
+el.innerHTML=`<div class="card"><div class="chd">${t("تفاصيل المباراة")}</div>${h}</div>`;
+}
 /* ================= notifications: per-event toggles (works while the app is open) ================= */
 const NOTI_DEF={start:1,goal:1,ft:1,fav:1};
 function notiCfg(){let o={};try{o=JSON.parse(localStorage.getItem("notiCfg")||"{}")}catch(e){}return Object.assign({},NOTI_DEF,o)}
@@ -1501,6 +1528,7 @@ ${typeof chRow==="function"?chRow(e):`<div class="kv"><span>القناة</span><
 <div class="kv"><span>التوقيت</span><b>${esc(fDay(e.date))} · ${fTime(e.date)}</b></div>
 ${e.venue?`<div class="kv"><span>الملعب</span><b><span data-ven="${esc(trName(e.venue))}" data-tid="${esc(e.h.id||"")}" data-lgv="${esc(e.league)}" style="text-decoration:underline">${esc(trName(e.venue))}</span></b></div>`:""}
 </div>`;
+h+=`<div id="mExtra"></div>`;
 h+=`<div class="card"><div class="chd">الترتيب والنقاط<span class="sp">${esc(lg.n)}</span></div><div id="mPts"><div class="kv"><span>بيتحمّل…</span><b></b></div></div></div>`;
 if(typeof chNote==="function")h+=chNote(e);
 if(e.src==="espn")h+=`<div class="card" id="goalCard"><div class="chd">${t("حسابات الأندية الرسمية")}</div><div class="kv"><span>بيتحمّل…</span><b></b></div></div>`;
@@ -1537,7 +1565,7 @@ if(rows)h+=`<div class="card"><div class="chd">الإحصائيات</div>${rows}
 h+=s365MatchCard(e);
 h+=`<div class="foot">المصدر: ${e.src==="espn"?"إي إس بي إن":"ذا سبورتس دي بي"}</div>`;
 openSheet(h);
-if(e.src==="espn"){$$("#sheetInner .big .t").forEach((el,i)=>el.onclick=()=>openClub(i===0?e.h.id:e.a.id));fillMatchPoints(e);try{fillGoalCard(e)}catch(x){}}
+if(e.src==="espn"){$$("#sheetInner .big .t").forEach((el,i)=>el.onclick=()=>openClub(i===0?e.h.id:e.a.id));fillMatchPoints(e);try{fillGoalCard(e)}catch(x){};try{fillMatchExtra(e)}catch(x){}}
 $("#favBtn").onclick=()=>{let f=favTeams();const ids=[e.h.id,e.a.id];const has=ids.some(i=>f.includes(i));
 f=has?f.filter(x=>!ids.includes(x)):f.concat(ids);S("favTeams",f);renderMatchSheet();renderMatches()};
 }
