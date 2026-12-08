@@ -224,6 +224,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -889,6 +890,19 @@ async function initPush(){
     });
   }catch(e){}
 }
+async function syncPushTags(){
+  try{
+    if(!OS_APP_ID)return;
+    const tags={};
+    favTeams().forEach(id=>{tags["team_"+id]="1"});
+    favComps().forEach(k=>{tags["lg_"+k]="1"});
+    if(!Object.keys(tags).length)return;
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    window.OneSignalDeferred.push(async function(OneSignal){
+      try{if(OneSignal.User&&OneSignal.User.addTags)await OneSignal.User.addTags(tags)}catch(e){}
+    });
+  }catch(e){}
+}
 $("#btnInstall").onclick=()=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   openSheet(shHead("ضيف التطبيق للشاشة")+`<div class="card"><div class="adh"><p style="font-size:13.5px;line-height:2">${ios?"على الآيفون: افتح التطبيق في سفاري ← اضغط زرار المشاركة (المربع اللي فوقه سهم) ← اختار «إضافة إلى الشاشة الرئيسية» ← إضافة.":"على أندرويد: افتح التطبيق في كروم ← اضغط النقط التلاتة فوق ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}<br><br>بعد كده افتح التطبيق من الأيقونة، واضغط «تفعيل» جنب الإشعارات. الآيفون مش بيسمح بأي إشعارات لموقع مفتوح في المتصفح — لازم من الأيقونة على الشاشة.</p></div></div>`);
@@ -919,6 +933,8 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
   renderDays();renderComps();renderAdhkar();renderMore();
   loadDay();
   initPush();
+  setTimeout(syncPushTags,6000);
+  setInterval(syncPushTags,120000);
   initSW().then(()=>{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{swReg=r})});
   setInterval(()=>{const live=state.events.some(e=>e.state==="in");if(!document.hidden&&(live||Date.now()-state.lastOk>18e4))loadDay()},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-state.lastOk>6e4)loadDay()});
@@ -1109,4 +1125,4 @@ async function openTransfers(){
 
 </script>
 </body>
-                                                                 </html>
+ </html>
