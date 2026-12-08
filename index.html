@@ -308,7 +308,7 @@ const S=(k,v)=>{try{localStorage.setItem("hs_"+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ME_EMAIL="hwayahmed960@gmail.com";
 const dkey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
-const fTime=(d,o)=>new Intl.DateTimeFormat("ar-EG-u-nu-latn",o||{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(d));
+const fTime=(d,o)=>new Intl.DateTimeFormat("ar-EG-u-nu-latn",o||{hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(d)).replace("AM","ص").replace("PM","م");
 const fDay=d=>new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(d));
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);if(s<90)return "دقيقة";if(s<3600)return Math.round(s/60)+" دقيقة";if(s<86400)return Math.round(s/3600)+" ساعة";return Math.round(s/86400)+" يوم"};
 const CHV={chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
