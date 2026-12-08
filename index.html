@@ -393,6 +393,9 @@ img.fl{display:inline}
 .prk{width:22px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
 .prw b{flex:1;font-size:14px;font-weight:600}
 .psc{font-size:15px;font-weight:800;color:var(--mint);direction:ltr}
+.mtabs{flex-wrap:wrap;overflow:visible;padding:0 8px;row-gap:2px}
+.mtabs button{flex:0 0 auto;padding:10px 11px;font-size:14px}
+.gact button{min-height:40px;padding:9px 14px}
 .gnm{display:flex;gap:8px;margin-top:10px}
 .gnm input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--fg);font-family:inherit;font-size:14px}
 .gnm button{padding:10px 14px;border-radius:12px;border:0;background:var(--card2);color:var(--fg);font-family:inherit;font-size:13.5px;font-weight:700}
@@ -492,6 +495,11 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
+
+
 
 
 
@@ -4052,6 +4060,31 @@ h+='<div class="foot" style="padding:6px 2px">'+esc(t("توقعات ونقاط �
 box.innerHTML=h;
 }catch(x){if(document.getElementById("predBox"))document.getElementById("predBox").innerHTML='<div class="banner">'+esc(t("التوقعات مش متاحة دلوقتي."))+'</div>'}
 }
+function scrollTabIntoView(inner,k){
+try{
+const ab=inner.querySelector('.mtabs button[data-p="'+k+'"]');if(!ab)return;
+let sc=ab.parentElement,g=0;
+while(sc&&g++<6){
+const cs=getComputedStyle(sc);
+if((cs.overflowX==="auto"||cs.overflowX==="scroll")&&sc.scrollWidth>sc.clientWidth+2)break;
+sc=sc.parentElement;
+}
+if(!sc||sc===document.body)sc=inner.querySelector(".mtabs");
+let tries=0;
+const tick=function(){
+tries++;
+try{
+const a=ab.getBoundingClientRect(),b=sc.getBoundingClientRect();
+const off=(a.left+a.width/2)-(b.left+b.width/2);
+if(Math.abs(off)<2)return;
+sc.scrollLeft=sc.scrollLeft+off;
+if(Math.abs(off)>2){try{ab.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}
+}catch(e){}
+if(tries<10)setTimeout(tick,120);
+};
+tick();
+}catch(e){}
+}
 function gstMountTabs(){
 const inner=document.getElementById("sheetInner");if(!inner||!curMatch)return;
 const tabs=inner.querySelector(".mtabs");if(!tabs||tabs.dataset.x)return;
@@ -4067,7 +4100,7 @@ const pick=(k)=>{
 Array.from(inner.querySelectorAll(".mtabs button")).forEach(x=>x.classList.toggle("on",x.dataset.p===k));
 Array.from(inner.querySelectorAll(".mpanel")).forEach(p=>p.classList.toggle("on",p.dataset.p===k));
 const s=document.getElementById("sheet");if(s)s.scrollTop=0;
-const ab=inner.querySelector('.mtabs button[data-p="'+k+'"]');if(ab)try{ab.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}
+scrollTabIntoView(inner,k);
 if(k==="guests")gstLoad(curMatch);
 if(k==="preds")predLoad(curMatch);
 };
