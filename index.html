@@ -311,6 +311,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1098,13 +1099,11 @@ tr={cards:t.cards.map(cd=>({title:cd.title||"",won:(cd.competitionsWon||[]).map(
 if(!$("#clubInfo"))return;
 let h="";
 const co=comp||{};
-if(comp||venue){
-h+=`<div class="card"><div class="chd">${t("معلومات النادي")}</div>`;
-if(co.name)h+=`<div class="kv"><span>${t("الاسم بالمصدر")}</span><b>${esc(co.name)}</b></div>`;
-if(venue&&venue.city)h+=`<div class="kv"><span>${t("المدينة")}</span><b>${esc(venue.city)}</b></div>`;
-if(venue&&venue.cap)h+=`<div class="kv"><span>${t("سعة الملعب")}</span><b dir="ltr">${esc(String(venue.cap))}</b></div>`;
-h+=`</div>`;
-}
+let infoRows="";
+if(co.name)infoRows+=`<div class="kv"><span>${t("الاسم بالمصدر")}</span><b>${esc(co.name)}</b></div>`;
+if(venue&&venue.city)infoRows+=`<div class="kv"><span>${t("المدينة")}</span><b>${esc(venue.city)}</b></div>`;
+if(venue&&venue.cap)infoRows+=`<div class="kv"><span>${t("سعة الملعب")}</span><b dir="ltr">${esc(String(venue.cap))}</b></div>`;
+if(infoRows)h+=`<div class="card"><div class="chd">${t("معلومات النادي")}</div>${infoRows}</div>`;
 if(tr&&tr.cards.length){
 let rows="";
 tr.cards.forEach(cd=>{
@@ -1117,7 +1116,7 @@ rows+=`<div class="kv"><span>${esc(x.name)}${x.n?`<small style="display:block;co
 });
 if(rows)h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div>`;
 }else{
-h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:15px;color:var(--muted)">${t("مفيش بطولات مسجلة للنادي ده في المصدر المجاني.")}</p></div></div>`;
+h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:15px;color:var(--muted)">${comp?t("مفيش بطولات مسجلة للنادي ده في المصدر المجاني."):t("مش قادر أوصل لبيانات بطولات النادي من المصدر دلوقتي.")}</p></div></div>`;
 }
 if(h)h+=`<div class="foot">${t("الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل")}</div>`;
 el.innerHTML=h||`<div class="banner">${t("مفيش معلومات إضافية للنادي ده من المصادر المجانية.")}</div>`;
