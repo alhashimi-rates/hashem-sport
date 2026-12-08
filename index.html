@@ -306,6 +306,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1042,7 +1043,7 @@ if(!$("#clubFacts"))return;
 let h="";
 if(f.founded)h+=`<div class="kv"><span>${t("سنة التأسيس")}</span><b dir="ltr">${esc(f.founded)}</b></div>`;
 if(f.country)h+=`<div class="kv"><span>${t("الدولة")}</span><b>${flagImg(f.cc,22)} ${esc(f.country)}</b></div>`;
-if(pg.coach)h+=`<div class="kv"><span>${t("المدرب")}</span><b>${esc(pg.coach)}</b></div>`;
+if(pg.coach)h+=`<div class="kv"><span>${t("المدرب")}</span><b><span data-coach="${esc(pg.coach)}" data-club="${esc(c.name||"")}" style="text-decoration:underline">${esc(pg.coach)}</span></b></div>`;
 if(pg.stadium)h+=`<div class="kv"><span>${t("الملعب")}</span><b>${esc(pg.stadium)}</b></div>`;
 if(!h)h=`<div class="kv"><span>${t("سنة التأسيس")}</span><b style="font-size:14px;color:var(--muted)">${t("مفيش بيانات مسجلة للنادي ده")}</b></div>`;
 el.innerHTML=`<div class="card"><div class="chd">${t("النادي")}</div>${h}</div><div class="foot">${t("التأسيس والعلم من ويكي بيانات · المدرب والملعب من ويكيبيديا")}</div>`;
@@ -1330,13 +1331,32 @@ h+=infoRow(t("التوقيت"),esc(ev?fDay(ev.date)+" · "+fTime(ev.date):"—")
 h+=`</div><div class="foot">${t("الحكام من مصدر رياضي مستقل")}</div>`;
 infoSheet(name,h);
 }
+/* coach info page: club + a sourced biography from Wikipedia */
+async function openCoach(name,club){
+let h=`<div class="big"><div class="t">${esc(name)}</div></div>`;
+let extract="",img="",srcLang="";
+for(const lang of ["ar","en"]){
+try{
+const u=`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts|pageimages&exintro=1&explaintext=1&redirects=1&piprop=thumbnail&pithumbsize=240&titles=${encodeURIComponent(name)}`;
+const r=await getJSON(u,12000);
+const pages=(r&&r.query&&r.query.pages)||{};
+const p=Object.values(pages)[0];
+if(p&&p.extract&&p.extract.length>40){extract=p.extract;img=(p.thumbnail&&p.thumbnail.source)||"";srcLang=lang;break}
+}catch(e){}
+}
+h+=`<div class="card">${img?`<div style="text-align:center;margin:4px 0 10px"><img src="${esc(img)}" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover"></div>`:""}${infoRow(t("النادي"),esc(club||"—"))}</div>`;
+h+=`<div class="card"><div class="chd">${t("نبذة")}</div><p style="line-height:1.75;font-size:15px;margin:0">${esc(extract||t("مفيش نبذة متاحة من ويكيبيديا للاسم ده"))}</p></div>`;
+h+=`<div class="foot">${t("المصدر: ويكيبيديا")}${srcLang?" ("+srcLang+")":""}</div>`;
+infoSheet(name,h);
+}
 document.addEventListener("click",ev=>{
-const a=ev.target.closest("[data-lg],[data-ven],[data-chx],[data-ref]");
+const a=ev.target.closest("[data-lg],[data-ven],[data-chx],[data-ref],[data-coach]");
 if(!a)return;
 if(a.dataset.lg){ev.preventDefault();openComp(a.dataset.lg);return}
 if(a.dataset.ven){ev.preventDefault();openVenue(a.dataset.ven,a.dataset.tid||"",a.dataset.lgv||"");return}
 if(a.dataset.chx){ev.preventDefault();openChannel(a.dataset.chx);return}
 if(a.dataset.ref){ev.preventDefault();openRef(a.dataset.ref,curMatch);return}
+if(a.dataset.coach){ev.preventDefault();openCoach(a.dataset.coach,a.dataset.club||"");return}
 });
 /* most common channel among today's matches of a competition, from the same sources */
 function compCarrier(lgKey){
