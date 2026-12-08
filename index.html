@@ -271,6 +271,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -431,6 +433,13 @@ function openLang(){
 (function(){const d=document.documentElement;d.lang=LANG;d.dir=LANGS[LANG].dir})();
 /* ================= dictionaries: en / fr ================= */
 const TR_EN={
+"معلومات النادي":"Club info",
+"الاسم بالمصدر":"Name at source",
+"المدينة":"City",
+"مش متاح من المصدر المجاني":"Not available from the free source",
+"مرة":"times",
+"الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل":"Stadium from ESPN · trophies from an independent sports source",
+"مفيش معلومات إضافية للنادي ده من المصادر المجانية.":"No extra info for this club from the free sources.",
 "الألقاب والجوائز":"Honours and awards",
 "ألقاب مع الفرق":"Team honours",
 "جوائز فردية":"Individual awards",
@@ -523,6 +532,13 @@ const TR_EN={
 "أذكار الصباح":"Morning remembrances","أذكار المساء":"Evening remembrances","أذكار النوم":"Sleep remembrances"
 };
 const TR_FR={
+"معلومات النادي":"Infos du club",
+"الاسم بالمصدر":"Nom selon la source",
+"المدينة":"Ville",
+"مش متاح من المصدر المجاني":"Non disponible dans la source gratuite",
+"مرة":"fois",
+"الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل":"Stade via ESPN · palmarès via une source sportive indépendante",
+"مفيش معلومات إضافية للنادي ده من المصادر المجانية.":"Pas d'informations supplémentaires pour ce club dans les sources gratuites.",
 "الألقاب والجوائز":"Palmarès et distinctions",
 "ألقاب مع الفرق":"Titres avec les équipes",
 "جوائز فردية":"Distinctions individuelles",
@@ -616,6 +632,13 @@ const TR_FR={
 };
 /* ================= dictionaries: es / tr / pt ================= */
 const TR_ES={
+"معلومات النادي":"Datos del club",
+"الاسم بالمصدر":"Nombre según la fuente",
+"المدينة":"Ciudad",
+"مش متاح من المصدر المجاني":"No disponible en la fuente gratuita",
+"مرة":"veces",
+"الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل":"Estadio de ESPN · palmarés de una fuente deportiva independiente",
+"مفيش معلومات إضافية للنادي ده من المصادر المجانية.":"No hay información adicional de este club en las fuentes gratuitas.",
 "الألقاب والجوائز":"Palmarés y premios",
 "ألقاب مع الفرق":"Títulos con los equipos",
 "جوائز فردية":"Premios individuales",
@@ -708,6 +731,13 @@ const TR_ES={
 "أذكار الصباح":"Dhikr de la mañana","أذكار المساء":"Dhikr de la tarde","أذكار النوم":"Dhikr para dormir"
 };
 const TR_TR={
+"معلومات النادي":"Kulüp bilgileri",
+"الاسم بالمصدر":"Kaynaktaki adı",
+"المدينة":"Şehir",
+"مش متاح من المصدر المجاني":"Ücretsiz kaynakta yok",
+"مرة":"kez",
+"الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل":"Stadyum ESPN'den · kupalar bağımsız bir spor kaynağından",
+"مفيش معلومات إضافية للنادي ده من المصادر المجانية.":"Bu kulüp için ücretsiz kaynaklarda ek bilgi yok.",
 "الألقاب والجوائز":"Kupalar ve ödüller",
 "ألقاب مع الفرق":"Takım kupaları",
 "جوائز فردية":"Bireysel ödüller",
@@ -800,6 +830,13 @@ const TR_TR={
 "أذكار الصباح":"Sabah zikirleri","أذكار المساء":"Akşam zikirleri","أذكار النوم":"Uyku zikirleri"
 };
 const TR_PT={
+"معلومات النادي":"Dados do clube",
+"الاسم بالمصدر":"Nome na fonte",
+"المدينة":"Cidade",
+"مش متاح من المصدر المجاني":"Não disponível na fonte gratuita",
+"مرة":"vezes",
+"الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل":"Estádio do ESPN · títulos de uma fonte desportiva independente",
+"مفيش معلومات إضافية للنادي ده من المصادر المجانية.":"Sem informação adicional deste clube nas fontes gratuitas.",
 "الألقاب والجوائز":"Títulos e prémios",
 "ألقاب مع الفرق":"Títulos com as equipas",
 "جوائز فردية":"Prémios individuais",
@@ -1216,7 +1253,7 @@ function plBodyHtml(info,w,names,o){
     ${info.en&&info.en!==info.name?`<div class="kv"><span>${t_("الاسم بالإنجليزي")}</span><b>${esc(info.en)}</b></div>`:""}
     <div class="kv"><span>${t_("مركز اللعب")}</span><b>${esc(info.pos||"—")}</b></div>
     <div class="kv"><span>${t_("الجنسية")}</span><b>${esc(info.nat||"—")}</b></div>
-    <div class="kv"><span>${t_("تاريخ الميلاد")}</span><b>${born?esc(born):t_("غير متاح")}</b></div>
+    <div class="kv"><span>${t_("تاريخ الميلاد")}</span><b${born?' dir="ltr"':""}>${born?esc(born):t_("غير متاح")}</b></div>
     <div class="kv"><span>${t_("السن")}</span><b>${info.age?esc(String(info.age)+" "+t_("سنة")):t_("غير متاح")}</b></div>
   </div>`;
   const cr=info.clubRes;
@@ -1225,7 +1262,7 @@ function plBodyHtml(info,w,names,o){
     const cl=(typeof CLUBS!=="undefined"&&CLUBS||[]).find(x=>String(x.id)===String(info.clubId));
     h+=`<div class="card"><div class="chd">${t_("النادي الحالي")}</div>
       ${cl?`<button class="row" data-club="${esc(cl.id)}">`:""}
-      <div class="t"><b>${esc(clubName)}</b><small>${esc([(cr&&cr.league)||"",(cr&&cr.country)||""].filter(Boolean).join(" · "))}</small></div>
+      <div class="t"><b>${esc(clubName)}</b><small style="display:block;color:var(--muted);font-size:11.5px">${esc([(cr&&cr.league)||"",(cr&&cr.country)||""].filter(Boolean).join(" · "))}</small></div>
       ${cl?`<svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>`:""}
     </div>`;
   }
@@ -1241,7 +1278,7 @@ function plBodyHtml(info,w,names,o){
       const l=names[x.id];
       const nmx=l?(l[LANG]||l.ar||l.en||""):"";
       const yr=plYears(x);
-      return `<div class="kv"><span>${esc(nmx||"—")}</span><b>${esc(yr||t_("السنوات مش مسجلة"))}</b></div>`;
+      return `<div class="kv"><span>${esc(nmx||"—")}</span><b${yr?' dir="ltr"':""}>${esc(yr||t_("السنوات مش مسجلة"))}</b></div>`;
     }).join("");
   }else{
     h+=`<div class="adh"><p style="font-size:13px;color:var(--muted)">${t_("مفيش مسيرة مسجلة للاعب ده في ويكي بيانات.")}</p></div>`;
@@ -1249,13 +1286,13 @@ function plBodyHtml(info,w,names,o){
   h+=`</div>`;
   const awAll=plAwards(w,names).filter(x=>!/ميدالية|مواطن فخري|لقب تشريف|وسام|medal|honorary|honorific/i.test(x.label));
   const awTeam=awAll.filter(x=>x.teamName),awInd=awAll.filter(x=>!x.teamName);
-  const awRow=x=>`<div class="kv"><span>${esc(x.label)}${x.teamName?`<small style="display:block;color:var(--muted);font-size:11px">${esc(x.teamName)}</small>`:""}</span><b>${esc(x.years.join(" · "))}</b></div>`;
+  const awRow=x=>`<div class="kv"><span>${esc(x.label)}${x.teamName?`<small style="display:block;color:var(--muted);font-size:11px">${esc(x.teamName)}</small>`:""}</span><b dir="ltr">${esc(x.years.join(" · "))}</b></div>`;
   if(awTeam.length)h+=`<div class="card"><div class="chd">${t_("ألقاب مع الفرق")}<span class="sp">${awTeam.length}</span></div>${awTeam.map(awRow).join("")}</div>`;
   if(awInd.length)h+=`<div class="card"><div class="chd">${t_("جوائز فردية")}<span class="sp">${awInd.length}</span></div>${awInd.map(awRow).join("")}</div>`;
   if(!awAll.length)h+=`<div class="card"><div class="chd">${t_("الألقاب والجوائز")}</div><div class="adh"><p style="font-size:13px;color:var(--muted)">${t_("مفيش بطولات مسجلة للاعب ده في ويكي بيانات.")}</p></div></div>`;
   const lgAw=awAll.filter(x=>/دوري|league|liga|campeonato|ligue|süper|serie|premier/i.test(x.label)&&!/كأس|cup|copa|coupe|أبطال|champions|جائزة|حذاء|لاعب|هدف|تشكيلة|award|boot|player|goal|team of/i.test(x.label));
   const best=lgAw.sort((a,b)=>String(b.top).localeCompare(String(a.top)))[0];
-  if(best)h+=`<div class="card"><div class="kv"><span>${t_("آخر لقب دوري في السجل")}</span><b>${esc(best.label)}${best.top?" · "+esc(best.top):""}</b></div></div>`;
+  if(best)h+=`<div class="card"><div class="kv"><span>${t_("آخر لقب دوري في السجل")}</span><b>${esc(best.label)}${best.top?` · <span dir="ltr">${esc(best.top)}</span>`:""}</b></div></div>`;
   h+=`<div class="foot">${t_("المسيرة والبطولات من ويكي بيانات (ويكيبيديا) · بيانات اللاعب من مصدر المباريات")}</div>`;
   return h;
 }
@@ -1269,6 +1306,73 @@ document.addEventListener("click",e=>{
   const cl=e.target.closest("[data-club]");
   if(cl&&typeof openClub==="function"){openClub(cl.dataset.club);return}
 });
+
+/* ================= club info (country / stadium / trophies) ================= */
+async function fillClubInfo(c,ev){
+  const el=$("#clubInfo");if(!el)return;
+  let venue=null;
+  try{
+    const tm=await getJSON(`https://sports.core.api.espn.com/v2/sports/soccer/${c.league}/teams/${c.id}`,12000);
+    if(tm&&tm.venue&&tm.venue.fullName)venue={name:tm.venue.fullName,cap:tm.venue.capacity||0,city:(tm.venue.address&&tm.venue.address.city)||"",country:(tm.venue.address&&tm.venue.address.country)||""};
+  }catch(e){}
+  let comp=null,tr=null;
+  try{
+    const gid=await s365FindGame(c.league,ev?ev.date:new Date(),ev?ev.h.name:c.name,ev?ev.a.name:c.name);
+    if(gid){
+      const g=await getJSON(`${S365_BASE}/game/?gameId=${gid}&appTypeId=5&langId=${S365_LANG}`,14000);
+      const gg=g&&g.game;
+      if(gg){
+        const h=gg.homeCompetitor||{},a=gg.awayCompetitor||{};
+        const mine=s365Same(s365Norm(h.name),s365Norm(c.name))?h:(s365Same(s365Norm(a.name),s365Norm(c.name))?a:null);
+        if(mine)comp=mine;
+        if(!venue&&gg.venue&&gg.venue.name)venue={name:gg.venue.name,cap:gg.venue.capacity||0,city:"",country:""};
+      }
+    }
+    if(comp&&comp.id){
+      const t=await getJSON(`${S365_BASE}/trophies/?competitorId=${comp.id}&appTypeId=5&langId=${S365_LANG}`,14000);
+      if(t&&t.cards&&t.cards.length){
+        const ids=[];
+        t.cards.forEach(cd=>(cd.competitionsWon||[]).forEach(x=>{if(x.competitionId)ids.push(x.competitionId)}));
+        let names={};
+        if(ids.length){
+          const uniq=[...new Set(ids)].slice(0,40);
+          try{
+            const cn=await getJSON(`${S365_BASE}/competitions/?competitions=${uniq.join(",")}&appTypeId=5&langId=${S365_LANG}`,14000);
+            (cn.competitions||[]).forEach(x=>{names[x.id]=x.name});
+          }catch(e){}
+        }
+        tr={cards:t.cards.map(cd=>({title:cd.title||"",won:(cd.competitionsWon||[]).map(x=>({name:names[x.competitionId]||"",n:x.numberOfWins||0,seasons:(x.seasonsWon||[]).map(s=>(s.season&&s.season.name)||"").filter(Boolean)})).filter(x=>x.name)}))};
+      }
+    }
+  }catch(e){}
+  if(!$("#clubInfo"))return;
+  let h="";
+  const co=comp||{};
+  if(comp||venue){
+    h+=`<div class="card"><div class="chd">${t("معلومات النادي")}</div>`;
+    if(co.name)h+=`<div class="kv"><span>${t("الاسم بالمصدر")}</span><b>${esc(co.name)}</b></div>`;
+    if(venue)h+=`<div class="kv"><span>${t("الملعب")}</span><b>${esc(venue.name)}${venue.cap?` · <span dir="ltr">${venue.cap}</span>`:""}</b></div>`;
+    if(venue&&venue.city)h+=`<div class="kv"><span>${t("المدينة")}</span><b>${esc(venue.city)}</b></div>`;
+    h+=`<div class="kv"><span>${t("المدرب")}</span><b style="font-size:12.5px;color:var(--muted)">${t("مش متاح من المصدر المجاني")}</b></div>`;
+    h+=`</div>`;
+  }
+  if(tr&&tr.cards.length){
+    let rows="";
+    tr.cards.forEach(cd=>{
+      if(!cd.won.length)return;
+      rows+=`<div class="kv"><span style="font-weight:700">${esc(cd.title)}</span><b></b></div>`;
+      cd.won.forEach(x=>{
+        const seasons=x.seasons.slice().sort().reverse();
+        rows+=`<div class="kv"><span>${esc(x.name)}${x.n?`<small style="display:block;color:var(--muted);font-size:11px">${x.n} ${t("مرة")}</small>`:""}</span><b dir="ltr" style="font-size:12px;max-width:55%;text-align:left">${esc(seasons.slice(0,6).join(" · "))}${seasons.length>6?" …":""}</b></div>`;
+      });
+    });
+    if(rows)h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div>${rows}</div>`;
+  }else{
+    h+=`<div class="card"><div class="chd">${t("بطولات النادي")}</div><div class="adh"><p style="font-size:13px;color:var(--muted)">${t("مفيش بطولات مسجلة للنادي ده في المصدر المجاني.")}</p></div></div>`;
+  }
+  if(h)h+=`<div class="foot">${t("الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل")}</div>`;
+  el.innerHTML=h||`<div class="banner">${t("مفيش معلومات إضافية للنادي ده من المصادر المجانية.")}</div>`;
+}
 /* ================= club index ================= */
 let CLUBS=L("clubs",null), clubsAt=L("clubsAt",0);
 function buildClubIndexFromEvents(evs){
@@ -1543,7 +1647,7 @@ async function openClub(id){
   const fav=favTeams().includes(c.id);
   openSheet(shHead(nm(c.name))+`<div class="big"><div class="t">${c.logo?`<img src="${esc(c.logo)}" alt="" style="width:64px;height:64px">`:""}${esc(nm(c.name))}<small style="color:var(--muted);font-size:12px">${esc(lg.n)}</small></div></div>
   <div class="pills"><button class="pill ${fav?"gold":"mint"}" id="clubFav" style="flex:1">${fav?"★ في المفضلة":"☆ ضيف للمفضلة"}</button></div>
-  <div id="clubBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`);
+  <div id="clubInfo"><div class="skel"></div></div><div id="clubBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`);
   $("#clubFav").onclick=()=>{let f=favTeams();f=f.includes(c.id)?f.filter(x=>x!==c.id):f.concat([c.id]);S("favTeams",f);openClub(id);renderMatches()};
   const [st,roster,ts] = await Promise.all([
     getStandings(c.league).catch(()=>[]),
@@ -1593,6 +1697,7 @@ async function openClub(id){
     }
     $("#clubFix").innerHTML=fix;
     fillClubAbs(c.league,next[0]||past[0],c.name);
+    fillClubInfo(c,next[0]||past[0]);
     const showXI=async(eid,label)=>{
       openSheet(shHead(label)+'<div id="xiBody"><div class="skel"></div></div>');
       try{
