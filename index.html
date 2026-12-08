@@ -878,7 +878,7 @@ const S365_CACHE={};
 const S365_ST={Starting:"أساسي",Substitute:"بديل",Missing:"غايب",Doubtful:"مشكوك في مشاركته",Management:"جهاز فني"};
 const S365_MON={"january":"يناير","february":"فبراير","march":"مارس","april":"أبريل","may":"مايو","june":"يونيو","july":"يوليو","august":"أغسطس","september":"سبتمبر","october":"أكتوبر","november":"نوفمبر","december":"ديسمبر"};
 function s365Norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
-function s365MDY(d){const x=new Date(d);return String(x.getMonth()+1).padStart(2,"0")+"/"+String(x.getDate()).padStart(2,"0")+"/"+x.getFullYear()}
+function s365MDY(d){const x=new Date(d);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")+"/"+x.getFullYear()}
 function s365Same(a,b){
   if(!a||!b)return false;
   if(a===b)return true;
