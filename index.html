@@ -191,6 +191,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="t"><b>حجم الخط</b><small id="fsNow">متوسط</small></div><button class="pill" id="btnFs">تغيير</button></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div class="t"><b>الإشعارات</b><small id="notifState">—</small></div><button class="pill" id="btnNotif">تفعيل</button></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="t"><b>توقيت المباريات</b><small id="tzNow"></small></div></div>
+    <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span><div class="t"><b>لون التطبيق</b><small id="accentNow">نعناعي</small></div><button class="pill" id="btnAccent">تغيير</button></div>
     <div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="t"><b>ترتيب المباريات حسب</b><small id="sortNow">البطولة</small></div><button class="pill" id="btnSort">تغيير</button></div>
   </div>
   <div class="sec">الكورة</div>
@@ -219,6 +220,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
@@ -832,6 +834,7 @@ function renderMore(){
   $("#swTheme").classList.toggle("on",document.documentElement.dataset.theme!=="light");
   $("#fsNow").textContent=FSN[document.documentElement.dataset.fs||"m"];
   $("#sortNow").textContent=state.sort==="time"?"التوقيت":"البطولة";
+  if($("#accentNow"))$("#accentNow").textContent=accentName();
   try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;const map={"Africa/Cairo":"توقيت القاهرة","Africa/Tripoli":"توقيت طرابلس","Asia/Riyadh":"توقيت الرياض","Asia/Dubai":"توقيت دبي"};$("#tzNow").textContent=map[z]||"توقيت جهازك"}catch(e){$("#tzNow").textContent="توقيت جهازك"}
   notifState();
 }
@@ -860,6 +863,19 @@ $("#btnFavs").onclick=()=>{
   <div class="card"><div class="chd">البطولات</div>${fc.length?fc.map(k=>`<div class="row"><div class="t"><b>${esc(lgOf(k).n)}</b></div></div>`).join(""):'<div class="empty">ضيف بطولة من تاب المسابقات</div>'}</div>`);
 };
 $("#btnAlerts").onclick=()=>go("more");
+const ACCENTS={mint:["#35e0c2","#1f6f62","نعناعي"],blue:["#4a9df0","#1c4f7a","أزرق"],purple:["#8b6cf0","#3f2d78","بنفسجي"],gold:["#f2c14e","#7a5c14","ذهبي"],red:["#e0554f","#7a2a27","أحمر"],green:["#4cc76a","#1f5c31","أخضر"],pink:["#f06ca8","#7a2f52","وردي"]};
+function applyAccent(k){
+  const a=ACCENTS[k]||ACCENTS.mint;
+  document.documentElement.style.setProperty("--mint",a[0]);
+  document.documentElement.style.setProperty("--mint2",a[1]);
+  document.documentElement.dataset.accent=k;
+}
+function accentName(){const k=document.documentElement.dataset.accent||"mint";return (ACCENTS[k]||ACCENTS.mint)[2]}
+$("#btnAccent").onclick=()=>{
+  const cur=document.documentElement.dataset.accent||"mint";
+  openSheet(shHead("لون التطبيق")+`<div class="card"><div class="chd">اختار اللون<span class="sp">${esc(accentName())}</span></div>`+Object.keys(ACCENTS).map(k=>`<button class="row" data-acc="${k}"><span class="ico"><span style="display:block;width:20px;height:20px;border-radius:6px;background:${ACCENTS[k][0]}"></span></span><div class="t"><b>${esc(ACCENTS[k][2])}</b></div>${k===cur?'<span style="color:var(--mint);font-size:16px">✓</span>':''}</button>`).join("")+`</div><div class="foot">اللون بيتحفظ على جهازك بس</div>`);
+  $$("#sheetInner [data-acc]").forEach(b=>b.onclick=()=>{applyAccent(b.dataset.acc);S("accent",b.dataset.acc);closeSheet();renderMore()});
+};
 $("#btnScorers").onclick=()=>openScorers();
 $("#btnTransfers").onclick=()=>openTransfers();
 
@@ -881,6 +897,7 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 (function init(){
   document.documentElement.dataset.theme=L("theme","dark");
   document.documentElement.dataset.fs=L("fs","m");
+  applyAccent(L("accent","mint"));
   $$("img[data-me]").forEach(i=>i.src=ME);
   renderDays();renderComps();renderAdhkar();renderMore();
   loadDay();
@@ -1074,4 +1091,4 @@ async function openTransfers(){
 
 </script>
 </body>
- </html>
+                                                                 </html>
