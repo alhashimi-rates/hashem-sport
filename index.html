@@ -281,6 +281,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1401,6 +1402,7 @@ async function s365CompByName(name){
 }
 /* ================= TV channels ================= */
 const CHSTATE={at:0,date:"",rows:[],src:"",article:""};
+const CHSTATE2={at:0,date:"",rows:[],src:"",article:""};
 const CHSTOP=new Set(["فك","افك","كلوب","نادي","فريق","اس","سي","fc","fk","club","sc","ac","afc","sa","cd","cf"]);
 const CHMAP={"أ":"ا","إ":"ا","آ":"ا","ى":"ي","ة":"ه","ص":"س","ط":"ت","ق":"ك","ذ":"ز","ظ":"ز","ح":"ه","ث":"س","ض":"د","ء":"","ؤ":"و","ئ":"ي"};
 const chNorm=s=>String(s==null?"":s).toLowerCase().replace(/[أإآىةصطقذظحثضءؤئ]/g,c=>CHMAP[c])
@@ -1433,6 +1435,7 @@ function chMin(t){
   let h=+m[1];const mi=+m[2];const ap=m[3]||"";
   if(ap.indexOf("مساء")>=0&&h<12)h+=12;
   if(ap.indexOf("صباح")>=0&&h===12)h=0;
+  if(String(t).indexOf("السعودية")>=0)h-=1;
   return h*60+mi;
 }
 function chShort(c){
@@ -1449,36 +1452,51 @@ async function loadChannels(force){
     const d=await r.json();
     CHSTATE.rows=Array.isArray(d.rows)?d.rows:[];
     CHSTATE.date=d.date||today;CHSTATE.src=d.source||"";CHSTATE.article=d.article||"";
+    try{
+      const r2=await fetch(`channels2.json?v=${today}`,{cache:"no-store"});
+      if(r2.ok){const d2=await r2.json();CHSTATE2.rows=Array.isArray(d2.rows)?d2.rows:[];CHSTATE2.src=d2.source||"Goal.com";CHSTATE2.article=d2.article||""}
+    }catch(e2){CHSTATE2.rows=[]}
   }catch(e){CHSTATE.rows=[];CHSTATE.date=today;CHSTATE.src=""}
   CHSTATE.at=Date.now();
   applyChannels();
   return CHSTATE;
 }
-function chFor(e){
-  if(!e||!CHSTATE.rows.length)return "";
+const CHCACHE=new Map();
+function chMatch(e){
+  if(!e)return {ch:"",src:""};
+  const key=e.id||("" + e.h.name + e.a.name);
+  if(CHCACHE.has(key))return CHCACHE.get(key);
   const hn=ar(e.h.name)||e.h.name,an=ar(e.a.name)||e.a.name;
   const em=(e.date instanceof Date)?(e.date.getHours()*60+e.date.getMinutes()):null;
   const cands=[];
-  CHSTATE.rows.forEach((r,i)=>{
+  const push=(rows,base)=>(rows||[]).forEach((r,i)=>{
     const s=Math.max(Math.min(chTeamScore(hn,r.h),chTeamScore(an,r.a)),Math.min(chTeamScore(hn,r.a),chTeamScore(an,r.h)));
-    if(s>0.5)cands.push({s,pri:r.time?0:1,i,r});
+    if(s>0.5)cands.push({s,pri:base+(r.time?0:1),i,r});
   });
-  if(!cands.length)return "";
-  cands.sort((x,y)=>(y.s-x.s)||(x.pri-y.pri)||(x.i-y.i));
-  const a=cands[0],b=cands[1];
-  if(b&&Math.abs(a.s-b.s)<1e-9&&a.pri===b.pri&&a.r.channel!==b.r.channel)return "";
-  if(a.s>=0.82)return a.r.channel;
-  const rt=chMin(a.r.time);
-  if(a.s>=0.7&&em!==null&&rt!==null&&rt===em&&(!b||a.s-b.s>=0.1))return a.r.channel;
-  return "";
+  push(CHSTATE.rows,0);push(CHSTATE2.rows,10);
+  let res={ch:"",src:""};
+  if(cands.length){
+    cands.sort((x,y)=>(y.s-x.s)||(x.pri-y.pri)||(x.i-y.i));
+    const a=cands[0],b=cands[1];
+    const amb=b&&Math.abs(a.s-b.s)<1e-9&&a.pri===b.pri&&a.r.channel!==b.r.channel;
+    const rt=chMin(a.r.time);
+    const okName=a.s>=0.82;
+    const okTime=a.s>=0.7&&em!==null&&rt!==null&&rt===em&&(!b||a.s-b.s>=0.1);
+    if(!amb&&(okName||okTime))res={ch:a.r.channel,src:a.r.source||(a.pri<10?(CHSTATE.src||"365Scores"):(CHSTATE2.src||"Goal.com"))};
+  }
+  CHCACHE.set(key,res);
+  return res;
 }
+function chFor(e){return chMatch(e).ch}
+function chSrc(e){return chMatch(e).src}
 function chRow(e){
   const c=e.ch||(typeof chFor==="function"?chFor(e):"");
   const v=c?esc(c):t("مش مذكورة في مصدر متاح");
   return `<div class="kv"><span>${t("القناة")}</span><b${c?"":' style="font-size:13px;color:var(--muted)"'}>${v}</b></div>`;
 }
 function chNote(e){
-  if(e.ch||(typeof chFor==="function"?chFor(e):""))return `<div class="foot">${t("القناة من مقال «القنوات الناقلة لمباريات اليوم» — 365Scores")}</div>`;
+  const src=typeof chSrc==="function"?chSrc(e):"";
+  if(src)return `<div class="foot">${t("القناة من جدول القنوات الناقلة لمباريات اليوم")} — ${esc(src)}</div>`;
   return `<div class="banner">${t("جربنا مقال القنوات الناقلة اليومي ومنشور الماتش نفسه على 365Scores، ومفيش قناة مذكورة للماتش ده.")}</div>`;
 }
 function applyChannels(){
