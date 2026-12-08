@@ -212,7 +212,10 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
   <div class="me"><img data-me alt=""><div><div class="n">هاشم أحمد</div><div class="e" id="meEmail"></div></div></div>
   <div class="pills">
     <button class="pill pur" id="btnFavs" style="flex:1"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> المفضلة</button>
-    <button class="pill mint" id="btnAlerts" style="flex:1"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#04241f;fill:none;stroke-width:1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> التنبيهات</button>
+  </div>
+  <div class="card" id="modCard"><div class="row"><div class="t"><b>كود المشرف</b><small>لو عندك كود، اكتبه هنا لتفعيل حذف تعليقات الآخرين</small></div></div>
+    <div style="display:flex;gap:6px;padding:0 12px 10px"><input id="modCode" placeholder="HS-XXXX-XXXX" autocomplete="off" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font-family:inherit;font-size:15px;direction:ltr;text-align:center"><button id="modGo" style="padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:inherit;font-size:15px">تفعيل</button></div>
+    <div id="modMsg" style="padding:0 12px 12px;font-size:13.5px;color:var(--muted)"></div>
   </div>
   <div class="sec">إعداداتي</div>
   <div class="card">
@@ -254,6 +257,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 
@@ -2506,6 +2510,25 @@ const _rmsSoc=renderMatchSheet;
 renderMatchSheet=function(){_rmsSoc.apply(this,arguments);try{socMount()}catch(e){}};
 const _omSoc=openMatch;
 openMatch=async function(id){await _omSoc.apply(this,arguments);try{socSettle(curMatch)}catch(e){}};
+/* moderator claim code: one-time, stored server-side only */
+async function socClaim(){
+const inp=document.getElementById("modCode"),msg=document.getElementById("modMsg");
+if(!inp||!msg)return;
+const code=(inp.value||"").trim().toUpperCase();
+if(!code){msg.textContent=t("اكتب الكود الأول");return}
+msg.textContent=t("بيتحقق…");
+try{
+const r=await sbReq("/rpc/claim_moderator",{method:"POST",body:JSON.stringify({p_code:code})});
+const ok=(r===true||r==="true");
+socModCache=null;
+msg.textContent=ok?t("تم التفعيل. بقى عندك حذف تعليقات الآخرين."):t("الكود غلط أو مستخدم قبل كده.");
+if(ok){inp.value="";inp.disabled=true;const b=document.getElementById("modGo");if(b)b.disabled=true}
+}catch(e){msg.textContent=t("مش قادر أتحقق من الكود دلوقتي.")}
+}
+(function(){
+const b=document.getElementById("modGo");
+if(b)b.onclick=socClaim;
+})();
 </script>
 </body>
- </html>
+   </html>
