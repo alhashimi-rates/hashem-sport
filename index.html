@@ -456,7 +456,7 @@ img.fl{display:inline}
 .tmgr .dt b{color:var(--txt);font-size:12.5px;direction:ltr}
 .tmgr .tm{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
 .tmgr .tm img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
-.tmgr .tm span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmgr .tm span{font-size:12.5px;line-height:1.22;white-space:normal;overflow-wrap:anywhere}
 .tmgr .sc{flex:0 0 auto;font-weight:800;font-size:13.5px;direction:ltr;color:#fff;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 8px}
 .tmgr .sc.pend{color:var(--muted);font-weight:700}
 .tmnw{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
@@ -585,6 +585,9 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
 
 
 
@@ -1911,6 +1914,12 @@ const rn=String(info.roundName||"").trim();
 if(rn&&rn!=="الجولة"&&rn!=="جولة")h+=`<div class="kv"><span>${t("الدور")}</span><b>${esc(rn)}</b></div>`;
 const off=(info.officials||[])[0];
 if(off&&off.name)h+=`<div class="kv"><span>${t("الحكم")}</span><b><span data-ref="${esc(off.name)}" style="text-decoration:underline">${esc(off.name)}</span></b></div>`;
+try{
+const rf=document.getElementById("mmRef");
+if(rf&&!(rf.querySelector(".dv").textContent||"").trim()&&off&&off.name){rf.querySelector(".dv").textContent=off.name;rf.style.display=""}
+const vn=document.getElementById("mmVen");
+if(vn&&!(vn.querySelector(".dv").textContent||"").trim()&&info.venue&&info.venue.name){const bb=vn.querySelector(".dv");bb.textContent=info.venue.name;vn.setAttribute("data-ven",info.venue.name);vn.setAttribute("data-tid",(curMatch&&curMatch.h&&curMatch.h.id)||"");vn.setAttribute("data-lgv",(curMatch&&curMatch.league)||"");vn.style.display=""}
+}catch(x){}
 if(info.venue&&info.venue.name&&!(curMatch&&curMatch.venue))h+=`<div class="kv"><span>${t("الملعب")}</span><b><span data-ven="${esc(info.venue.name)}" style="text-decoration:underline">${esc(info.venue.name)}</span>${info.venue.capacity?` · <span dir="ltr">${esc(String(info.venue.capacity))}</span>`:""}</b></div>`;
 }
 if(!h)h=`<div class="kv"><span>${t("بيانات إضافية")}</span><b style="font-size:14px;color:var(--muted)">${t("المصدر مش ناشر تفاصيل أكتر للمباراة دي")}</b></div>`;
@@ -3436,10 +3445,9 @@ let h='<div class="sect">'+esc(t("معلومات اللقاء"))+'</div>';
 h+='<div class="dlist">';
 h+=mm3Row("البطولة",lg.n,' data-lg="'+esc(e.league)+'"');
 h+=mm3Row("الجولة",round);
-h+=mm3Row("ملعب المباراة",venue,venue?' data-ven="'+esc(trName(venue))+'" data-tid="'+esc(e.h.id||"")+'" data-lgv="'+esc(e.league)+'"':'');
-h+=mm3Row("القناة الناقلة",lg.tv||"",lg.tv?' data-lg="'+esc(e.league)+'"':'');
-h+=mm3Row("المعلق","");
-h+=mm3Row("حكم المباراة",off);
+h+='<div class="drow" id="mmVen"'+(venue?' data-ven="'+esc(trName(venue))+'" data-tid="'+esc(e.h.id||"")+'" data-lgv="'+esc(e.league)+'"':' style="display:none"')+'><span class="dl">'+esc(t("ملعب المباراة"))+'</span><b class="dv">'+esc(venue)+'</b><i class="chev">‹</i></div>';
+if(lg.tv)h+=mm3Row("القناة الناقلة",lg.tv,' data-lg="'+esc(e.league)+'"');
+h+='<div class="drow" id="mmRef"'+(off?'':' style="display:none"')+'><span class="dl">'+esc(t("حكم المباراة"))+'</span><b class="dv">'+esc(off)+'</b><i class="chev">‹</i></div>';
 h+=mm3Row("وقت المباراة",fTime(d)+" ( "+tz+" )");
 h+=mm3Row("تاريخ المباراة",mm3Weekday(d)+" ( "+mm3Date(d)+" )");
 h+='</div>';
@@ -4987,7 +4995,7 @@ return '<div class="tmtabs">'+tabs.map(function(x,i){
 return '<button class="tmtab'+(i===0?" on":"")+'" data-tmt="'+x[1]+'">'+esc(x[0])+'</button>';
 }).join("")+'</div>';
 }
-function tmEvRow(ev){
+function tmEvRow(ev,myId,myName){
 const c=(ev.competitions&&ev.competitions[0])||{};
 const comps=c.competitors||[];
 const home=comps.find(function(x){return x.homeAway==="home"})||comps[0]||{};
@@ -4996,7 +5004,7 @@ const st=(c.status&&c.status.type&&c.status.type.name)||"";
 const done=/FULL_TIME|FINAL/.test(st);
 const d=new Date(ev.date);
 const ds=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2);
-const nmz=function(x){const t=(x.team&&(x.team.displayName||x.team.name))||"";return (typeof trName==="function")?trName(t):t};
+const nmz=function(x){const t=(x.team&&(x.team.displayName||x.team.name))||"";if(myName&&String((x.team||{}).id||"")===String(myId||""))return myName;return (typeof trName==="function")?trName(t):t};
 const lg=function(x){const l=(x.team&&x.team.logo)||((x.team&&x.team.logos&&x.team.logos[0]||{}).href)||("https://a.espncdn.com/i/teamlogos/soccer/500/"+((x.team&&x.team.id)||"")+".png");return l};
 const scv=function(x){const v=x.score;return (v&&typeof v==="object")?(v.displayValue!==undefined?v.displayValue:v.value):v};
 const mid=done?(scv(home)+" - "+scv(away)):(("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2));
@@ -5006,14 +5014,51 @@ return '<div class="tmgr"><div class="dt"><b>'+esc(ds)+'</b><span>'+esc(compName
 +'<div class="sc'+(done?"":" pend")+'">'+esc(String(mid))+'</div>'
 +'<div class="tm"><img src="'+esc(lg(away))+'" alt=""><span>'+esc(nmz(away))+'</span></div></div>';
 }
-function tmGamesHtml(events,myId){
-if(!events||!events.length)return "";
+async function tmUpcoming(cid,comps){
+return tmGet("up"+cid,async function(){
+const ids=[];(comps||[]).forEach(function(x){if(x&&ids.indexOf(x)<0)ids.push(x)});
+const f=function(d){return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()};
+const a=f(new Date()),b=f(new Date(Date.now()+35*864e5));
+const out=[];
+for(const c2 of ids.slice(0,4)){
+try{
+const d=await getJSON(S365_BASE+"/games/?competitions="+c2+"&startDate="+a+"&endDate="+b+"&appTypeId=5&langId="+S365_LANG,14000);
+((d&&d.games)||[]).forEach(function(g){
+const h=g.homeCompetitor||{},aw=g.awayCompetitor||{};
+if(String(h.id)!==String(cid)&&String(aw.id)!==String(cid))return;
+if(g.statusGroup!==2)return;
+if(new Date(g.startTime).getTime()<Date.now()-36e5)return;
+out.push(g);
+});
+}catch(x){}
+}
+out.sort(function(x,y){return new Date(x.startTime)-new Date(y.startTime)});
+const seen={},res=[];
+out.forEach(function(g){if(!seen[g.id]){seen[g.id]=1;res.push(g)}});
+return res.slice(0,5);
+});
+}
+function tmUpRow(g){
+const h=g.homeCompetitor||{},a=g.awayCompetitor||{};
+const d=new Date(g.startTime);
+const ds=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2);
+let hh="";
+try{hh=d.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}catch(x){hh=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+return '<div class="tmgr"><div class="dt"><b>'+esc(ds)+'</b><span>'+esc(g.competitionDisplayName||"")+'</span></div>'
++'<div class="tm"><img src="'+esc(S365_LOGO(h.id))+'" alt=""><span>'+esc(h.name||"")+'</span></div>'
++'<div class="sc pend" dir="ltr">'+esc(hh)+'</div>'
++'<div class="tm"><img src="'+esc(S365_LOGO(a.id))+'" alt=""><span>'+esc(a.name||"")+'</span></div></div>';
+}
+function tmGamesHtml(events,myId,up,myName){
+events=events||[];
+up=up||[];
 const now=Date.now();
 const done=events.filter(function(e){const c=(e.competitions||[])[0]||{};const st=(c.status&&c.status.type&&c.status.type.name)||"";return /FULL_TIME|FINAL/.test(st)||new Date(e.date).getTime()<now}).sort(function(a,b){return new Date(b.date)-new Date(a.date)}).slice(0,6);
 const next=events.filter(function(e){const c=(e.competitions||[])[0]||{};const st=(c.status&&c.status.type&&c.status.type.name)||"";return !(/FULL_TIME|FINAL/.test(st))&&new Date(e.date).getTime()>=now}).sort(function(a,b){return new Date(a.date)-new Date(b.date)}).slice(0,6);
 let out="";
-if(next.length)out+='<div class="card"><div class="chd">'+esc(t("المباريات القادمة"))+'</div>'+next.map(tmEvRow).join("")+'</div>';
-if(done.length)out+='<div class="card"><div class="chd">'+esc(t("آخر المباريات"))+'</div>'+done.map(tmEvRow).join("")+'</div>';
+if(up.length)out+='<div class="card"><div class="chd">'+esc(t("المباريات القادمة"))+'</div>'+up.map(tmUpRow).join("")+'</div>';
+else if(next.length)out+='<div class="card"><div class="chd">'+esc(t("المباريات القادمة"))+'</div>'+next.map(function(e){return tmEvRow(e,myId,myName)}).join("")+'</div>';
+if(done.length)out+='<div class="card"><div class="chd">'+esc(t("آخر المباريات"))+'</div>'+done.map(function(e){return tmEvRow(e,myId,myName)}).join("")+'</div>';
 return out;
 }
 function tmNewsHtml(news){
@@ -5124,7 +5169,13 @@ if(!pane||loaded[kind])return;
 loaded[kind]=1;
 let html="";
 try{
-if(kind==="fix"&&espn)html=tmGamesHtml(await tmFixtures(espn.id,espn.slug),myId);
+if(kind==="fix"){
+let up=[];
+try{if(tm&&tm.id)up=(await tmUpcoming(tm.id,[tm.comp].concat(tm.comps||[])))||[]}catch(x){}
+let evs=[];
+try{if(espn)evs=(await tmFixtures(espn.id,espn.slug))||[]}catch(x){}
+html=tmGamesHtml(evs,myId,up,(tm&&tm.name)||"");
+}
 else if(kind==="news"&&tm)html=tmNewsHtml(await tmNews(tm.id));
 else if(kind==="table"&&tm&&tm.comp)html=tmTableHtml(await tmTable(tm.comp),myId);
 else if(kind==="squad"&&tm)html=tmSquadHtml(await tmSquad(tm.id));
@@ -5149,6 +5200,31 @@ ev.preventDefault();
 openTeam({key:el.getAttribute("data-tm"),name:el.getAttribute("data-tn")||"",logo:el.getAttribute("data-tl")||"",lg:el.getAttribute("data-tg")||""});
 }
 });
+/* ---- match info rows: fill referee + venue from 365, never leave an empty row ---- */
+function mm365Fill(e){
+try{
+const gid=(e&&e.g365)||0;if(!gid)return;
+const r=document.getElementById("mmRef"),v=document.getElementById("mmVen");
+const rEmpty=r&&r.style.display==="none",vEmpty=v&&v.style.display==="none";
+if(!rEmpty&&!vEmpty)return;
+getJSON(S365_BASE+"/game/?gameId="+gid+"&appTypeId=5&langId="+S365_LANG,14000).then(function(d){
+const g=d&&d.game;if(!g)return;
+const o=(g.officials||[])[0];
+const r2=document.getElementById("mmRef");
+if(r2&&o&&o.name&&!(r2.querySelector(".dv").textContent||"").trim()){r2.querySelector(".dv").textContent=o.name;r2.style.display=""}
+const v2=document.getElementById("mmVen");
+if(v2&&g.venue&&g.venue.name&&!(v2.querySelector(".dv").textContent||"").trim()){
+const b=v2.querySelector(".dv");b.textContent=g.venue.name;
+v2.setAttribute("data-ven",g.venue.name);
+v2.setAttribute("data-tid",(e.h&&e.h.id)||"");
+v2.setAttribute("data-lgv",e.league||"");
+v2.style.display="";
+}
+}).catch(function(){});
+}catch(x){}
+}
+const _mmDetailsV1=mmDetails;
+mmDetails=function(e){const h=_mmDetailsV1(e);try{setTimeout(function(){mm365Fill(e)},60)}catch(x){}return h};
 </script>
 </body>
 </html>
