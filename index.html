@@ -209,7 +209,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 </section>
 
 <section class="pane" id="p-more">
-  <div class="me"><img data-me alt=""><div><div class="n">هاشم أحمد</div><div class="e" id="meEmail"></div></div></div>
+  <div class="me"><img data-me alt=""><div><div class="n">هاشم أحمد</div></div></div>
   <div class="pills">
     <button class="pill pur" id="btnFavs" style="flex:1"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg> المفضلة</button>
     <button class="pill mint" id="btnAlerts" style="flex:1"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#04241f;fill:none;stroke-width:1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> التنبيهات</button>
@@ -240,7 +240,6 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
   <div class="sec">التطبيق</div>
   <div class="card">
     <button class="row" id="btnShare"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><div class="t"><b>مشاركة التطبيق</b><small>ابعت اللينك لأي حد</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <button class="row" id="btnContact"><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg></span><div class="t"><b>اتصل بنا</b><small>كلّم صاحب التطبيق على واتساب</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="row" id="btnPrivacy"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div class="t"><b>سياسة الخصوصية</b></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="row" id="btnAbout"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg></span><div class="t"><b>عن التطبيق والمصادر</b></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   </div>
@@ -258,6 +257,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 
@@ -604,7 +604,6 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const L=(k,d)=>{try{const v=localStorage.getItem("hs_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const S=(k,v)=>{try{localStorage.setItem("hs_"+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ME_EMAIL="hwayahmed960@gmail.com";
 const dkey=d=>{const x=new Date(d);return x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")};
 const fTime=(d,o)=>new Intl.DateTimeFormat(curLoc(),o||{hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date(d));
 const fDay=d=>new Intl.DateTimeFormat(curLoc(),{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(d));
@@ -1983,7 +1982,6 @@ lastScores=cur;S("lastScores",lastScores);
 /* ================= more tab ================= */
 const FS=["s","m","l"],FSN={s:"صغير",m:"متوسط",l:"كبير"};
 function renderMore(){
-$("#meEmail").textContent=ME_EMAIL;
 $("#swTheme").classList.toggle("on",document.documentElement.dataset.theme!=="light");
 $("#fsNow").textContent=FSN[document.documentElement.dataset.fs||"m"];
 $("#sortNow").textContent=state.sort==="time"?"التوقيت":"البطولة";
@@ -2000,7 +1998,6 @@ $("#btnShare").onclick=async()=>{
 const url="https://alhashimi-rates.github.io/hashem-sport/";
 try{if(navigator.share)await navigator.share({title:"هاشم سبورت",text:"نتايج وأخبار الكورة",url});else{await navigator.clipboard.writeText(url);alert("اتنسخ اللينك")}}catch(e){}
 };
-$("#btnContact").onclick=()=>{location.href="https://wa.me/201104719410"};
 $("#btnPrivacy").onclick=()=>openSheet(shHead("سياسة الخصوصية")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">التطبيق مش بيسألك على أي بيانات ومفيش تسجيل دخول. اللي بيتحفظ على موبايلك بس: أنديتك المفضلة، البطولات المفضلة، حجم الخط، الوضع الليلي. مفيش أي حاجة بتتبعت لمكان تاني.<br><br>التنبيهات محلية على جهازك، ومش بتوصل لو التطبيق مقفول لأن مفيش سيرفر بيبعتها.<br><br>البيانات (نتايج وأخبار) بتيجي من مواقع عامة: إي إس بي إن، ذا سبورتس دي بي، وسكاي نيوز عربية. التطبيق لا يعرض ولا يربط بأي بث للمباريات.</p></div></div>`);
 $("#btnAbout").onclick=()=>openSheet(shHead("عن التطبيق والمصادر")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">
 <b>هاشم سبورت</b> — تطبيق نتايج وأخبار كورة، عربي بالكامل، من غير بث.<br><br>
@@ -2533,4 +2530,4 @@ if(b)b.onclick=socClaim;
 })();
 </script>
 </body>
- </html>
+                                                                          </html>
