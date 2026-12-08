@@ -252,6 +252,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -339,6 +340,410 @@ function trName(n){
 const EV_AR={"goal":"هدف","own-goal":"هدف عكسي","penalty---scored":"هدف من ركلة جزاء","penalty---missed":"ركلة جزاء مهدرة","penalty---saved":"ركلة جزاء تصدّى لها الحارس","yellow-card":"بطاقة صفراء","red-card":"بطاقة حمراء","substitution":"تبديل","corner":"ركنية","foul":"خطأ","offside":"تسلل","var":"فار","shot":"تسديدة","shot-on-target":"تسديدة على المرمى","save":"تصدٍّ","free-kick":"ركلة حرة","throw-in":"رمية تماس","injury":"إصابة","delay":"تأخير","start-delay":"تأخير"};
 
 const ar=n=>{const k=(n||"").toLowerCase();return AR[k]||AR[k.normalize("NFD").replace(/[\u0300-\u036f]/g,"")]||trName(n)||""};
+/* ================= i18n ================= */
+const LANGS={
+ ar:{n:"العربي",loc:"ar-EG-u-nu-latn",dir:"rtl",s365:27},
+ en:{n:"English",loc:"en-GB",dir:"ltr",s365:1},
+ fr:{n:"Français",loc:"fr-FR",dir:"ltr",s365:15},
+ es:{n:"Español",loc:"es-ES",dir:"ltr",s365:59},
+ tr:{n:"Türkçe",loc:"tr-TR",dir:"ltr",s365:33},
+ pt:{n:"Português",loc:"pt-PT",dir:"ltr",s365:30}
+};
+let LANG=L("lang","ar");
+let S365_LANG=LANGS[LANG].s365;
+const curLoc=()=>LANGS[LANG].loc;
+const t=s=>{if(LANG==="ar")return s;const d=TR[LANG];return (d&&d[s]!=null)?d[s]:s};
+const U=k=>{const d=UNITS[LANG]||UNITS.ar;return d[k]!=null?d[k]:UNITS.ar[k]};
+const UNITS={
+ ar:{now:"دلوقتي",min:"دقيقة",hour:"ساعة",day:"يوم",match:"مباراة",matches:"مباراة",player:"لاعب",starters:"أساسي",minShort:"د",hourShort:"س",dayShort:"ي"},
+ en:{now:"now",min:"min ago",hour:"h ago",day:"d ago",match:"match",matches:"matches",player:"players",starters:"starters"},
+ fr:{now:"à l'instant",min:"min",hour:"h",day:"j",match:"match",matches:"matchs",player:"joueurs",starters:"titulaires"},
+ es:{now:"ahora",min:"min",hour:"h",day:"d",match:"partido",matches:"partidos",player:"jugadores",starters:"titulares"},
+ tr:{now:"şimdi",min:"dk",hour:"sa",day:"gün",match:"maç",matches:"maç",player:"oyuncu",starters:"ilk 11"},
+ pt:{now:"agora",min:"min",hour:"h",day:"d",match:"jogo",matches:"jogos",player:"jogadores",starters:"titulares"}
+};
+/* أسماء البطولات من المصدر نفسه بكل لغة */
+const LG6={"eng.1":{ar:"الدوري الإنجليزي",en:"Premier League",fr:"Premier League",es:"Liga Inglesa (Premier League)",tr:"İngiltere Premier Lig",pt:"Premier League"},"esp.1":{ar:"الدوري الإسباني",en:"LaLiga",fr:"LaLiga",es:"Primera División (Liga BBVA)",tr:"İspanya Ligi",pt:"La Liga"},"ita.1":{ar:"الدوري الإيطالي",en:"Serie A",fr:"Serie A",es:"Liga Italiana. Serie A (Calcio)",tr:"İtalya Seri A",pt:"Campeonato Italiano"},"ger.1":{ar:"الدوري الألماني",en:"Bundesliga",fr:"Bundesliga",es:"Liga Alemana (Bundesliga)",tr:"Almanya Ligi",pt:"Bundesliga"},"fra.1":{ar:"الدوري الفرنسي",en:"Ligue 1",fr:"Ligue 1",es:"Liga Francesa",tr:"Fransa Ligi",pt:"Ligue 1"},"uefa.champions":{ar:"دوري أبطال اوروبا",en:"UEFA Champions League",fr:"Ligue des Champions",es:"Liga de Campeones",tr:"Şampiyonlar Ligi",pt:"Liga dos Campeões"},"ksa.1":{ar:"الدوري السعودي",en:"Saudi League",fr:"Saudi League",es:"Liga Profesional Saudí",tr:"Suudi Arabistan Profesyonel Lig",pt:"Campeonato Saudita"},"egy.1":{ar:"الدوري المصري",en:"Egyptian Premier League",fr:"Championnat d'Égypte",es:"Primera División de Egipto",tr:"Mısır 1.Ligi",pt:"Campeonato Egípcio"},"lby.1":{ar:"الدوري الليبي",en:"Libyan Premier League",fr:"Championnat de Libye",es:"Primera División de Libia",tr:"Libya Premier Ligi",pt:"Campeonato Líbio"},"uefa.europa":{ar:"الدوري الأوروبي",en:"UEFA Europa League",fr:"UEFA Europa League",es:"UEFA Europa League",tr:"UEFA Avrupa Ligi",pt:"Liga Europa"},"uefa.europa.conf":{ar:"دوري المؤتمر الأوروبي",en:"UEFA Conference League",fr:"UEFA Conference League",es:"UEFA Conference League",tr:"UEFA Conference League",pt:"Liga Conferência"},"eng.2":{ar:"تشامبيونشيب",en:"Championship",fr:"Championship",es:"English League Championship",tr:"İngiltere Ligi Championship",pt:"2ª Divisão Inglesa"},"ned.1":{ar:"الدوري الهولندي",en:"Eredivisie",fr:"Eredivisie",es:"Liga Holandesa (Eredivisie)",tr:"Hollanda Ligi",pt:"Campeonato Holandês"},"por.1":{ar:"الدوري البرتغالي",en:"Liga Portugal",fr:"Liga Portugal",es:"Liga Portuguesa (Primeira Liga)",tr:"Portekiz Süper Ligi",pt:"Primeira Liga"},"sco.1":{ar:"الدوري الأسكتلندي الممتاز",en:"Scottish Premiership",fr:"Scottish Premiership",es:"Liga Escocesa",tr:"İskoçya Premier Ligi",pt:"Campeonato Escocês"},"usa.1":{ar:"الدوري الأمريكي الممتاز",en:"MLS",fr:"MLS",es:"Major League Soccer (MLS)",tr:"Amerikan Ligi",pt:"MLS"},"mex.1":{ar:"الدوري المكسيكي الممتاز",en:"Liga MX",fr:"Liga MX",es:"Liga MX",tr:"Meksika Ligi",pt:"Campeonato Mexicano"},"bra.1":{ar:"الدوري البرازيلي الدرجة الأولى",en:"Brasileirão Série A",fr:"Brasileirão Série A",es:"Liga Brasileña",tr:"Brezilya Serie A Ligi",pt:"Brasileirão - Série A"},"afc.elite":{ar:"دوري أبطال آسيا للنخبة",en:"AFC Champions League Elite",fr:"AFC Champions League Elite",es:"AFC Liga de Campeones Élite",tr:"AFC Şampiyonlar Ligi",pt:"Champions da Ásia"},"afc.two":{ar:"دوري أبطال آسيا 2",en:"AFC Champions League Two",fr:"AFC Champions League Two",es:"AFC Liga de Campeones 2",tr:"Asya Kupası",pt:"Copa da AFC"},"gulf.clubs":{ar:"دوري أبطال الخليج للأندية",en:"Gulf Club Champions League",fr:"Gulf Club Champions League",es:"Gulf Club Champions League",tr:"Gulf Club Champions League",pt:"Copa do Golfo"},"ksa.2":{ar:"دوري الدرجة الأولى السعودي",en:"Saudi First Division",fr:"Saudi First Division",es:"Saudi First Division",tr:"Saudi First Division",pt:"2ª Divisão Saudita"},"egy.cup":{ar:"كأس مصر",en:"Egypt Cup",fr:"Coupe d'Égypte",es:"Copa Egipto",tr:"Mısır Kupası",pt:"Copa do Egito"},"egy.lcup":{ar:"كأس الرابطة المصرية",en:"Egypt League Cup",fr:"Coupe de la Ligue égyptienne",es:"Copa de la Liga de Egipto",tr:"Mısır Lig Kupası",pt:"Copa da Liga do Egito"},"egy.ora":{ar:"دوري المحترفين المصري - ممتاز أ",en:"Egyptian Second Division",fr:"Deuxième division égyptienne",es:"Segunda División de Egipto",tr:"Mısır 2. Lig",pt:"2ª Divisão Egípcia"},"caf.cl":{ar:"دوري أبطال أفريقيا",en:"CAF Champions League",fr:"Ligue des Champions de la CAF",es:"CAF Champions League",tr:"CAF Afrika Şampiyonlar Ligi",pt:"Liga dos Campeões da CAF"}};
+const lgName=k=>{const m=LG6[k];return m?(m[LANG]||m.ar||k):(lgOf(k).n||k)};
+/* أسماء الفرق: عربي = قاموس عربي، غير كده = اسم المصدر زي ما هو */
+const nm=s=>LANG==="ar"?ar(s):String(s==null?"":s);
+
+/* تبديل نصوص الواجهة في الـDOM */
+const ATTRS=["aria-label","placeholder","title","alt"];
+function trText(s){
+  const d=TR[LANG];if(!d)return s;
+  if(d[s]!=null)return d[s];
+  const m=s.match(/^(\d+)\s*(مباراة|لاعب|أساسي)$/);
+  if(m){const n=+m[1];return n+" "+(m[2]==="مباراة"?U("matches"):m[2]==="لاعب"?U("player"):U("starters"))}
+  return s;
+}
+function trDom(root){
+  if(LANG==="ar")return;
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const raw=n.nodeValue;const s=raw.trim();
+    if(!s||!/[\u0600-\u06FF]/.test(s))return;
+    const tr=trText(s);
+    if(tr!==s)n.nodeValue=raw.replace(s,tr);
+  });
+  (root||document.body).querySelectorAll("[aria-label],[placeholder],[title]").forEach(el=>{
+    ATTRS.forEach(a=>{const v=el.getAttribute(a);if(!v||!/[\u0600-\u06FF]/.test(v))return;const tr=trText(v.trim());if(tr!==v.trim())el.setAttribute(a,tr)});
+  });
+}
+function setLang(l){
+  if(!LANGS[l])return;
+  LANG=l;S365_LANG=LANGS[l].s365;S("lang",l);
+  const d=document.documentElement;d.lang=l;d.dir=LANGS[l].dir;
+  if(typeof S365_CACHE!=="undefined"){for(const k in S365_CACHE)delete S365_CACHE[k]}
+  if(typeof tableCache!=="undefined"){for(const k in tableCache)delete tableCache[k]}
+  if(typeof upCache!=="undefined"){for(const k in upCache)delete upCache[k]}
+  if(typeof NEWS!=="undefined"){NEWS.items=[];NEWS.at=0}
+  renderDays();renderComps();renderAdhkar();renderMore();
+  if($("#p-table").classList.contains("on"))renderTable();
+  if($("#p-news").classList.contains("on"))renderNews(true);
+  loadDay();
+  setTimeout(()=>trDom(document.body),120);
+}
+function openLang(){
+  openSheet(shHead(t("اللغة"))+`<div class="card">${Object.keys(LANGS).map(k=>`<button class="row" data-lg="${k}"><div class="t"><b>${LANGS[k].n}</b></div>${k===LANG?'<span style="color:var(--mint);font-weight:700">✓</span>':""}</button>`).join("")}</div>
+  <div class="foot">${t("اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك")}</div>`);
+  $$("#sheetInner [data-lg]").forEach(b=>b.onclick=()=>{closeSheet();setLang(b.dataset.lg)});
+}
+(function(){const d=document.documentElement;d.lang=LANG;d.dir=LANGS[LANG].dir})();
+/* ================= dictionaries: en / fr ================= */
+const TR_EN={
+"اليوم السابق":"Previous day","اليوم التالي":"Next day","اليوم":"Today","بحث":"Search","الفلاتر":"Filters",
+"المباريات":"Matches","الأخبار":"News","المسابقة":"Competition","الترتيب":"Standings","المزيد":"More",
+"الأحد":"Sun","الاثنين":"Mon","الثلاثاء":"Tue","الأربعاء":"Wed","الخميس":"Thu","الجمعة":"Fri","السبت":"Sat",
+"★ المفضلة":"★ Favourites","المفضلة":"Favourites","مفيش مباريات في اليوم ده":"No matches on this day",
+"مفيش مباريات مباشرة دلوقتي":"No live matches right now","مصدر مش بيرد دلوقتي":"A source is not responding right now",
+"الباقي معروض عادي":"the rest is shown normally","الباقي معروض عادي.":"the rest is shown normally.",
+"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Results from 365Scores and ESPN · the app does not show or link to any match stream",
+"إعداداتي":"My settings","الوضع الليلي":"Dark mode","حجم الخط":"Font size","صغير":"Small","متوسط":"Medium","كبير":"Large",
+"تغيير":"Change","الإشعارات":"Notifications","تفعيل":"Enable","محظورة":"Blocked","لسه مش مفعّلة":"Not enabled yet","مفعّلة":"Enabled",
+"المتصفح ده مش بيدعم التنبيهات":"This browser does not support notifications","تم تفعيل التنبيهات":"Notifications enabled",
+"توقيت المباريات":"Match times","توقيت القاهرة":"Cairo time","توقيت جهازك":"your device time",
+"لون التطبيق":"App colour","نعناعي":"Mint","أزرق":"Blue","بنفسجي":"Purple","ذهبي":"Gold","أحمر":"Red","أخضر":"Green","وردي":"Pink",
+"اختار اللون":"Pick a colour","اللون بيتحفظ على جهازك بس":"the colour is saved on your device only",
+"ضيف التطبيق على الشاشة الرئيسية":"Add the app to your home screen","مطلوب عشان الإشعارات توصل على الآيفون":"needed for notifications on iPhone",
+"طريقة":"How","ترتيب المباريات حسب":"Sort matches by","البطولة":"Competition","التوقيت":"Time",
+"محتوى":"Content","الأذكار":"Adhkar","أذكار مأثورة وعدّاد بيتحفظ":"Prophetic remembrances with a saved counter",
+"الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
+"الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
+"التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
+"اتصل بنا":"Contact us","كلّم صاحب التطبيق على واتساب":"message the app owner on WhatsApp",
+"سياسة الخصوصية":"Privacy policy","عن التطبيق والمصادر":"About the app and sources",
+"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · made by Hashem Ahmed",
+"اللغة":"Language","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"the language changes everywhere and is saved on your device",
+"الأندية":"Clubs","البطولات":"Competitions","ضيف نادي من البحث أو من صفحة المباراة":"add a club from search or a match page",
+"ضيف بطولة من تاب المسابقات":"add a competition from the competitions tab",
+"القناة":"Channel","غير معروفة":"unknown","غير معروف":"unknown","ناقل البطولة":"Competition broadcaster","الملعب":"Stadium",
+"الترتيب والنقاط":"Standings and points","المركز":"Position","النقاط":"Points","التشكيلة":"Line-up","البدلاء":"Substitutes",
+"المدرب":"Coach","أحداث المباراة":"Match events","استراحة":"Half time","انتهت":"Full time","مباشر":"Live",
+"الغيابات والمشكوك فيهم":"Absences and doubts","إصابة":"Injury","إيقاف":"Suspension","مشكوك في مشاركته":"Doubtful",
+"غايب":"Out","عقوبة تأديبية":"Disciplinary","بطاقة حمراء":"Red card","بطاقة صفراء":"Yellow card","جهاز فني":"Staff",
+"أساسي":"Starter","بديل":"Substitute","حارس":"Goalkeeper","دفاع":"Defender","وسط":"Midfielder","مهاجم":"Forward",
+"ظهير أيمن":"Right back","ظهير أيسر":"Left back","قلب دفاع":"Centre back","قلب دفاع أيمن":"Right centre back","قلب دفاع أيسر":"Left centre back",
+"جناح أيمن":"Right winger","جناح أيسر":"Left winger","وسط مهاجم":"Attacking midfield","وسط مدافع":"Defensive midfield",
+"مهاجم ثاني":"Second striker","وسط أيمن":"Right midfield","وسط أيسر":"Left midfield","لاعب":"Player",
+"لعب / فاز / تعادل / خسر":"Played / won / drawn / lost","الموقف":"Situation","ضمن التأهل":"Qualified","يتأهل":"Qualifies",
+"منطقة الهبوط":"Relegation zone","ملحق الهبوط":"Relegation play-off","ملحق":"Play-off","خرج من المنافسة":"Eliminated",
+"الترتيب مش متاح للمسابقة دي":"Standings are not available for this competition",
+"مفيش ترتيب متاح للمسابقة دي":"No standings available for this competition",
+"تعذّر تحميل الترتيب دلوقتي":"Could not load the standings right now","تعذّر تحميل الترتيب":"Could not load the standings",
+"تعذّر تحميل التشكيلة دلوقتي":"Could not load the line-up right now","تعذّر تحميل الغيابات دلوقتي":"Could not load the absences right now",
+"تعذّر تحميل مباريات النادي دلوقتي":"Could not load the club matches right now",
+"تعذّر تحميل تفاصيل المباراة دلوقتي":"Could not load the match details right now",
+"ابحث عن بطولة":"Search for a competition","ابحث عن نادي أو بطولة":"Search for a club or competition",
+"مفيش نتايج":"No results","آخر طلبات البحث":"Recent searches","من الأقرب للأبعد":"Nearest first","من الأبعد للأقرب":"Furthest first",
+"تصاعدي":"Ascending","تنازلي":"Descending","إضافة":"Add","مفضلة":"Favourite","في المفضلة":"In favourites","ضيف للمفضلة":"Add to favourites",
+"رجوع":"Back","حدث":"Event","هدف":"Goal","هدف لـ":"Goal for","أول":"First","عدّ":"Count","تصفير":"Reset","رقم":"No.",
+"آخر":"Last","منتصف":"mid-","وسط":"Middle","يوم":"day","ساعة":"hour","دقيقة":"minute","مباراة":"match","نقطة":"point","ملحق":"play-off",
+"مؤكد":"Confirmed","مؤكدة":"Confirmed","تشكيل متوقع":"Expected line-up","مفيش مباريات قادمة معلنة":"No upcoming matches announced",
+"المباريات الجاية":"Upcoming matches","آخر النتايج":"Latest results","قائمة الفريق":"Squad list","أسماء ومراكز":"names and positions",
+"اعرض القائمة كاملة":"Show the full list","تشكيلة آخر مباراة":"Last match line-up","تشكيلة المباراة الجاية":"Next match line-up",
+"الغيابات والإصابات":"Absences and injuries","غيابات الفريق التاني":"Other team absences","مصدر تاني":"Other source",
+"الإحصائيات":"Statistics","الاستحواذ %":"Possession %","على المرمى":"On target","التسديدات":"Shots","الركنيات":"Corners",
+"البطاقات الصفراء":"Yellow cards","البطاقات الحمراء":"Red cards","الأخطاء":"Fouls","الترتيب:":"Standings:","المدرب:":"Coach:","المصدر:":"Source:","القنوات:":"Channels:",
+"المصدر: إي إس بي إن":"Source: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
+"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
+"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"News from 365Scores and Sky News Arabia · updates every 3 minutes · tap to open it at the source",
+"بتتحدّث كل ٣ دقايق":"updates every 3 minutes","آخر الانتقالات":"Latest transfers","جارية الآن":"Live now","الهامة فقط":"Important only",
+"المفضلة فقط":"Favourites only","إخفاء مباريات المفضلة":"Hide favourite matches","كل البطولات":"All competitions",
+"مباريات أنديتك المفضلة":"your favourite clubs' matches","مباريات بطولاتك وأنديتك المفضلة":"your competitions' and clubs' matches",
+"المباريات اللي بتتلعب دلوقتي":"matches playing now","إصابة · رجوع متوقع":"injury · expected return",
+"الترتيب من":"Standings from","نقاط الفريق في المسابقة":"the team's points in the competition","بيتحدّث كل تلات ساعات":"updates every three hours",
+"المباراة":"Match","أذكار مأثورة عن النبي":"remembrances from the Prophet","والعدّاد بيتحفظ على موبايلك":"and the counter is saved on your phone",
+"ضيف التطبيق للشاشة":"Add the app to the screen","اتنسخ اللينك":"Link copied","نتايج وأخبار الكورة":"football scores and news",
+"أذكار الصباح":"Morning remembrances","أذكار المساء":"Evening remembrances","أذكار النوم":"Sleep remembrances"
+};
+const TR_FR={
+"اليوم السابق":"Jour précédent","اليوم التالي":"Jour suivant","اليوم":"Aujourd'hui","بحث":"Rechercher","الفلاتر":"Filtres",
+"المباريات":"Matchs","الأخبار":"Actualités","المسابقة":"Compétition","الترتيب":"Classement","المزيد":"Plus",
+"الأحد":"Dim","الاثنين":"Lun","الثلاثاء":"Mar","الأربعاء":"Mer","الخميس":"Jeu","الجمعة":"Ven","السبت":"Sam",
+"★ المفضلة":"★ Favoris","المفضلة":"Favoris","مفيش مباريات في اليوم ده":"Aucun match ce jour-là",
+"مفيش مباريات مباشرة دلوقتي":"Aucun match en direct maintenant","مصدر مش بيرد دلوقتي":"Une source ne répond pas",
+"الباقي معروض عادي":"le reste s'affiche normalement","الباقي معروض عادي.":"le reste s'affiche normalement.",
+"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Résultats de 365Scores et ESPN · l'application n'affiche ni ne lie aucun flux de match",
+"إعداداتي":"Mes réglages","الوضع الليلي":"Mode sombre","حجم الخط":"Taille du texte","صغير":"Petit","متوسط":"Moyen","كبير":"Grand",
+"تغيير":"Changer","الإشعارات":"Notifications","تفعيل":"Activer","محظورة":"Bloquées","لسه مش مفعّلة":"Pas encore activées","مفعّلة":"Activées",
+"المتصفح ده مش بيدعم التنبيهات":"Ce navigateur ne prend pas en charge les notifications","تم تفعيل التنبيهات":"Notifications activées",
+"توقيت المباريات":"Heure des matchs","توقيت القاهرة":"heure du Caire","توقيت جهازك":"heure de votre appareil",
+"لون التطبيق":"Couleur de l'application","نعناعي":"Menthe","أزرق":"Bleu","بنفسجي":"Violet","ذهبي":"Or","أحمر":"Rouge","أخضر":"Vert","وردي":"Rose",
+"اختار اللون":"Choisir une couleur","اللون بيتحفظ على جهازك بس":"la couleur est enregistrée sur votre appareil uniquement",
+"ضيف التطبيق على الشاشة الرئيسية":"Ajouter l'application à l'écran d'accueil","مطلوب عشان الإشعارات توصل على الآيفون":"nécessaire pour les notifications sur iPhone",
+"طريقة":"Comment","ترتيب المباريات حسب":"Trier les matchs par","البطولة":"Compétition","التوقيت":"Heure",
+"محتوى":"Contenu","الأذكار":"Invocations","أذكار مأثورة وعدّاد بيتحفظ":"invocations prophétiques avec compteur enregistré",
+"الكورة":"Football","الهدافين":"Meilleurs buteurs","ترتيب هدافي البطولات":"Buteurs par compétition",
+"الانتقالات":"Transferts","آخر انتقالات كل بطولة":"Derniers transferts par compétition",
+"التطبيق":"Application","مشاركة التطبيق":"Partager l'application","ابعت اللينك لأي حد":"envoyez le lien à qui vous voulez",
+"اتصل بنا":"Nous contacter","كلّم صاحب التطبيق على واتساب":"écrivez au propriétaire sur WhatsApp",
+"سياسة الخصوصية":"Confidentialité","عن التطبيق والمصادر":"À propos et sources",
+"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · réalisé par Hashem Ahmed",
+"اللغة":"Langue","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"la langue change partout et est enregistrée sur votre appareil",
+"الأندية":"Clubs","البطولات":"Compétitions","ضيف نادي من البحث أو من صفحة المباراة":"ajoutez un club depuis la recherche ou une page de match",
+"ضيف بطولة من تاب المسابقات":"ajoutez une compétition depuis l'onglet compétitions",
+"القناة":"Chaîne","غير معروفة":"inconnue","غير معروف":"inconnu","ناقل البطولة":"Diffuseur de la compétition","الملعب":"Stade",
+"الترتيب والنقاط":"Classement et points","المركز":"Place","النقاط":"Points","التشكيلة":"Composition","البدلاء":"Remplaçants",
+"المدرب":"Entraîneur","أحداث المباراة":"Faits du match","استراحة":"Mi-temps","انتهت":"Terminé","مباشر":"En direct",
+"الغيابات والمشكوك فيهم":"Absents et incertains","إصابة":"Blessure","إيقاف":"Suspension","مشكوك في مشاركته":"Incertain",
+"غايب":"Absent","عقوبة تأديبية":"Disciplinaire","بطاقة حمراء":"Carton rouge","بطاقة صفراء":"Carton jaune","جهاز فني":"Staff",
+"أساسي":"Titulaire","بديل":"Remplaçant","حارس":"Gardien","دفاع":"Défenseur","وسط":"Milieu","مهاجم":"Attaquant",
+"ظهير أيمن":"Latéral droit","ظهير أيسر":"Latéral gauche","قلب دفاع":"Défenseur central","قلب دفاع أيمن":"Central droit","قلب دفاع أيسر":"Central gauche",
+"جناح أيمن":"Ailier droit","جناح أيسر":"Ailier gauche","وسط مهاجم":"Milieu offensif","وسط مدافع":"Milieu défensif",
+"مهاجم ثاني":"Deuxième attaquant","وسط أيمن":"Milieu droit","وسط أيسر":"Milieu gauche","لاعب":"Joueur",
+"لعب / فاز / تعادل / خسر":"Joués / gagnés / nuls / perdus","الموقف":"Situation","ضمن التأهل":"Qualifié","يتأهل":"Se qualifie",
+"منطقة الهبوط":"Zone de relégation","ملحق الهبوط":"Barrage de relégation","ملحق":"Barrage","خرج من المنافسة":"Éliminé",
+"الترتيب مش متاح للمسابقة دي":"Classement indisponible pour cette compétition",
+"مفيش ترتيب متاح للمسابقة دي":"Aucun classement pour cette compétition",
+"تعذّر تحميل الترتيب دلوقتي":"Impossible de charger le classement","تعذّر تحميل الترتيب":"Impossible de charger le classement",
+"تعذّر تحميل التشكيلة دلوقتي":"Impossible de charger la composition","تعذّر تحميل الغيابات دلوقتي":"Impossible de charger les absences",
+"تعذّر تحميل مباريات النادي دلوقتي":"Impossible de charger les matchs du club",
+"تعذّر تحميل تفاصيل المباراة دلوقتي":"Impossible de charger les détails du match",
+"ابحث عن بطولة":"Rechercher une compétition","ابحث عن نادي أو بطولة":"Rechercher un club ou une compétition",
+"مفيش نتايج":"Aucun résultat","آخر طلبات البحث":"Recherches récentes","من الأقرب للأبعد":"Du plus proche","من الأبعد للأقرب":"Du plus lointain",
+"تصاعدي":"Croissant","تنازلي":"Décroissant","إضافة":"Ajouter","مفضلة":"Favori","في المفضلة":"Dans les favoris","ضيف للمفضلة":"Ajouter aux favoris",
+"رجوع":"Retour","حدث":"Événement","هدف":"But","هدف لـ":"But pour","أول":"Premier","عدّ":"Compter","تصفير":"Réinitialiser","رقم":"N°",
+"آخر":"Dernier","منتصف":"mi-","وسط":"Milieu","يوم":"jour","ساعة":"heure","دقيقة":"minute","مباراة":"match","نقطة":"point","ملحق":"barrage",
+"مؤكد":"Confirmé","مؤكدة":"Confirmée","تشكيل متوقع":"Composition probable","مفيش مباريات قادمة معلنة":"Aucun match à venir annoncé",
+"المباريات الجاية":"Prochains matchs","آخر النتايج":"Derniers résultats","قائمة الفريق":"Effectif","أسماء ومراكز":"noms et postes",
+"اعرض القائمة كاملة":"Voir la liste complète","تشكيلة آخر مباراة":"Composition du dernier match","تشكيلة المباراة الجاية":"Composition du prochain match",
+"الغيابات والإصابات":"Absences et blessures","غيابات الفريق التاني":"Absences de l'autre équipe","مصدر تاني":"Autre source",
+"الإحصائيات":"Statistiques","الاستحواذ %":"Possession %","على المرمى":"Cadrés","التسديدات":"Tirs","الركنيات":"Corners",
+"البطاقات الصفراء":"Cartons jaunes","البطاقات الحمراء":"Cartons rouges","الأخطاء":"Fautes","الترتيب:":"Classement :","المدرب:":"Entraîneur :","المصدر:":"Source :","القنوات:":"Chaînes :",
+"المصدر: إي إس بي إن":"Source : ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
+"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
+"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Actualités de 365Scores et Sky News Arabia · mises à jour toutes les 3 minutes · touchez pour ouvrir chez la source",
+"بتتحدّث كل ٣ دقايق":"mise à jour toutes les 3 minutes","آخر الانتقالات":"Derniers transferts","جارية الآن":"En direct","الهامة فقط":"Importants seulement",
+"المفضلة فقط":"Favoris seulement","إخفاء مباريات المفضلة":"Masquer les matchs des favoris","كل البطولات":"Toutes les compétitions",
+"مباريات أنديتك المفضلة":"les matchs de vos clubs favoris","مباريات بطولاتك وأنديتك المفضلة":"les matchs de vos compétitions et clubs favoris",
+"المباريات اللي بتتلعب دلوقتي":"les matchs en cours","إصابة · رجوع متوقع":"blessure · retour prévu",
+"الترتيب من":"Classement de","نقاط الفريق في المسابقة":"les points de l'équipe dans la compétition","بيتحدّث كل تلات ساعات":"mise à jour toutes les trois heures",
+"المباراة":"Match","أذكار مأثورة عن النبي":"invocations du Prophète","والعدّاد بيتحفظ على موبايلك":"et le compteur est enregistré sur votre téléphone",
+"ضيف التطبيق للشاشة":"Ajouter l'application à l'écran","اتنسخ اللينك":"Lien copié","نتايج وأخبار الكورة":"scores et actus du foot",
+"أذكار الصباح":"Invocations du matin","أذكار المساء":"Invocations du soir","أذكار النوم":"Invocations du sommeil"
+};
+/* ================= dictionaries: es / tr / pt ================= */
+const TR_ES={
+"اليوم السابق":"Día anterior","اليوم التالي":"Día siguiente","اليوم":"Hoy","بحث":"Buscar","الفلاتر":"Filtros",
+"المباريات":"Partidos","الأخبار":"Noticias","المسابقة":"Competición","الترتيب":"Clasificación","المزيد":"Más",
+"الأحد":"Dom","الاثنين":"Lun","الثلاثاء":"Mar","الأربعاء":"Mié","الخميس":"Jue","الجمعة":"Vie","السبت":"Sáb",
+"★ المفضلة":"★ Favoritos","المفضلة":"Favoritos","مفيش مباريات في اليوم ده":"No hay partidos este día",
+"مفيش مباريات مباشرة دلوقتي":"No hay partidos en directo ahora","مصدر مش بيرد دلوقتي":"Una fuente no responde",
+"الباقي معروض عادي":"el resto se muestra normal","الباقي معروض عادي.":"el resto se muestra normal.",
+"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Resultados de 365Scores y ESPN · la app no muestra ni enlaza ninguna emisión de partidos",
+"إعداداتي":"Mis ajustes","الوضع الليلي":"Modo oscuro","حجم الخط":"Tamaño del texto","صغير":"Pequeño","متوسط":"Mediano","كبير":"Grande",
+"تغيير":"Cambiar","الإشعارات":"Notificaciones","تفعيل":"Activar","محظورة":"Bloqueadas","لسه مش مفعّلة":"Aún no activadas","مفعّلة":"Activadas",
+"المتصفح ده مش بيدعم التنبيهات":"Este navegador no admite notificaciones","تم تفعيل التنبيهات":"Notificaciones activadas",
+"توقيت المباريات":"Hora de los partidos","توقيت القاهرة":"hora de El Cairo","توقيت جهازك":"hora de tu dispositivo",
+"لون التطبيق":"Color de la app","نعناعي":"Menta","أزرق":"Azul","بنفسجي":"Violeta","ذهبي":"Oro","أحمر":"Rojo","أخضر":"Verde","وردي":"Rosa",
+"اختار اللون":"Elige un color","اللون بيتحفظ على جهازك بس":"el color se guarda solo en tu dispositivo",
+"ضيف التطبيق على الشاشة الرئيسية":"Añade la app a la pantalla de inicio","مطلوب عشان الإشعارات توصل على الآيفون":"necesario para las notificaciones en iPhone",
+"طريقة":"Cómo","ترتيب المباريات حسب":"Ordenar partidos por","البطولة":"Competición","التوقيت":"Hora",
+"محتوى":"Contenido","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr del Profeta con contador guardado",
+"الكورة":"Fútbol","الهدافين":"Goleadores","ترتيب هدافي البطولات":"Goleadores por competición",
+"الانتقالات":"Traspasos","آخر انتقالات كل بطولة":"Últimos traspasos por competición",
+"التطبيق":"App","مشاركة التطبيق":"Compartir la app","ابعت اللينك لأي حد":"envía el enlace a quien quieras",
+"اتصل بنا":"Contacto","كلّم صاحب التطبيق على واتساب":"escribe al dueño por WhatsApp",
+"سياسة الخصوصية":"Privacidad","عن التطبيق والمصادر":"Acerca de y fuentes",
+"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · hecho por Hashem Ahmed",
+"اللغة":"Idioma","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"el idioma cambia en toda la app y se guarda en tu dispositivo",
+"الأندية":"Clubes","البطولات":"Competiciones","ضيف نادي من البحث أو من صفحة المباراة":"añade un club desde la búsqueda o una página de partido",
+"ضيف بطولة من تاب المسابقات":"añade una competición desde la pestaña competiciones",
+"القناة":"Canal","غير معروفة":"desconocido","غير معروف":"desconocido","ناقل البطولة":"Emisora de la competición","الملعب":"Estadio",
+"الترتيب والنقاط":"Clasificación y puntos","المركز":"Puesto","النقاط":"Puntos","التشكيلة":"Alineación","البدلاء":"Suplentes",
+"المدرب":"Entrenador","أحداث المباراة":"Eventos del partido","استراحة":"Descanso","انتهت":"Final","مباشر":"En directo",
+"الغيابات والمشكوك فيهم":"Bajas y dudas","إصابة":"Lesión","إيقاف":"Sanción","مشكوك في مشاركته":"Duda",
+"غايب":"Baja","عقوبة تأديبية":"Disciplinaria","بطاقة حمراء":"Tarjeta roja","بطاقة صفراء":"Tarjeta amarilla","جهاز فني":"Cuerpo técnico",
+"أساسي":"Titular","بديل":"Suplente","حارس":"Portero","دفاع":"Defensa","وسط":"Centrocampista","مهاجم":"Delantero",
+"ظهير أيمن":"Lateral derecho","ظهير أيسر":"Lateral izquierdo","قلب دفاع":"Central","قلب دفاع أيمن":"Central derecho","قلب دفاع أيسر":"Central izquierdo",
+"جناح أيمن":"Extremo derecho","جناح أيسر":"Extremo izquierdo","وسط مهاجم":"Mediocentro ofensivo","وسط مدافع":"Mediocentro defensivo",
+"مهاجم ثاني":"Segundo delantero","وسط أيمن":"Interior derecho","وسط أيسر":"Interior izquierdo","لاعب":"Jugador",
+"لعب / فاز / تعادل / خسر":"Jugados / ganados / empatados / perdidos","الموقف":"Situación","ضمن التأهل":"Clasificado","يتأهل":"Se clasifica",
+"منطقة الهبوط":"Zona de descenso","ملحق الهبوط":"Playoff de descenso","ملحق":"Playoff","خرج من المنافسة":"Eliminado",
+"الترتيب مش متاح للمسابقة دي":"Clasificación no disponible para esta competición",
+"مفيش ترتيب متاح للمسابقة دي":"No hay clasificación para esta competición",
+"تعذّر تحميل الترتيب دلوقتي":"No se pudo cargar la clasificación","تعذّر تحميل الترتيب":"No se pudo cargar la clasificación",
+"تعذّر تحميل التشكيلة دلوقتي":"No se pudo cargar la alineación","تعذّر تحميل الغيابات دلوقتي":"No se pudieron cargar las bajas",
+"تعذّر تحميل مباريات النادي دلوقتي":"No se pudieron cargar los partidos del club",
+"تعذّر تحميل تفاصيل المباراة دلوقتي":"No se pudieron cargar los detalles del partido",
+"ابحث عن بطولة":"Busca una competición","ابحث عن نادي أو بطولة":"Busca un club o competición",
+"مفيش نتايج":"Sin resultados","آخر طلبات البحث":"Búsquedas recientes","من الأقرب للأبعد":"Del más cercano","من الأبعد للأقرب":"Del más lejano",
+"تصاعدي":"Ascendente","تنازلي":"Descendente","إضافة":"Añadir","مفضلة":"Favorito","في المفضلة":"En favoritos","ضيف للمفضلة":"Añadir a favoritos",
+"رجوع":"Atrás","حدث":"Evento","هدف":"Gol","هدف لـ":"Gol de","أول":"Primero","عدّ":"Contar","تصفير":"Reiniciar","رقم":"N.º",
+"آخر":"Último","منتصف":"mediados de","وسط":"Medio","يوم":"día","ساعة":"hora","دقيقة":"minuto","مباراة":"partido","نقطة":"punto","ملحق":"playoff",
+"مؤكد":"Confirmado","مؤكدة":"Confirmada","تشكيل متوقع":"Alineación probable","مفيش مباريات قادمة معلنة":"No hay próximos partidos anunciados",
+"المباريات الجاية":"Próximos partidos","آخر النتايج":"Últimos resultados","قائمة الفريق":"Plantilla","أسماء ومراكز":"nombres y posiciones",
+"اعرض القائمة كاملة":"Ver la lista completa","تشكيلة آخر مباراة":"Alineación del último partido","تشكيلة المباراة الجاية":"Alineación del próximo partido",
+"الغيابات والإصابات":"Bajas y lesiones","غيابات الفريق التاني":"Bajas del otro equipo","مصدر تاني":"Otra fuente",
+"الإحصائيات":"Estadísticas","الاستحواذ %":"Posesión %","على المرمى":"A puerta","التسديدات":"Tiros","الركنيات":"Córners",
+"البطاقات الصفراء":"Tarjetas amarillas","البطاقات الحمراء":"Tarjetas rojas","الأخطاء":"Faltas","الترتيب:":"Clasificación:","المدرب:":"Entrenador:","المصدر:":"Fuente:","القنوات:":"Canales:",
+"المصدر: إي إس بي إن":"Fuente: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
+"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
+"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Noticias de 365Scores y Sky News Arabia · se actualizan cada 3 minutos · toca para abrir en la fuente",
+"بتتحدّث كل ٣ دقايق":"se actualiza cada 3 minutos","آخر الانتقالات":"Últimos traspasos","جارية الآن":"En directo","الهامة فقط":"Solo importantes",
+"المفضلة فقط":"Solo favoritos","إخفاء مباريات المفضلة":"Ocultar partidos de favoritos","كل البطولات":"Todas las competiciones",
+"مباريات أنديتك المفضلة":"los partidos de tus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"los partidos de tus competiciones y clubes favoritos",
+"المباريات اللي بتتلعب دلوقتي":"partidos en juego ahora","إصابة · رجوع متوقع":"lesión · vuelta prevista",
+"الترتيب من":"Clasificación de","نقاط الفريق في المسابقة":"los puntos del equipo en la competición","بيتحدّث كل تلات ساعات":"se actualiza cada tres horas",
+"المباراة":"Partido","أذكار مأثورة عن النبي":"dhikr del Profeta","والعدّاد بيتحفظ على موبايلك":"y el contador se guarda en tu móvil",
+"ضيف التطبيق للشاشة":"Añadir la app a la pantalla","اتنسخ اللينك":"Enlace copiado","نتايج وأخبار الكورة":"resultados y noticias de fútbol",
+"أذكار الصباح":"Dhikr de la mañana","أذكار المساء":"Dhikr de la tarde","أذكار النوم":"Dhikr para dormir"
+};
+const TR_TR={
+"اليوم السابق":"Önceki gün","اليوم التالي":"Sonraki gün","اليوم":"Bugün","بحث":"Ara","الفلاتر":"Filtreler",
+"المباريات":"Maçlar","الأخبار":"Haberler","المسابقة":"Turnuva","الترتيب":"Puan durumu","المزيد":"Daha",
+"الأحد":"Paz","الاثنين":"Pzt","الثلاثاء":"Sal","الأربعاء":"Çar","الخميس":"Per","الجمعة":"Cum","السبت":"Cmt",
+"★ المفضلة":"★ Favoriler","المفضلة":"Favoriler","مفيش مباريات في اليوم ده":"Bu gün maç yok",
+"مفيش مباريات مباشرة دلوقتي":"Şu anda canlı maç yok","مصدر مش بيرد دلوقتي":"Bir kaynak yanıt vermiyor",
+"الباقي معروض عادي":"gerisi normal gösteriliyor","الباقي معروض عادي.":"gerisi normal gösteriliyor.",
+"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Sonuçlar 365Scores ve ESPN'den · uygulama hiçbir maç yayını göstermez veya bağlantı vermez",
+"إعداداتي":"Ayarlarım","الوضع الليلي":"Koyu mod","حجم الخط":"Yazı boyutu","صغير":"Küçük","متوسط":"Orta","كبير":"Büyük",
+"تغيير":"Değiştir","الإشعارات":"Bildirimler","تفعيل":"Etkinleştir","محظورة":"Engellendi","لسه مش مفعّلة":"Henüz etkin değil","مفعّلة":"Etkin",
+"المتصفح ده مش بيدعم التنبيهات":"Bu tarayıcı bildirimleri desteklemiyor","تم تفعيل التنبيهات":"Bildirimler etkinleştirildi",
+"توقيت المباريات":"Maç saatleri","توقيت القاهرة":"Kahire saati","توقيت جهازك":"cihaz saatiniz",
+"لون التطبيق":"Uygulama rengi","نعناعي":"Nane","أزرق":"Mavi","بنفسجي":"Mor","ذهبي":"Altın","أحمر":"Kırmızı","أخضر":"Yeşil","وردي":"Pembe",
+"اختار اللون":"Renk seç","اللون بيتحفظ على جهازك بس":"renk yalnızca cihazınızda saklanır",
+"ضيف التطبيق على الشاشة الرئيسية":"Uygulamayı ana ekrana ekle","مطلوب عشان الإشعارات توصل على الآيفون":"iPhone'da bildirimler için gerekli",
+"طريقة":"Nasıl","ترتيب المباريات حسب":"Maçları sırala","البطولة":"Turnuva","التوقيت":"Saat",
+"محتوى":"İçerik","الأذكار":"Zikirler","أذكار مأثورة وعدّاد بيتحفظ":"Peygamber zikirleri ve kaydedilen sayaç",
+"الكورة":"Futbol","الهدافين":"Gol kralları","ترتيب هدافي البطولات":"Turnuvalara göre golcüler",
+"الانتقالات":"Transferler","آخر انتقالات كل بطولة":"Turnuvalara göre son transferler",
+"التطبيق":"Uygulama","مشاركة التطبيق":"Uygulamayı paylaş","ابعت اللينك لأي حد":"bağlantıyı istediğin kişiye gönder",
+"اتصل بنا":"Bize ulaşın","كلّم صاحب التطبيق على واتساب":"uygulama sahibine WhatsApp'tan yaz",
+"سياسة الخصوصية":"Gizlilik","عن التطبيق والمصادر":"Uygulama ve kaynaklar",
+"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · Hashem Ahmed tarafından",
+"اللغة":"Dil","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"dil tüm uygulamada değişir ve cihazınızda saklanır",
+"الأندية":"Kulüpler","البطولات":"Turnuvalar","ضيف نادي من البحث أو من صفحة المباراة":"arama veya maç sayfasından kulüp ekle",
+"ضيف بطولة من تاب المسابقات":"turnuvalar sekmesinden turnuva ekle",
+"القناة":"Kanal","غير معروفة":"bilinmiyor","غير معروف":"bilinmiyor","ناقل البطولة":"Turnuva yayıncısı","الملعب":"Stadyum",
+"الترتيب والنقاط":"Puan durumu ve puanlar","المركز":"Sıra","النقاط":"Puan","التشكيلة":"Kadro","البدلاء":"Yedekler",
+"المدرب":"Teknik direktör","أحداث المباراة":"Maç olayları","استراحة":"İlk yarı","انتهت":"Bitti","مباشر":"Canlı",
+"الغيابات والمشكوك فيهم":"Eksikler ve şüpheliler","إصابة":"Sakatlık","إيقاف":"Ceza","مشكوك في مشاركته":"Şüpheli",
+"غايب":"Yok","عقوبة تأديبية":"Disiplin","بطاقة حمراء":"Kırmızı kart","بطاقة صفراء":"Sarı kart","جهاز فني":"Teknik ekip",
+"أساسي":"İlk 11","بديل":"Yedek","حارس":"Kaleci","دفاع":"Defans","وسط":"Orta saha","مهاجم":"Forvet",
+"ظهير أيمن":"Sağ bek","ظهير أيسر":"Sol bek","قلب دفاع":"Stoper","قلب دفاع أيمن":"Sağ stoper","قلب دفاع أيسر":"Sol stoper",
+"جناح أيمن":"Sağ kanat","جناح أيسر":"Sol kanat","وسط مهاجم":"Ofansif orta saha","وسط مدافع":"Defansif orta saha",
+"مهاجم ثاني":"İkinci forvet","وسط أيمن":"Sağ orta saha","وسط أيسر":"Sol orta saha","لاعب":"Oyuncu",
+"لعب / فاز / تعادل / خسر":"Oynanan / galibiyet / beraberlik / mağlubiyet","الموقف":"Durum","ضمن التأهل":"Kalifiye","يتأهل":"Kalifiye olur",
+"منطقة الهبوط":"Küme düşme","ملحق الهبوط":"Küme play-off","ملحق":"Play-off","خرج من المنافسة":"Elendi",
+"الترتيب مش متاح للمسابقة دي":"Bu turnuva için puan durumu yok",
+"مفيش ترتيب متاح للمسابقة دي":"Bu turnuva için puan durumu yok",
+"تعذّر تحميل الترتيب دلوقتي":"Puan durumu yüklenemedi","تعذّر تحميل الترتيب":"Puan durumu yüklenemedi",
+"تعذّر تحميل التشكيلة دلوقتي":"Kadro yüklenemedi","تعذّر تحميل الغيابات دلوقتي":"Eksikler yüklenemedi",
+"تعذّر تحميل مباريات النادي دلوقتي":"Kulüp maçları yüklenemedi",
+"تعذّر تحميل تفاصيل المباراة دلوقتي":"Maç detayları yüklenemedi",
+"ابحث عن بطولة":"Turnuva ara","ابحث عن نادي أو بطولة":"Kulüp veya turnuva ara",
+"مفيش نتايج":"Sonuç yok","آخر طلبات البحث":"Son aramalar","من الأقرب للأبعد":"En yakından","من الأبعد للأقرب":"En uzaktan",
+"تصاعدي":"Artan","تنازلي":"Azalan","إضافة":"Ekle","مفضلة":"Favori","في المفضلة":"Favorilerde","ضيف للمفضلة":"Favorilere ekle",
+"رجوع":"Geri","حدث":"Olay","هدف":"Gol","هدف لـ":"Gol:","أول":"İlk","عدّ":"Say","تصفير":"Sıfırla","رقم":"No.",
+"آخر":"Son","منتصف":"ortası","وسط":"Orta","يوم":"gün","ساعة":"saat","دقيقة":"dakika","مباراة":"maç","نقطة":"puan","ملحق":"play-off",
+"مؤكد":"Kesin","مؤكدة":"Kesin","تشكيل متوقع":"Muhtemel kadro","مفيش مباريات قادمة معلنة":"Açıklanmış maç yok",
+"المباريات الجاية":"Yaklaşan maçlar","آخر النتايج":"Son sonuçlar","قائمة الفريق":"Kadro listesi","أسماء ومراكز":"isimler ve pozisyonlar",
+"اعرض القائمة كاملة":"Tam listeyi göster","تشكيلة آخر مباراة":"Son maç kadrosu","تشكيلة المباراة الجاية":"Sonraki maç kadrosu",
+"الغيابات والإصابات":"Eksikler ve sakatlıklar","غيابات الفريق التاني":"Diğer takımın eksikleri","مصدر تاني":"Başka kaynak",
+"الإحصائيات":"İstatistikler","الاستحواذ %":"Topla oynama %","على المرمى":"İsabetli şut","التسديدات":"Şutlar","الركنيات":"Kornerler",
+"البطاقات الصفراء":"Sarı kartlar","البطاقات الحمراء":"Kırmızı kartlar","الأخطاء":"Faul","الترتيب:":"Puan durumu:","المدرب:":"Teknik direktör:","المصدر:":"Kaynak:","القنوات:":"Kanallar:",
+"المصدر: إي إس بي إن":"Kaynak: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
+"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
+"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Haberler 365Scores ve Sky News Arabia'dan · 3 dakikada bir güncellenir · kaynağında açmak için dokun",
+"بتتحدّث كل ٣ دقايق":"3 dakikada bir güncellenir","آخر الانتقالات":"Son transferler","جارية الآن":"Şimdi canlı","الهامة فقط":"Sadece önemli",
+"المفضلة فقط":"Sadece favoriler","إخفاء مباريات المفضلة":"Favori maçları gizle","كل البطولات":"Tüm turnuvalar",
+"مباريات أنديتك المفضلة":"favori kulüplerinizin maçları","مباريات بطولاتك وأنديتك المفضلة":"favori turnuva ve kulüplerinizin maçları",
+"المباريات اللي بتتلعب دلوقتي":"şu anda oynanan maçlar","إصابة · رجوع متوقع":"sakatlık · tahmini dönüş",
+"الترتيب من":"Puan durumu:","نقاط الفريق في المسابقة":"takımın turnuvadaki puanı","بيتحدّث كل تلات ساعات":"üç saatte bir güncellenir",
+"المباراة":"Maç","أذكار مأثورة عن النبي":"Peygamber zikirleri","والعدّاد بيتحفظ على موبايلك":"sayaç telefonunuzda saklanır",
+"ضيف التطبيق للشاشة":"Uygulamayı ekrana ekle","اتنسخ اللينك":"Bağlantı kopyalandı","نتايج وأخبار الكورة":"futbol sonuçları ve haberleri",
+"أذكار الصباح":"Sabah zikirleri","أذكار المساء":"Akşam zikirleri","أذكار النوم":"Uyku zikirleri"
+};
+const TR_PT={
+"اليوم السابق":"Dia anterior","اليوم التالي":"Dia seguinte","اليوم":"Hoje","بحث":"Pesquisar","الفلاتر":"Filtros",
+"المباريات":"Jogos","الأخبار":"Notícias","المسابقة":"Competição","الترتيب":"Classificação","المزيد":"Mais",
+"الأحد":"Dom","الاثنين":"Seg","الثلاثاء":"Ter","الأربعاء":"Qua","الخميس":"Qui","الجمعة":"Sex","السبت":"Sáb",
+"★ المفضلة":"★ Favoritos","المفضلة":"Favoritos","مفيش مباريات في اليوم ده":"Sem jogos neste dia",
+"مفيش مباريات مباشرة دلوقتي":"Sem jogos ao vivo agora","مصدر مش بيرد دلوقتي":"Uma fonte não responde",
+"الباقي معروض عادي":"o resto aparece normalmente","الباقي معروض عادي.":"o resto aparece normalmente.",
+"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Resultados de 365Scores e ESPN · a app não mostra nem liga a qualquer transmissão de jogos",
+"إعداداتي":"Os meus ajustes","الوضع الليلي":"Modo escuro","حجم الخط":"Tamanho do texto","صغير":"Pequeno","متوسط":"Médio","كبير":"Grande",
+"تغيير":"Alterar","الإشعارات":"Notificações","تفعيل":"Ativar","محظورة":"Bloqueadas","لسه مش مفعّلة":"Ainda não ativadas","مفعّلة":"Ativadas",
+"المتصفح ده مش بيدعم التنبيهات":"Este navegador não suporta notificações","تم تفعيل التنبيهات":"Notificações ativadas",
+"توقيت المباريات":"Hora dos jogos","توقيت القاهرة":"hora do Cairo","توقيت جهازك":"hora do seu dispositivo",
+"لون التطبيق":"Cor da app","نعناعي":"Menta","أزرق":"Azul","بنفسجي":"Roxo","ذهبي":"Dourado","أحمر":"Vermelho","أخضر":"Verde","وردي":"Rosa",
+"اختار اللون":"Escolhe uma cor","اللون بيتحفظ على جهازك بس":"a cor fica guardada só no teu dispositivo",
+"ضيف التطبيق على الشاشة الرئيسية":"Adiciona a app ao ecrã principal","مطلوب عشان الإشعارات توصل على الآيفون":"necessário para notificações no iPhone",
+"طريقة":"Como","ترتيب المباريات حسب":"Ordenar jogos por","البطولة":"Competição","التوقيت":"Hora",
+"محتوى":"Conteúdo","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr do Profeta com contador guardado",
+"الكورة":"Futebol","الهدافين":"Melhores marcadores","ترتيب هدافي البطولات":"Marcadores por competição",
+"الانتقالات":"Transferências","آخر انتقالات كل بطولة":"Últimas transferências por competição",
+"التطبيق":"App","مشاركة التطبيق":"Partilhar a app","ابعت اللينك لأي حد":"envia o link a quem quiseres",
+"اتصل بنا":"Contacto","كلّم صاحب التطبيق على واتساب":"fala com o dono no WhatsApp",
+"سياسة الخصوصية":"Privacidade","عن التطبيق والمصادر":"Sobre e fontes",
+"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · feito por Hashem Ahmed",
+"اللغة":"Idioma","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"o idioma muda em toda a app e fica guardado no teu dispositivo",
+"الأندية":"Clubes","البطولات":"Competições","ضيف نادي من البحث أو من صفحة المباراة":"adiciona um clube pela pesquisa ou página do jogo",
+"ضيف بطولة من تاب المسابقات":"adiciona uma competição no separador competições",
+"القناة":"Canal","غير معروفة":"desconhecido","غير معروف":"desconhecido","ناقل البطولة":"Emissora da competição","الملعب":"Estádio",
+"الترتيب والنقاط":"Classificação e pontos","المركز":"Posição","النقاط":"Pontos","التشكيلة":"Onze","البدلاء":"Suplentes",
+"المدرب":"Treinador","أحداث المباراة":"Eventos do jogo","استراحة":"Intervalo","انتهت":"Terminado","مباشر":"Ao vivo",
+"الغيابات والمشكوك فيهم":"Ausências e dúvidas","إصابة":"Lesão","إيقاف":"Suspensão","مشكوك في مشاركته":"Dúvida",
+"غايب":"Ausente","عقوبة تأديبية":"Disciplinar","بطاقة حمراء":"Cartão vermelho","بطاقة صفراء":"Cartão amarelo","جهاز فني":"Equipa técnica",
+"أساسي":"Titular","بديل":"Suplente","حارس":"Guarda-redes","دفاع":"Defesa","وسط":"Médio","مهاجم":"Avançado",
+"ظهير أيمن":"Lateral direito","ظهير أيسر":"Lateral esquerdo","قلب دفاع":"Central","قلب دفاع أيمن":"Central direito","قلب دفاع أيسر":"Central esquerdo",
+"جناح أيمن":"Extremo direito","جناح أيسر":"Extremo esquerdo","وسط مهاجم":"Médio ofensivo","وسط مدافع":"Médio defensivo",
+"مهاجم ثاني":"Segundo avançado","وسط أيمن":"Médio direito","وسط أيسر":"Médio esquerdo","لاعب":"Jogador",
+"لعب / فاز / تعادل / خسر":"Jogos / vitórias / empates / derrotas","الموقف":"Situação","ضمن التأهل":"Qualificado","يتأهل":"Apura-se",
+"منطقة الهبوط":"Zona de descida","ملحق الهبوط":"Play-off de descida","ملحق":"Play-off","خرج من المنافسة":"Eliminado",
+"الترتيب مش متاح للمسابقة دي":"Classificação indisponível para esta competição",
+"مفيش ترتيب متاح للمسابقة دي":"Sem classificação para esta competição",
+"تعذّر تحميل الترتيب دلوقتي":"Não foi possível carregar a classificação","تعذّر تحميل الترتيب":"Não foi possível carregar a classificação",
+"تعذّر تحميل التشكيلة دلوقتي":"Não foi possível carregar o onze","تعذّر تحميل الغيابات دلوقتي":"Não foi possível carregar as ausências",
+"تعذّر تحميل مباريات النادي دلوقتي":"Não foi possível carregar os jogos do clube",
+"تعذّر تحميل تفاصيل المباراة دلوقتي":"Não foi possível carregar os detalhes do jogo",
+"ابحث عن بطولة":"Pesquisa uma competição","ابحث عن نادي أو بطولة":"Pesquisa um clube ou competição",
+"مفيش نتايج":"Sem resultados","آخر طلبات البحث":"Pesquisas recentes","من الأقرب للأبعد":"Do mais próximo","من الأبعد للأقرب":"Do mais distante",
+"تصاعدي":"Crescente","تنازلي":"Decrescente","إضافة":"Adicionar","مفضلة":"Favorito","في المفضلة":"Nos favoritos","ضيف للمفضلة":"Adicionar aos favoritos",
+"رجوع":"Voltar","حدث":"Evento","هدف":"Golo","هدف لـ":"Golo de","أول":"Primeiro","عدّ":"Contar","تصفير":"Reiniciar","رقم":"N.º",
+"آخر":"Último","منتصف":"meados de","وسط":"Meio","يوم":"dia","ساعة":"hora","دقيقة":"minuto","مباراة":"jogo","نقطة":"ponto","ملحق":"play-off",
+"مؤكد":"Confirmado","مؤكدة":"Confirmada","تشكيل متوقع":"Onze provável","مفيش مباريات قادمة معلنة":"Sem próximos jogos anunciados",
+"المباريات الجاية":"Próximos jogos","آخر النتايج":"Últimos resultados","قائمة الفريق":"Plantel","أسماء ومراكز":"nomes e posições",
+"اعرض القائمة كاملة":"Ver a lista completa","تشكيلة آخر مباراة":"Onze do último jogo","تشكيلة المباراة الجاية":"Onze do próximo jogo",
+"الغيابات والإصابات":"Ausências e lesões","غيابات الفريق التاني":"Ausências da outra equipa","مصدر تاني":"Outra fonte",
+"الإحصائيات":"Estatísticas","الاستحواذ %":"Posse %","على المرمى":"À baliza","التسديدات":"Remates","الركنيات":"Cantos",
+"البطاقات الصفراء":"Cartões amarelos","البطاقات الحمراء":"Cartões vermelhos","الأخطاء":"Faltas","الترتيب:":"Classificação:","المدرب:":"Treinador:","المصدر:":"Fonte:","القنوات:":"Canais:",
+"المصدر: إي إس بي إن":"Fonte: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
+"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
+"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Notícias de 365Scores e Sky News Arabia · atualizam a cada 3 minutos · toca para abrir na fonte",
+"بتتحدّث كل ٣ دقايق":"atualiza a cada 3 minutos","آخر الانتقالات":"Últimas transferências","جارية الآن":"A decorrer","الهامة فقط":"Só importantes",
+"المفضلة فقط":"Só favoritos","إخفاء مباريات المفضلة":"Esconder jogos dos favoritos","كل البطولات":"Todas as competições",
+"مباريات أنديتك المفضلة":"os jogos dos teus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"os jogos das tuas competições e clubes favoritos",
+"المباريات اللي بتتلعب دلوقتي":"jogos a decorrer agora","إصابة · رجوع متوقع":"lesão · regresso previsto",
+"الترتيب من":"Classificação de","نقاط الفريق في المسابقة":"os pontos da equipa na competição","بيتحدّث كل تلات ساعات":"atualiza a cada três horas",
+"المباراة":"Jogo","أذكار مأثورة عن النبي":"dhikr do Profeta","والعدّاد بيتحفظ على موبايلك":"e o contador fica guardado no teu telemóvel",
+"ضيف التطبيق للشاشة":"Adicionar a app ao ecrã","اتنسخ اللينك":"Link copiado","نتايج وأخبار الكورة":"resultados e notícias de futebol",
+"أذكار الصباح":"Dhikr da manhã","أذكار المساء":"Dhikr da tarde","أذكار النوم":"Dhikr para dormir"
+};
+const TR={en:TR_EN,fr:TR_FR,es:TR_ES,tr:TR_TR,pt:TR_PT};
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const L=(k,d)=>{try{const v=localStorage.getItem("hs_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
@@ -1226,7 +1631,7 @@ async function renderNews(force){
   if(!box)return;
   if(!force&&NEWS.items.length&&Date.now()-NEWS.at<18e4){drawNews();return}
   if(!NEWS.items.length)box.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  const [a,b]=await Promise.all([news365(),newsSky()]);
+  const [a,b]=await Promise.all([news365(),LANG==="ar"?newsSky():Promise.resolve(null)]);
   const items=[...(a||[]),...(b||[])].sort((x,y)=>y.date-x.date);
   if(!items.length){box.innerHTML='<div class="empty">مفيش أخبار متاحة دلوقتي · المصادر مش بترد</div>';$("#newsFoot").textContent="";return}
   NEWS.items=items;NEWS.at=Date.now();
@@ -1240,411 +1645,7 @@ function drawNews(){
   if(foot)foot.textContent="الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر";
 }
 setInterval(()=>{if(!document.hidden&&$("#p-news").classList.contains("on")&&Date.now()-NEWS.at>18e4)renderNews(true)},180000);
-/* ================= i18n ================= */
-const LANGS={
- ar:{n:"العربي",loc:"ar-EG-u-nu-latn",dir:"rtl",s365:27},
- en:{n:"English",loc:"en-GB",dir:"ltr",s365:1},
- fr:{n:"Français",loc:"fr-FR",dir:"ltr",s365:15},
- es:{n:"Español",loc:"es-ES",dir:"ltr",s365:59},
- tr:{n:"Türkçe",loc:"tr-TR",dir:"ltr",s365:33},
- pt:{n:"Português",loc:"pt-PT",dir:"ltr",s365:30}
-};
-let LANG=L("lang","ar");
-let S365_LANG=LANGS[LANG].s365;
-const curLoc=()=>LANGS[LANG].loc;
-const t=s=>{if(LANG==="ar")return s;const d=TR[LANG];return (d&&d[s]!=null)?d[s]:s};
-const U=k=>{const d=UNITS[LANG]||UNITS.ar;return d[k]!=null?d[k]:UNITS.ar[k]};
-const UNITS={
- ar:{now:"دلوقتي",min:"دقيقة",hour:"ساعة",day:"يوم",match:"مباراة",matches:"مباراة",player:"لاعب",starters:"أساسي",minShort:"د",hourShort:"س",dayShort:"ي"},
- en:{now:"now",min:"min ago",hour:"h ago",day:"d ago",match:"match",matches:"matches",player:"players",starters:"starters"},
- fr:{now:"à l'instant",min:"min",hour:"h",day:"j",match:"match",matches:"matchs",player:"joueurs",starters:"titulaires"},
- es:{now:"ahora",min:"min",hour:"h",day:"d",match:"partido",matches:"partidos",player:"jugadores",starters:"titulares"},
- tr:{now:"şimdi",min:"dk",hour:"sa",day:"gün",match:"maç",matches:"maç",player:"oyuncu",starters:"ilk 11"},
- pt:{now:"agora",min:"min",hour:"h",day:"d",match:"jogo",matches:"jogos",player:"jogadores",starters:"titulares"}
-};
-/* أسماء البطولات من المصدر نفسه بكل لغة */
-const LG6={"eng.1":{ar:"الدوري الإنجليزي",en:"Premier League",fr:"Premier League",es:"Liga Inglesa (Premier League)",tr:"İngiltere Premier Lig",pt:"Premier League"},"esp.1":{ar:"الدوري الإسباني",en:"LaLiga",fr:"LaLiga",es:"Primera División (Liga BBVA)",tr:"İspanya Ligi",pt:"La Liga"},"ita.1":{ar:"الدوري الإيطالي",en:"Serie A",fr:"Serie A",es:"Liga Italiana. Serie A (Calcio)",tr:"İtalya Seri A",pt:"Campeonato Italiano"},"ger.1":{ar:"الدوري الألماني",en:"Bundesliga",fr:"Bundesliga",es:"Liga Alemana (Bundesliga)",tr:"Almanya Ligi",pt:"Bundesliga"},"fra.1":{ar:"الدوري الفرنسي",en:"Ligue 1",fr:"Ligue 1",es:"Liga Francesa",tr:"Fransa Ligi",pt:"Ligue 1"},"uefa.champions":{ar:"دوري أبطال اوروبا",en:"UEFA Champions League",fr:"Ligue des Champions",es:"Liga de Campeones",tr:"Şampiyonlar Ligi",pt:"Liga dos Campeões"},"ksa.1":{ar:"الدوري السعودي",en:"Saudi League",fr:"Saudi League",es:"Liga Profesional Saudí",tr:"Suudi Arabistan Profesyonel Lig",pt:"Campeonato Saudita"},"egy.1":{ar:"الدوري المصري",en:"Egyptian Premier League",fr:"Championnat d'Égypte",es:"Primera División de Egipto",tr:"Mısır 1.Ligi",pt:"Campeonato Egípcio"},"lby.1":{ar:"الدوري الليبي",en:"Libyan Premier League",fr:"Championnat de Libye",es:"Primera División de Libia",tr:"Libya Premier Ligi",pt:"Campeonato Líbio"},"uefa.europa":{ar:"الدوري الأوروبي",en:"UEFA Europa League",fr:"UEFA Europa League",es:"UEFA Europa League",tr:"UEFA Avrupa Ligi",pt:"Liga Europa"},"uefa.europa.conf":{ar:"دوري المؤتمر الأوروبي",en:"UEFA Conference League",fr:"UEFA Conference League",es:"UEFA Conference League",tr:"UEFA Conference League",pt:"Liga Conferência"},"eng.2":{ar:"تشامبيونشيب",en:"Championship",fr:"Championship",es:"English League Championship",tr:"İngiltere Ligi Championship",pt:"2ª Divisão Inglesa"},"ned.1":{ar:"الدوري الهولندي",en:"Eredivisie",fr:"Eredivisie",es:"Liga Holandesa (Eredivisie)",tr:"Hollanda Ligi",pt:"Campeonato Holandês"},"por.1":{ar:"الدوري البرتغالي",en:"Liga Portugal",fr:"Liga Portugal",es:"Liga Portuguesa (Primeira Liga)",tr:"Portekiz Süper Ligi",pt:"Primeira Liga"},"sco.1":{ar:"الدوري الأسكتلندي الممتاز",en:"Scottish Premiership",fr:"Scottish Premiership",es:"Liga Escocesa",tr:"İskoçya Premier Ligi",pt:"Campeonato Escocês"},"usa.1":{ar:"الدوري الأمريكي الممتاز",en:"MLS",fr:"MLS",es:"Major League Soccer (MLS)",tr:"Amerikan Ligi",pt:"MLS"},"mex.1":{ar:"الدوري المكسيكي الممتاز",en:"Liga MX",fr:"Liga MX",es:"Liga MX",tr:"Meksika Ligi",pt:"Campeonato Mexicano"},"bra.1":{ar:"الدوري البرازيلي الدرجة الأولى",en:"Brasileirão Série A",fr:"Brasileirão Série A",es:"Liga Brasileña",tr:"Brezilya Serie A Ligi",pt:"Brasileirão - Série A"},"afc.elite":{ar:"دوري أبطال آسيا للنخبة",en:"AFC Champions League Elite",fr:"AFC Champions League Elite",es:"AFC Liga de Campeones Élite",tr:"AFC Şampiyonlar Ligi",pt:"Champions da Ásia"},"afc.two":{ar:"دوري أبطال آسيا 2",en:"AFC Champions League Two",fr:"AFC Champions League Two",es:"AFC Liga de Campeones 2",tr:"Asya Kupası",pt:"Copa da AFC"},"gulf.clubs":{ar:"دوري أبطال الخليج للأندية",en:"Gulf Club Champions League",fr:"Gulf Club Champions League",es:"Gulf Club Champions League",tr:"Gulf Club Champions League",pt:"Copa do Golfo"},"ksa.2":{ar:"دوري الدرجة الأولى السعودي",en:"Saudi First Division",fr:"Saudi First Division",es:"Saudi First Division",tr:"Saudi First Division",pt:"2ª Divisão Saudita"},"egy.cup":{ar:"كأس مصر",en:"Egypt Cup",fr:"Coupe d'Égypte",es:"Copa Egipto",tr:"Mısır Kupası",pt:"Copa do Egito"},"egy.lcup":{ar:"كأس الرابطة المصرية",en:"Egypt League Cup",fr:"Coupe de la Ligue égyptienne",es:"Copa de la Liga de Egipto",tr:"Mısır Lig Kupası",pt:"Copa da Liga do Egito"},"egy.ora":{ar:"دوري المحترفين المصري - ممتاز أ",en:"Egyptian Second Division",fr:"Deuxième division égyptienne",es:"Segunda División de Egipto",tr:"Mısır 2. Lig",pt:"2ª Divisão Egípcia"},"caf.cl":{ar:"دوري أبطال أفريقيا",en:"CAF Champions League",fr:"Ligue des Champions de la CAF",es:"CAF Champions League",tr:"CAF Afrika Şampiyonlar Ligi",pt:"Liga dos Campeões da CAF"}};
-const lgName=k=>{const m=LG6[k];return m?(m[LANG]||m.ar||k):(lgOf(k).n||k)};
-/* أسماء الفرق: عربي = قاموس عربي، غير كده = اسم المصدر زي ما هو */
-const nm=s=>LANG==="ar"?ar(s):String(s==null?"":s);
-
-/* تبديل نصوص الواجهة في الـDOM */
-const ATTRS=["aria-label","placeholder","title","alt"];
-function trText(s){
-  const d=TR[LANG];if(!d)return s;
-  if(d[s]!=null)return d[s];
-  const m=s.match(/^(\d+)\s*(مباراة|لاعب|أساسي)$/);
-  if(m){const n=+m[1];return n+" "+(m[2]==="مباراة"?U("matches"):m[2]==="لاعب"?U("player"):U("starters"))}
-  return s;
-}
-function trDom(root){
-  if(LANG==="ar")return;
-  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null);
-  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-  nodes.forEach(n=>{
-    const raw=n.nodeValue;const s=raw.trim();
-    if(!s||!/[\u0600-\u06FF]/.test(s))return;
-    const tr=trText(s);
-    if(tr!==s)n.nodeValue=raw.replace(s,tr);
-  });
-  (root||document.body).querySelectorAll("[aria-label],[placeholder],[title]").forEach(el=>{
-    ATTRS.forEach(a=>{const v=el.getAttribute(a);if(!v||!/[\u0600-\u06FF]/.test(v))return;const tr=trText(v.trim());if(tr!==v.trim())el.setAttribute(a,tr)});
-  });
-}
-function setLang(l){
-  if(!LANGS[l])return;
-  LANG=l;S365_LANG=LANGS[l].s365;S("lang",l);
-  const d=document.documentElement;d.lang=l;d.dir=LANGS[l].dir;
-  if(typeof S365_CACHE!=="undefined"){for(const k in S365_CACHE)delete S365_CACHE[k]}
-  if(typeof tableCache!=="undefined"){for(const k in tableCache)delete tableCache[k]}
-  if(typeof upCache!=="undefined"){for(const k in upCache)delete upCache[k]}
-  if(typeof NEWS!=="undefined"){NEWS.items=[];NEWS.at=0}
-  renderDays();renderComps();renderAdhkar();renderMore();
-  if($("#p-table").classList.contains("on"))renderTable();
-  if($("#p-news").classList.contains("on"))renderNews(true);
-  loadDay();
-  setTimeout(()=>trDom(document.body),120);
-}
-function openLang(){
-  openSheet(shHead(t("اللغة"))+`<div class="card">${Object.keys(LANGS).map(k=>`<button class="row" data-lg="${k}"><div class="t"><b>${LANGS[k].n}</b></div>${k===LANG?'<span style="color:var(--mint);font-weight:700">✓</span>':""}</button>`).join("")}</div>
-  <div class="foot">${t("اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك")}</div>`);
-  $$("#sheetInner [data-lg]").forEach(b=>b.onclick=()=>{closeSheet();setLang(b.dataset.lg)});
-}
-(function(){const d=document.documentElement;d.lang=LANG;d.dir=LANGS[LANG].dir})();
-/* ================= dictionaries: en / fr ================= */
-const TR_EN={
-"اليوم السابق":"Previous day","اليوم التالي":"Next day","اليوم":"Today","بحث":"Search","الفلاتر":"Filters",
-"المباريات":"Matches","الأخبار":"News","المسابقة":"Competition","الترتيب":"Standings","المزيد":"More",
-"الأحد":"Sun","الاثنين":"Mon","الثلاثاء":"Tue","الأربعاء":"Wed","الخميس":"Thu","الجمعة":"Fri","السبت":"Sat",
-"★ المفضلة":"★ Favourites","المفضلة":"Favourites","مفيش مباريات في اليوم ده":"No matches on this day",
-"مفيش مباريات مباشرة دلوقتي":"No live matches right now","مصدر مش بيرد دلوقتي":"A source is not responding right now",
-"الباقي معروض عادي":"the rest is shown normally","الباقي معروض عادي.":"the rest is shown normally.",
-"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Results from 365Scores and ESPN · the app does not show or link to any match stream",
-"إعداداتي":"My settings","الوضع الليلي":"Dark mode","حجم الخط":"Font size","صغير":"Small","متوسط":"Medium","كبير":"Large",
-"تغيير":"Change","الإشعارات":"Notifications","تفعيل":"Enable","محظورة":"Blocked","لسه مش مفعّلة":"Not enabled yet","مفعّلة":"Enabled",
-"المتصفح ده مش بيدعم التنبيهات":"This browser does not support notifications","تم تفعيل التنبيهات":"Notifications enabled",
-"توقيت المباريات":"Match times","توقيت القاهرة":"Cairo time","توقيت جهازك":"your device time",
-"لون التطبيق":"App colour","نعناعي":"Mint","أزرق":"Blue","بنفسجي":"Purple","ذهبي":"Gold","أحمر":"Red","أخضر":"Green","وردي":"Pink",
-"اختار اللون":"Pick a colour","اللون بيتحفظ على جهازك بس":"the colour is saved on your device only",
-"ضيف التطبيق على الشاشة الرئيسية":"Add the app to your home screen","مطلوب عشان الإشعارات توصل على الآيفون":"needed for notifications on iPhone",
-"طريقة":"How","ترتيب المباريات حسب":"Sort matches by","البطولة":"Competition","التوقيت":"Time",
-"محتوى":"Content","الأذكار":"Adhkar","أذكار مأثورة وعدّاد بيتحفظ":"Prophetic remembrances with a saved counter",
-"الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
-"الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
-"التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
-"اتصل بنا":"Contact us","كلّم صاحب التطبيق على واتساب":"message the app owner on WhatsApp",
-"سياسة الخصوصية":"Privacy policy","عن التطبيق والمصادر":"About the app and sources",
-"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · made by Hashem Ahmed",
-"اللغة":"Language","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"the language changes everywhere and is saved on your device",
-"الأندية":"Clubs","البطولات":"Competitions","ضيف نادي من البحث أو من صفحة المباراة":"add a club from search or a match page",
-"ضيف بطولة من تاب المسابقات":"add a competition from the competitions tab",
-"القناة":"Channel","غير معروفة":"unknown","غير معروف":"unknown","ناقل البطولة":"Competition broadcaster","الملعب":"Stadium",
-"الترتيب والنقاط":"Standings and points","المركز":"Position","النقاط":"Points","التشكيلة":"Line-up","البدلاء":"Substitutes",
-"المدرب":"Coach","أحداث المباراة":"Match events","استراحة":"Half time","انتهت":"Full time","مباشر":"Live",
-"الغيابات والمشكوك فيهم":"Absences and doubts","إصابة":"Injury","إيقاف":"Suspension","مشكوك في مشاركته":"Doubtful",
-"غايب":"Out","عقوبة تأديبية":"Disciplinary","بطاقة حمراء":"Red card","بطاقة صفراء":"Yellow card","جهاز فني":"Staff",
-"أساسي":"Starter","بديل":"Substitute","حارس":"Goalkeeper","دفاع":"Defender","وسط":"Midfielder","مهاجم":"Forward",
-"ظهير أيمن":"Right back","ظهير أيسر":"Left back","قلب دفاع":"Centre back","قلب دفاع أيمن":"Right centre back","قلب دفاع أيسر":"Left centre back",
-"جناح أيمن":"Right winger","جناح أيسر":"Left winger","وسط مهاجم":"Attacking midfield","وسط مدافع":"Defensive midfield",
-"مهاجم ثاني":"Second striker","وسط أيمن":"Right midfield","وسط أيسر":"Left midfield","لاعب":"Player",
-"لعب / فاز / تعادل / خسر":"Played / won / drawn / lost","الموقف":"Situation","ضمن التأهل":"Qualified","يتأهل":"Qualifies",
-"منطقة الهبوط":"Relegation zone","ملحق الهبوط":"Relegation play-off","ملحق":"Play-off","خرج من المنافسة":"Eliminated",
-"الترتيب مش متاح للمسابقة دي":"Standings are not available for this competition",
-"مفيش ترتيب متاح للمسابقة دي":"No standings available for this competition",
-"تعذّر تحميل الترتيب دلوقتي":"Could not load the standings right now","تعذّر تحميل الترتيب":"Could not load the standings",
-"تعذّر تحميل التشكيلة دلوقتي":"Could not load the line-up right now","تعذّر تحميل الغيابات دلوقتي":"Could not load the absences right now",
-"تعذّر تحميل مباريات النادي دلوقتي":"Could not load the club matches right now",
-"تعذّر تحميل تفاصيل المباراة دلوقتي":"Could not load the match details right now",
-"ابحث عن بطولة":"Search for a competition","ابحث عن نادي أو بطولة":"Search for a club or competition",
-"مفيش نتايج":"No results","آخر طلبات البحث":"Recent searches","من الأقرب للأبعد":"Nearest first","من الأبعد للأقرب":"Furthest first",
-"تصاعدي":"Ascending","تنازلي":"Descending","إضافة":"Add","مفضلة":"Favourite","في المفضلة":"In favourites","ضيف للمفضلة":"Add to favourites",
-"رجوع":"Back","حدث":"Event","هدف":"Goal","هدف لـ":"Goal for","أول":"First","عدّ":"Count","تصفير":"Reset","رقم":"No.",
-"آخر":"Last","منتصف":"mid-","وسط":"Middle","يوم":"day","ساعة":"hour","دقيقة":"minute","مباراة":"match","نقطة":"point","ملحق":"play-off",
-"مؤكد":"Confirmed","مؤكدة":"Confirmed","تشكيل متوقع":"Expected line-up","مفيش مباريات قادمة معلنة":"No upcoming matches announced",
-"المباريات الجاية":"Upcoming matches","آخر النتايج":"Latest results","قائمة الفريق":"Squad list","أسماء ومراكز":"names and positions",
-"اعرض القائمة كاملة":"Show the full list","تشكيلة آخر مباراة":"Last match line-up","تشكيلة المباراة الجاية":"Next match line-up",
-"الغيابات والإصابات":"Absences and injuries","غيابات الفريق التاني":"Other team absences","مصدر تاني":"Other source",
-"الإحصائيات":"Statistics","الاستحواذ %":"Possession %","على المرمى":"On target","التسديدات":"Shots","الركنيات":"Corners",
-"البطاقات الصفراء":"Yellow cards","البطاقات الحمراء":"Red cards","الأخطاء":"Fouls","الترتيب:":"Standings:","المدرب:":"Coach:","المصدر:":"Source:","القنوات:":"Channels:",
-"المصدر: إي إس بي إن":"Source: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
-"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
-"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"News from 365Scores and Sky News Arabia · updates every 3 minutes · tap to open it at the source",
-"بتتحدّث كل ٣ دقايق":"updates every 3 minutes","آخر الانتقالات":"Latest transfers","جارية الآن":"Live now","الهامة فقط":"Important only",
-"المفضلة فقط":"Favourites only","إخفاء مباريات المفضلة":"Hide favourite matches","كل البطولات":"All competitions",
-"مباريات أنديتك المفضلة":"your favourite clubs' matches","مباريات بطولاتك وأنديتك المفضلة":"your competitions' and clubs' matches",
-"المباريات اللي بتتلعب دلوقتي":"matches playing now","إصابة · رجوع متوقع":"injury · expected return",
-"الترتيب من":"Standings from","نقاط الفريق في المسابقة":"the team's points in the competition","بيتحدّث كل تلات ساعات":"updates every three hours",
-"المباراة":"Match","أذكار مأثورة عن النبي":"remembrances from the Prophet","والعدّاد بيتحفظ على موبايلك":"and the counter is saved on your phone",
-"ضيف التطبيق للشاشة":"Add the app to the screen","اتنسخ اللينك":"Link copied","نتايج وأخبار الكورة":"football scores and news",
-"أذكار الصباح":"Morning remembrances","أذكار المساء":"Evening remembrances","أذكار النوم":"Sleep remembrances"
-};
-const TR_FR={
-"اليوم السابق":"Jour précédent","اليوم التالي":"Jour suivant","اليوم":"Aujourd'hui","بحث":"Rechercher","الفلاتر":"Filtres",
-"المباريات":"Matchs","الأخبار":"Actualités","المسابقة":"Compétition","الترتيب":"Classement","المزيد":"Plus",
-"الأحد":"Dim","الاثنين":"Lun","الثلاثاء":"Mar","الأربعاء":"Mer","الخميس":"Jeu","الجمعة":"Ven","السبت":"Sam",
-"★ المفضلة":"★ Favoris","المفضلة":"Favoris","مفيش مباريات في اليوم ده":"Aucun match ce jour-là",
-"مفيش مباريات مباشرة دلوقتي":"Aucun match en direct maintenant","مصدر مش بيرد دلوقتي":"Une source ne répond pas",
-"الباقي معروض عادي":"le reste s'affiche normalement","الباقي معروض عادي.":"le reste s'affiche normalement.",
-"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Résultats de 365Scores et ESPN · l'application n'affiche ni ne lie aucun flux de match",
-"إعداداتي":"Mes réglages","الوضع الليلي":"Mode sombre","حجم الخط":"Taille du texte","صغير":"Petit","متوسط":"Moyen","كبير":"Grand",
-"تغيير":"Changer","الإشعارات":"Notifications","تفعيل":"Activer","محظورة":"Bloquées","لسه مش مفعّلة":"Pas encore activées","مفعّلة":"Activées",
-"المتصفح ده مش بيدعم التنبيهات":"Ce navigateur ne prend pas en charge les notifications","تم تفعيل التنبيهات":"Notifications activées",
-"توقيت المباريات":"Heure des matchs","توقيت القاهرة":"heure du Caire","توقيت جهازك":"heure de votre appareil",
-"لون التطبيق":"Couleur de l'application","نعناعي":"Menthe","أزرق":"Bleu","بنفسجي":"Violet","ذهبي":"Or","أحمر":"Rouge","أخضر":"Vert","وردي":"Rose",
-"اختار اللون":"Choisir une couleur","اللون بيتحفظ على جهازك بس":"la couleur est enregistrée sur votre appareil uniquement",
-"ضيف التطبيق على الشاشة الرئيسية":"Ajouter l'application à l'écran d'accueil","مطلوب عشان الإشعارات توصل على الآيفون":"nécessaire pour les notifications sur iPhone",
-"طريقة":"Comment","ترتيب المباريات حسب":"Trier les matchs par","البطولة":"Compétition","التوقيت":"Heure",
-"محتوى":"Contenu","الأذكار":"Invocations","أذكار مأثورة وعدّاد بيتحفظ":"invocations prophétiques avec compteur enregistré",
-"الكورة":"Football","الهدافين":"Meilleurs buteurs","ترتيب هدافي البطولات":"Buteurs par compétition",
-"الانتقالات":"Transferts","آخر انتقالات كل بطولة":"Derniers transferts par compétition",
-"التطبيق":"Application","مشاركة التطبيق":"Partager l'application","ابعت اللينك لأي حد":"envoyez le lien à qui vous voulez",
-"اتصل بنا":"Nous contacter","كلّم صاحب التطبيق على واتساب":"écrivez au propriétaire sur WhatsApp",
-"سياسة الخصوصية":"Confidentialité","عن التطبيق والمصادر":"À propos et sources",
-"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · réalisé par Hashem Ahmed",
-"اللغة":"Langue","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"la langue change partout et est enregistrée sur votre appareil",
-"الأندية":"Clubs","البطولات":"Compétitions","ضيف نادي من البحث أو من صفحة المباراة":"ajoutez un club depuis la recherche ou une page de match",
-"ضيف بطولة من تاب المسابقات":"ajoutez une compétition depuis l'onglet compétitions",
-"القناة":"Chaîne","غير معروفة":"inconnue","غير معروف":"inconnu","ناقل البطولة":"Diffuseur de la compétition","الملعب":"Stade",
-"الترتيب والنقاط":"Classement et points","المركز":"Place","النقاط":"Points","التشكيلة":"Composition","البدلاء":"Remplaçants",
-"المدرب":"Entraîneur","أحداث المباراة":"Faits du match","استراحة":"Mi-temps","انتهت":"Terminé","مباشر":"En direct",
-"الغيابات والمشكوك فيهم":"Absents et incertains","إصابة":"Blessure","إيقاف":"Suspension","مشكوك في مشاركته":"Incertain",
-"غايب":"Absent","عقوبة تأديبية":"Disciplinaire","بطاقة حمراء":"Carton rouge","بطاقة صفراء":"Carton jaune","جهاز فني":"Staff",
-"أساسي":"Titulaire","بديل":"Remplaçant","حارس":"Gardien","دفاع":"Défenseur","وسط":"Milieu","مهاجم":"Attaquant",
-"ظهير أيمن":"Latéral droit","ظهير أيسر":"Latéral gauche","قلب دفاع":"Défenseur central","قلب دفاع أيمن":"Central droit","قلب دفاع أيسر":"Central gauche",
-"جناح أيمن":"Ailier droit","جناح أيسر":"Ailier gauche","وسط مهاجم":"Milieu offensif","وسط مدافع":"Milieu défensif",
-"مهاجم ثاني":"Deuxième attaquant","وسط أيمن":"Milieu droit","وسط أيسر":"Milieu gauche","لاعب":"Joueur",
-"لعب / فاز / تعادل / خسر":"Joués / gagnés / nuls / perdus","الموقف":"Situation","ضمن التأهل":"Qualifié","يتأهل":"Se qualifie",
-"منطقة الهبوط":"Zone de relégation","ملحق الهبوط":"Barrage de relégation","ملحق":"Barrage","خرج من المنافسة":"Éliminé",
-"الترتيب مش متاح للمسابقة دي":"Classement indisponible pour cette compétition",
-"مفيش ترتيب متاح للمسابقة دي":"Aucun classement pour cette compétition",
-"تعذّر تحميل الترتيب دلوقتي":"Impossible de charger le classement","تعذّر تحميل الترتيب":"Impossible de charger le classement",
-"تعذّر تحميل التشكيلة دلوقتي":"Impossible de charger la composition","تعذّر تحميل الغيابات دلوقتي":"Impossible de charger les absences",
-"تعذّر تحميل مباريات النادي دلوقتي":"Impossible de charger les matchs du club",
-"تعذّر تحميل تفاصيل المباراة دلوقتي":"Impossible de charger les détails du match",
-"ابحث عن بطولة":"Rechercher une compétition","ابحث عن نادي أو بطولة":"Rechercher un club ou une compétition",
-"مفيش نتايج":"Aucun résultat","آخر طلبات البحث":"Recherches récentes","من الأقرب للأبعد":"Du plus proche","من الأبعد للأقرب":"Du plus lointain",
-"تصاعدي":"Croissant","تنازلي":"Décroissant","إضافة":"Ajouter","مفضلة":"Favori","في المفضلة":"Dans les favoris","ضيف للمفضلة":"Ajouter aux favoris",
-"رجوع":"Retour","حدث":"Événement","هدف":"But","هدف لـ":"But pour","أول":"Premier","عدّ":"Compter","تصفير":"Réinitialiser","رقم":"N°",
-"آخر":"Dernier","منتصف":"mi-","وسط":"Milieu","يوم":"jour","ساعة":"heure","دقيقة":"minute","مباراة":"match","نقطة":"point","ملحق":"barrage",
-"مؤكد":"Confirmé","مؤكدة":"Confirmée","تشكيل متوقع":"Composition probable","مفيش مباريات قادمة معلنة":"Aucun match à venir annoncé",
-"المباريات الجاية":"Prochains matchs","آخر النتايج":"Derniers résultats","قائمة الفريق":"Effectif","أسماء ومراكز":"noms et postes",
-"اعرض القائمة كاملة":"Voir la liste complète","تشكيلة آخر مباراة":"Composition du dernier match","تشكيلة المباراة الجاية":"Composition du prochain match",
-"الغيابات والإصابات":"Absences et blessures","غيابات الفريق التاني":"Absences de l'autre équipe","مصدر تاني":"Autre source",
-"الإحصائيات":"Statistiques","الاستحواذ %":"Possession %","على المرمى":"Cadrés","التسديدات":"Tirs","الركنيات":"Corners",
-"البطاقات الصفراء":"Cartons jaunes","البطاقات الحمراء":"Cartons rouges","الأخطاء":"Fautes","الترتيب:":"Classement :","المدرب:":"Entraîneur :","المصدر:":"Source :","القنوات:":"Chaînes :",
-"المصدر: إي إس بي إن":"Source : ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
-"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
-"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Actualités de 365Scores et Sky News Arabia · mises à jour toutes les 3 minutes · touchez pour ouvrir chez la source",
-"بتتحدّث كل ٣ دقايق":"mise à jour toutes les 3 minutes","آخر الانتقالات":"Derniers transferts","جارية الآن":"En direct","الهامة فقط":"Importants seulement",
-"المفضلة فقط":"Favoris seulement","إخفاء مباريات المفضلة":"Masquer les matchs des favoris","كل البطولات":"Toutes les compétitions",
-"مباريات أنديتك المفضلة":"les matchs de vos clubs favoris","مباريات بطولاتك وأنديتك المفضلة":"les matchs de vos compétitions et clubs favoris",
-"المباريات اللي بتتلعب دلوقتي":"les matchs en cours","إصابة · رجوع متوقع":"blessure · retour prévu",
-"الترتيب من":"Classement de","نقاط الفريق في المسابقة":"les points de l'équipe dans la compétition","بيتحدّث كل تلات ساعات":"mise à jour toutes les trois heures",
-"المباراة":"Match","أذكار مأثورة عن النبي":"invocations du Prophète","والعدّاد بيتحفظ على موبايلك":"et le compteur est enregistré sur votre téléphone",
-"ضيف التطبيق للشاشة":"Ajouter l'application à l'écran","اتنسخ اللينك":"Lien copié","نتايج وأخبار الكورة":"scores et actus du foot",
-"أذكار الصباح":"Invocations du matin","أذكار المساء":"Invocations du soir","أذكار النوم":"Invocations du sommeil"
-};
-/* ================= dictionaries: es / tr / pt ================= */
-const TR_ES={
-"اليوم السابق":"Día anterior","اليوم التالي":"Día siguiente","اليوم":"Hoy","بحث":"Buscar","الفلاتر":"Filtros",
-"المباريات":"Partidos","الأخبار":"Noticias","المسابقة":"Competición","الترتيب":"Clasificación","المزيد":"Más",
-"الأحد":"Dom","الاثنين":"Lun","الثلاثاء":"Mar","الأربعاء":"Mié","الخميس":"Jue","الجمعة":"Vie","السبت":"Sáb",
-"★ المفضلة":"★ Favoritos","المفضلة":"Favoritos","مفيش مباريات في اليوم ده":"No hay partidos este día",
-"مفيش مباريات مباشرة دلوقتي":"No hay partidos en directo ahora","مصدر مش بيرد دلوقتي":"Una fuente no responde",
-"الباقي معروض عادي":"el resto se muestra normal","الباقي معروض عادي.":"el resto se muestra normal.",
-"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Resultados de 365Scores y ESPN · la app no muestra ni enlaza ninguna emisión de partidos",
-"إعداداتي":"Mis ajustes","الوضع الليلي":"Modo oscuro","حجم الخط":"Tamaño del texto","صغير":"Pequeño","متوسط":"Mediano","كبير":"Grande",
-"تغيير":"Cambiar","الإشعارات":"Notificaciones","تفعيل":"Activar","محظورة":"Bloqueadas","لسه مش مفعّلة":"Aún no activadas","مفعّلة":"Activadas",
-"المتصفح ده مش بيدعم التنبيهات":"Este navegador no admite notificaciones","تم تفعيل التنبيهات":"Notificaciones activadas",
-"توقيت المباريات":"Hora de los partidos","توقيت القاهرة":"hora de El Cairo","توقيت جهازك":"hora de tu dispositivo",
-"لون التطبيق":"Color de la app","نعناعي":"Menta","أزرق":"Azul","بنفسجي":"Violeta","ذهبي":"Oro","أحمر":"Rojo","أخضر":"Verde","وردي":"Rosa",
-"اختار اللون":"Elige un color","اللون بيتحفظ على جهازك بس":"el color se guarda solo en tu dispositivo",
-"ضيف التطبيق على الشاشة الرئيسية":"Añade la app a la pantalla de inicio","مطلوب عشان الإشعارات توصل على الآيفون":"necesario para las notificaciones en iPhone",
-"طريقة":"Cómo","ترتيب المباريات حسب":"Ordenar partidos por","البطولة":"Competición","التوقيت":"Hora",
-"محتوى":"Contenido","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr del Profeta con contador guardado",
-"الكورة":"Fútbol","الهدافين":"Goleadores","ترتيب هدافي البطولات":"Goleadores por competición",
-"الانتقالات":"Traspasos","آخر انتقالات كل بطولة":"Últimos traspasos por competición",
-"التطبيق":"App","مشاركة التطبيق":"Compartir la app","ابعت اللينك لأي حد":"envía el enlace a quien quieras",
-"اتصل بنا":"Contacto","كلّم صاحب التطبيق على واتساب":"escribe al dueño por WhatsApp",
-"سياسة الخصوصية":"Privacidad","عن التطبيق والمصادر":"Acerca de y fuentes",
-"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · hecho por Hashem Ahmed",
-"اللغة":"Idioma","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"el idioma cambia en toda la app y se guarda en tu dispositivo",
-"الأندية":"Clubes","البطولات":"Competiciones","ضيف نادي من البحث أو من صفحة المباراة":"añade un club desde la búsqueda o una página de partido",
-"ضيف بطولة من تاب المسابقات":"añade una competición desde la pestaña competiciones",
-"القناة":"Canal","غير معروفة":"desconocido","غير معروف":"desconocido","ناقل البطولة":"Emisora de la competición","الملعب":"Estadio",
-"الترتيب والنقاط":"Clasificación y puntos","المركز":"Puesto","النقاط":"Puntos","التشكيلة":"Alineación","البدلاء":"Suplentes",
-"المدرب":"Entrenador","أحداث المباراة":"Eventos del partido","استراحة":"Descanso","انتهت":"Final","مباشر":"En directo",
-"الغيابات والمشكوك فيهم":"Bajas y dudas","إصابة":"Lesión","إيقاف":"Sanción","مشكوك في مشاركته":"Duda",
-"غايب":"Baja","عقوبة تأديبية":"Disciplinaria","بطاقة حمراء":"Tarjeta roja","بطاقة صفراء":"Tarjeta amarilla","جهاز فني":"Cuerpo técnico",
-"أساسي":"Titular","بديل":"Suplente","حارس":"Portero","دفاع":"Defensa","وسط":"Centrocampista","مهاجم":"Delantero",
-"ظهير أيمن":"Lateral derecho","ظهير أيسر":"Lateral izquierdo","قلب دفاع":"Central","قلب دفاع أيمن":"Central derecho","قلب دفاع أيسر":"Central izquierdo",
-"جناح أيمن":"Extremo derecho","جناح أيسر":"Extremo izquierdo","وسط مهاجم":"Mediocentro ofensivo","وسط مدافع":"Mediocentro defensivo",
-"مهاجم ثاني":"Segundo delantero","وسط أيمن":"Interior derecho","وسط أيسر":"Interior izquierdo","لاعب":"Jugador",
-"لعب / فاز / تعادل / خسر":"Jugados / ganados / empatados / perdidos","الموقف":"Situación","ضمن التأهل":"Clasificado","يتأهل":"Se clasifica",
-"منطقة الهبوط":"Zona de descenso","ملحق الهبوط":"Playoff de descenso","ملحق":"Playoff","خرج من المنافسة":"Eliminado",
-"الترتيب مش متاح للمسابقة دي":"Clasificación no disponible para esta competición",
-"مفيش ترتيب متاح للمسابقة دي":"No hay clasificación para esta competición",
-"تعذّر تحميل الترتيب دلوقتي":"No se pudo cargar la clasificación","تعذّر تحميل الترتيب":"No se pudo cargar la clasificación",
-"تعذّر تحميل التشكيلة دلوقتي":"No se pudo cargar la alineación","تعذّر تحميل الغيابات دلوقتي":"No se pudieron cargar las bajas",
-"تعذّر تحميل مباريات النادي دلوقتي":"No se pudieron cargar los partidos del club",
-"تعذّر تحميل تفاصيل المباراة دلوقتي":"No se pudieron cargar los detalles del partido",
-"ابحث عن بطولة":"Busca una competición","ابحث عن نادي أو بطولة":"Busca un club o competición",
-"مفيش نتايج":"Sin resultados","آخر طلبات البحث":"Búsquedas recientes","من الأقرب للأبعد":"Del más cercano","من الأبعد للأقرب":"Del más lejano",
-"تصاعدي":"Ascendente","تنازلي":"Descendente","إضافة":"Añadir","مفضلة":"Favorito","في المفضلة":"En favoritos","ضيف للمفضلة":"Añadir a favoritos",
-"رجوع":"Atrás","حدث":"Evento","هدف":"Gol","هدف لـ":"Gol de","أول":"Primero","عدّ":"Contar","تصفير":"Reiniciar","رقم":"N.º",
-"آخر":"Último","منتصف":"mediados de","وسط":"Medio","يوم":"día","ساعة":"hora","دقيقة":"minuto","مباراة":"partido","نقطة":"punto","ملحق":"playoff",
-"مؤكد":"Confirmado","مؤكدة":"Confirmada","تشكيل متوقع":"Alineación probable","مفيش مباريات قادمة معلنة":"No hay próximos partidos anunciados",
-"المباريات الجاية":"Próximos partidos","آخر النتايج":"Últimos resultados","قائمة الفريق":"Plantilla","أسماء ومراكز":"nombres y posiciones",
-"اعرض القائمة كاملة":"Ver la lista completa","تشكيلة آخر مباراة":"Alineación del último partido","تشكيلة المباراة الجاية":"Alineación del próximo partido",
-"الغيابات والإصابات":"Bajas y lesiones","غيابات الفريق التاني":"Bajas del otro equipo","مصدر تاني":"Otra fuente",
-"الإحصائيات":"Estadísticas","الاستحواذ %":"Posesión %","على المرمى":"A puerta","التسديدات":"Tiros","الركنيات":"Córners",
-"البطاقات الصفراء":"Tarjetas amarillas","البطاقات الحمراء":"Tarjetas rojas","الأخطاء":"Faltas","الترتيب:":"Clasificación:","المدرب:":"Entrenador:","المصدر:":"Fuente:","القنوات:":"Canales:",
-"المصدر: إي إس بي إن":"Fuente: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
-"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
-"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Noticias de 365Scores y Sky News Arabia · se actualizan cada 3 minutos · toca para abrir en la fuente",
-"بتتحدّث كل ٣ دقايق":"se actualiza cada 3 minutos","آخر الانتقالات":"Últimos traspasos","جارية الآن":"En directo","الهامة فقط":"Solo importantes",
-"المفضلة فقط":"Solo favoritos","إخفاء مباريات المفضلة":"Ocultar partidos de favoritos","كل البطولات":"Todas las competiciones",
-"مباريات أنديتك المفضلة":"los partidos de tus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"los partidos de tus competiciones y clubes favoritos",
-"المباريات اللي بتتلعب دلوقتي":"partidos en juego ahora","إصابة · رجوع متوقع":"lesión · vuelta prevista",
-"الترتيب من":"Clasificación de","نقاط الفريق في المسابقة":"los puntos del equipo en la competición","بيتحدّث كل تلات ساعات":"se actualiza cada tres horas",
-"المباراة":"Partido","أذكار مأثورة عن النبي":"dhikr del Profeta","والعدّاد بيتحفظ على موبايلك":"y el contador se guarda en tu móvil",
-"ضيف التطبيق للشاشة":"Añadir la app a la pantalla","اتنسخ اللينك":"Enlace copiado","نتايج وأخبار الكورة":"resultados y noticias de fútbol",
-"أذكار الصباح":"Dhikr de la mañana","أذكار المساء":"Dhikr de la tarde","أذكار النوم":"Dhikr para dormir"
-};
-const TR_TR={
-"اليوم السابق":"Önceki gün","اليوم التالي":"Sonraki gün","اليوم":"Bugün","بحث":"Ara","الفلاتر":"Filtreler",
-"المباريات":"Maçlar","الأخبار":"Haberler","المسابقة":"Turnuva","الترتيب":"Puan durumu","المزيد":"Daha",
-"الأحد":"Paz","الاثنين":"Pzt","الثلاثاء":"Sal","الأربعاء":"Çar","الخميس":"Per","الجمعة":"Cum","السبت":"Cmt",
-"★ المفضلة":"★ Favoriler","المفضلة":"Favoriler","مفيش مباريات في اليوم ده":"Bu gün maç yok",
-"مفيش مباريات مباشرة دلوقتي":"Şu anda canlı maç yok","مصدر مش بيرد دلوقتي":"Bir kaynak yanıt vermiyor",
-"الباقي معروض عادي":"gerisi normal gösteriliyor","الباقي معروض عادي.":"gerisi normal gösteriliyor.",
-"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Sonuçlar 365Scores ve ESPN'den · uygulama hiçbir maç yayını göstermez veya bağlantı vermez",
-"إعداداتي":"Ayarlarım","الوضع الليلي":"Koyu mod","حجم الخط":"Yazı boyutu","صغير":"Küçük","متوسط":"Orta","كبير":"Büyük",
-"تغيير":"Değiştir","الإشعارات":"Bildirimler","تفعيل":"Etkinleştir","محظورة":"Engellendi","لسه مش مفعّلة":"Henüz etkin değil","مفعّلة":"Etkin",
-"المتصفح ده مش بيدعم التنبيهات":"Bu tarayıcı bildirimleri desteklemiyor","تم تفعيل التنبيهات":"Bildirimler etkinleştirildi",
-"توقيت المباريات":"Maç saatleri","توقيت القاهرة":"Kahire saati","توقيت جهازك":"cihaz saatiniz",
-"لون التطبيق":"Uygulama rengi","نعناعي":"Nane","أزرق":"Mavi","بنفسجي":"Mor","ذهبي":"Altın","أحمر":"Kırmızı","أخضر":"Yeşil","وردي":"Pembe",
-"اختار اللون":"Renk seç","اللون بيتحفظ على جهازك بس":"renk yalnızca cihazınızda saklanır",
-"ضيف التطبيق على الشاشة الرئيسية":"Uygulamayı ana ekrana ekle","مطلوب عشان الإشعارات توصل على الآيفون":"iPhone'da bildirimler için gerekli",
-"طريقة":"Nasıl","ترتيب المباريات حسب":"Maçları sırala","البطولة":"Turnuva","التوقيت":"Saat",
-"محتوى":"İçerik","الأذكار":"Zikirler","أذكار مأثورة وعدّاد بيتحفظ":"Peygamber zikirleri ve kaydedilen sayaç",
-"الكورة":"Futbol","الهدافين":"Gol kralları","ترتيب هدافي البطولات":"Turnuvalara göre golcüler",
-"الانتقالات":"Transferler","آخر انتقالات كل بطولة":"Turnuvalara göre son transferler",
-"التطبيق":"Uygulama","مشاركة التطبيق":"Uygulamayı paylaş","ابعت اللينك لأي حد":"bağlantıyı istediğin kişiye gönder",
-"اتصل بنا":"Bize ulaşın","كلّم صاحب التطبيق على واتساب":"uygulama sahibine WhatsApp'tan yaz",
-"سياسة الخصوصية":"Gizlilik","عن التطبيق والمصادر":"Uygulama ve kaynaklar",
-"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · Hashem Ahmed tarafından",
-"اللغة":"Dil","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"dil tüm uygulamada değişir ve cihazınızda saklanır",
-"الأندية":"Kulüpler","البطولات":"Turnuvalar","ضيف نادي من البحث أو من صفحة المباراة":"arama veya maç sayfasından kulüp ekle",
-"ضيف بطولة من تاب المسابقات":"turnuvalar sekmesinden turnuva ekle",
-"القناة":"Kanal","غير معروفة":"bilinmiyor","غير معروف":"bilinmiyor","ناقل البطولة":"Turnuva yayıncısı","الملعب":"Stadyum",
-"الترتيب والنقاط":"Puan durumu ve puanlar","المركز":"Sıra","النقاط":"Puan","التشكيلة":"Kadro","البدلاء":"Yedekler",
-"المدرب":"Teknik direktör","أحداث المباراة":"Maç olayları","استراحة":"İlk yarı","انتهت":"Bitti","مباشر":"Canlı",
-"الغيابات والمشكوك فيهم":"Eksikler ve şüpheliler","إصابة":"Sakatlık","إيقاف":"Ceza","مشكوك في مشاركته":"Şüpheli",
-"غايب":"Yok","عقوبة تأديبية":"Disiplin","بطاقة حمراء":"Kırmızı kart","بطاقة صفراء":"Sarı kart","جهاز فني":"Teknik ekip",
-"أساسي":"İlk 11","بديل":"Yedek","حارس":"Kaleci","دفاع":"Defans","وسط":"Orta saha","مهاجم":"Forvet",
-"ظهير أيمن":"Sağ bek","ظهير أيسر":"Sol bek","قلب دفاع":"Stoper","قلب دفاع أيمن":"Sağ stoper","قلب دفاع أيسر":"Sol stoper",
-"جناح أيمن":"Sağ kanat","جناح أيسر":"Sol kanat","وسط مهاجم":"Ofansif orta saha","وسط مدافع":"Defansif orta saha",
-"مهاجم ثاني":"İkinci forvet","وسط أيمن":"Sağ orta saha","وسط أيسر":"Sol orta saha","لاعب":"Oyuncu",
-"لعب / فاز / تعادل / خسر":"Oynanan / galibiyet / beraberlik / mağlubiyet","الموقف":"Durum","ضمن التأهل":"Kalifiye","يتأهل":"Kalifiye olur",
-"منطقة الهبوط":"Küme düşme","ملحق الهبوط":"Küme play-off","ملحق":"Play-off","خرج من المنافسة":"Elendi",
-"الترتيب مش متاح للمسابقة دي":"Bu turnuva için puan durumu yok",
-"مفيش ترتيب متاح للمسابقة دي":"Bu turnuva için puan durumu yok",
-"تعذّر تحميل الترتيب دلوقتي":"Puan durumu yüklenemedi","تعذّر تحميل الترتيب":"Puan durumu yüklenemedi",
-"تعذّر تحميل التشكيلة دلوقتي":"Kadro yüklenemedi","تعذّر تحميل الغيابات دلوقتي":"Eksikler yüklenemedi",
-"تعذّر تحميل مباريات النادي دلوقتي":"Kulüp maçları yüklenemedi",
-"تعذّر تحميل تفاصيل المباراة دلوقتي":"Maç detayları yüklenemedi",
-"ابحث عن بطولة":"Turnuva ara","ابحث عن نادي أو بطولة":"Kulüp veya turnuva ara",
-"مفيش نتايج":"Sonuç yok","آخر طلبات البحث":"Son aramalar","من الأقرب للأبعد":"En yakından","من الأبعد للأقرب":"En uzaktan",
-"تصاعدي":"Artan","تنازلي":"Azalan","إضافة":"Ekle","مفضلة":"Favori","في المفضلة":"Favorilerde","ضيف للمفضلة":"Favorilere ekle",
-"رجوع":"Geri","حدث":"Olay","هدف":"Gol","هدف لـ":"Gol:","أول":"İlk","عدّ":"Say","تصفير":"Sıfırla","رقم":"No.",
-"آخر":"Son","منتصف":"ortası","وسط":"Orta","يوم":"gün","ساعة":"saat","دقيقة":"dakika","مباراة":"maç","نقطة":"puan","ملحق":"play-off",
-"مؤكد":"Kesin","مؤكدة":"Kesin","تشكيل متوقع":"Muhtemel kadro","مفيش مباريات قادمة معلنة":"Açıklanmış maç yok",
-"المباريات الجاية":"Yaklaşan maçlar","آخر النتايج":"Son sonuçlar","قائمة الفريق":"Kadro listesi","أسماء ومراكز":"isimler ve pozisyonlar",
-"اعرض القائمة كاملة":"Tam listeyi göster","تشكيلة آخر مباراة":"Son maç kadrosu","تشكيلة المباراة الجاية":"Sonraki maç kadrosu",
-"الغيابات والإصابات":"Eksikler ve sakatlıklar","غيابات الفريق التاني":"Diğer takımın eksikleri","مصدر تاني":"Başka kaynak",
-"الإحصائيات":"İstatistikler","الاستحواذ %":"Topla oynama %","على المرمى":"İsabetli şut","التسديدات":"Şutlar","الركنيات":"Kornerler",
-"البطاقات الصفراء":"Sarı kartlar","البطاقات الحمراء":"Kırmızı kartlar","الأخطاء":"Faul","الترتيب:":"Puan durumu:","المدرب:":"Teknik direktör:","المصدر:":"Kaynak:","القنوات:":"Kanallar:",
-"المصدر: إي إس بي إن":"Kaynak: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
-"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
-"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Haberler 365Scores ve Sky News Arabia'dan · 3 dakikada bir güncellenir · kaynağında açmak için dokun",
-"بتتحدّث كل ٣ دقايق":"3 dakikada bir güncellenir","آخر الانتقالات":"Son transferler","جارية الآن":"Şimdi canlı","الهامة فقط":"Sadece önemli",
-"المفضلة فقط":"Sadece favoriler","إخفاء مباريات المفضلة":"Favori maçları gizle","كل البطولات":"Tüm turnuvalar",
-"مباريات أنديتك المفضلة":"favori kulüplerinizin maçları","مباريات بطولاتك وأنديتك المفضلة":"favori turnuva ve kulüplerinizin maçları",
-"المباريات اللي بتتلعب دلوقتي":"şu anda oynanan maçlar","إصابة · رجوع متوقع":"sakatlık · tahmini dönüş",
-"الترتيب من":"Puan durumu:","نقاط الفريق في المسابقة":"takımın turnuvadaki puanı","بيتحدّث كل تلات ساعات":"üç saatte bir güncellenir",
-"المباراة":"Maç","أذكار مأثورة عن النبي":"Peygamber zikirleri","والعدّاد بيتحفظ على موبايلك":"sayaç telefonunuzda saklanır",
-"ضيف التطبيق للشاشة":"Uygulamayı ekrana ekle","اتنسخ اللينك":"Bağlantı kopyalandı","نتايج وأخبار الكورة":"futbol sonuçları ve haberleri",
-"أذكار الصباح":"Sabah zikirleri","أذكار المساء":"Akşam zikirleri","أذكار النوم":"Uyku zikirleri"
-};
-const TR_PT={
-"اليوم السابق":"Dia anterior","اليوم التالي":"Dia seguinte","اليوم":"Hoje","بحث":"Pesquisar","الفلاتر":"Filtros",
-"المباريات":"Jogos","الأخبار":"Notícias","المسابقة":"Competição","الترتيب":"Classificação","المزيد":"Mais",
-"الأحد":"Dom","الاثنين":"Seg","الثلاثاء":"Ter","الأربعاء":"Qua","الخميس":"Qui","الجمعة":"Sex","السبت":"Sáb",
-"★ المفضلة":"★ Favoritos","المفضلة":"Favoritos","مفيش مباريات في اليوم ده":"Sem jogos neste dia",
-"مفيش مباريات مباشرة دلوقتي":"Sem jogos ao vivo agora","مصدر مش بيرد دلوقتي":"Uma fonte não responde",
-"الباقي معروض عادي":"o resto aparece normalmente","الباقي معروض عادي.":"o resto aparece normalmente.",
-"النتائج من 365Scores وإي إس بي إن · التطبيق لا يعرض ولا يربط بأي بث للمباريات":"Resultados de 365Scores e ESPN · a app não mostra nem liga a qualquer transmissão de jogos",
-"إعداداتي":"Os meus ajustes","الوضع الليلي":"Modo escuro","حجم الخط":"Tamanho do texto","صغير":"Pequeno","متوسط":"Médio","كبير":"Grande",
-"تغيير":"Alterar","الإشعارات":"Notificações","تفعيل":"Ativar","محظورة":"Bloqueadas","لسه مش مفعّلة":"Ainda não ativadas","مفعّلة":"Ativadas",
-"المتصفح ده مش بيدعم التنبيهات":"Este navegador não suporta notificações","تم تفعيل التنبيهات":"Notificações ativadas",
-"توقيت المباريات":"Hora dos jogos","توقيت القاهرة":"hora do Cairo","توقيت جهازك":"hora do seu dispositivo",
-"لون التطبيق":"Cor da app","نعناعي":"Menta","أزرق":"Azul","بنفسجي":"Roxo","ذهبي":"Dourado","أحمر":"Vermelho","أخضر":"Verde","وردي":"Rosa",
-"اختار اللون":"Escolhe uma cor","اللون بيتحفظ على جهازك بس":"a cor fica guardada só no teu dispositivo",
-"ضيف التطبيق على الشاشة الرئيسية":"Adiciona a app ao ecrã principal","مطلوب عشان الإشعارات توصل على الآيفون":"necessário para notificações no iPhone",
-"طريقة":"Como","ترتيب المباريات حسب":"Ordenar jogos por","البطولة":"Competição","التوقيت":"Hora",
-"محتوى":"Conteúdo","الأذكار":"Dhikr","أذكار مأثورة وعدّاد بيتحفظ":"dhikr do Profeta com contador guardado",
-"الكورة":"Futebol","الهدافين":"Melhores marcadores","ترتيب هدافي البطولات":"Marcadores por competição",
-"الانتقالات":"Transferências","آخر انتقالات كل بطولة":"Últimas transferências por competição",
-"التطبيق":"App","مشاركة التطبيق":"Partilhar a app","ابعت اللينك لأي حد":"envia o link a quem quiseres",
-"اتصل بنا":"Contacto","كلّم صاحب التطبيق على واتساب":"fala com o dono no WhatsApp",
-"سياسة الخصوصية":"Privacidade","عن التطبيق والمصادر":"Sobre e fontes",
-"هاشم أحمد":"Hashem Ahmed","هاشم سبورت · صُنع بواسطة هاشم أحمد":"Hashem Sport · feito por Hashem Ahmed",
-"اللغة":"Idioma","اللغة بتتغيّر في كل التطبيق وبتتحفظ على جهازك":"o idioma muda em toda a app e fica guardado no teu dispositivo",
-"الأندية":"Clubes","البطولات":"Competições","ضيف نادي من البحث أو من صفحة المباراة":"adiciona um clube pela pesquisa ou página do jogo",
-"ضيف بطولة من تاب المسابقات":"adiciona uma competição no separador competições",
-"القناة":"Canal","غير معروفة":"desconhecido","غير معروف":"desconhecido","ناقل البطولة":"Emissora da competição","الملعب":"Estádio",
-"الترتيب والنقاط":"Classificação e pontos","المركز":"Posição","النقاط":"Pontos","التشكيلة":"Onze","البدلاء":"Suplentes",
-"المدرب":"Treinador","أحداث المباراة":"Eventos do jogo","استراحة":"Intervalo","انتهت":"Terminado","مباشر":"Ao vivo",
-"الغيابات والمشكوك فيهم":"Ausências e dúvidas","إصابة":"Lesão","إيقاف":"Suspensão","مشكوك في مشاركته":"Dúvida",
-"غايب":"Ausente","عقوبة تأديبية":"Disciplinar","بطاقة حمراء":"Cartão vermelho","بطاقة صفراء":"Cartão amarelo","جهاز فني":"Equipa técnica",
-"أساسي":"Titular","بديل":"Suplente","حارس":"Guarda-redes","دفاع":"Defesa","وسط":"Médio","مهاجم":"Avançado",
-"ظهير أيمن":"Lateral direito","ظهير أيسر":"Lateral esquerdo","قلب دفاع":"Central","قلب دفاع أيمن":"Central direito","قلب دفاع أيسر":"Central esquerdo",
-"جناح أيمن":"Extremo direito","جناح أيسر":"Extremo esquerdo","وسط مهاجم":"Médio ofensivo","وسط مدافع":"Médio defensivo",
-"مهاجم ثاني":"Segundo avançado","وسط أيمن":"Médio direito","وسط أيسر":"Médio esquerdo","لاعب":"Jogador",
-"لعب / فاز / تعادل / خسر":"Jogos / vitórias / empates / derrotas","الموقف":"Situação","ضمن التأهل":"Qualificado","يتأهل":"Apura-se",
-"منطقة الهبوط":"Zona de descida","ملحق الهبوط":"Play-off de descida","ملحق":"Play-off","خرج من المنافسة":"Eliminado",
-"الترتيب مش متاح للمسابقة دي":"Classificação indisponível para esta competição",
-"مفيش ترتيب متاح للمسابقة دي":"Sem classificação para esta competição",
-"تعذّر تحميل الترتيب دلوقتي":"Não foi possível carregar a classificação","تعذّر تحميل الترتيب":"Não foi possível carregar a classificação",
-"تعذّر تحميل التشكيلة دلوقتي":"Não foi possível carregar o onze","تعذّر تحميل الغيابات دلوقتي":"Não foi possível carregar as ausências",
-"تعذّر تحميل مباريات النادي دلوقتي":"Não foi possível carregar os jogos do clube",
-"تعذّر تحميل تفاصيل المباراة دلوقتي":"Não foi possível carregar os detalhes do jogo",
-"ابحث عن بطولة":"Pesquisa uma competição","ابحث عن نادي أو بطولة":"Pesquisa um clube ou competição",
-"مفيش نتايج":"Sem resultados","آخر طلبات البحث":"Pesquisas recentes","من الأقرب للأبعد":"Do mais próximo","من الأبعد للأقرب":"Do mais distante",
-"تصاعدي":"Crescente","تنازلي":"Decrescente","إضافة":"Adicionar","مفضلة":"Favorito","في المفضلة":"Nos favoritos","ضيف للمفضلة":"Adicionar aos favoritos",
-"رجوع":"Voltar","حدث":"Evento","هدف":"Golo","هدف لـ":"Golo de","أول":"Primeiro","عدّ":"Contar","تصفير":"Reiniciar","رقم":"N.º",
-"آخر":"Último","منتصف":"meados de","وسط":"Meio","يوم":"dia","ساعة":"hora","دقيقة":"minuto","مباراة":"jogo","نقطة":"ponto","ملحق":"play-off",
-"مؤكد":"Confirmado","مؤكدة":"Confirmada","تشكيل متوقع":"Onze provável","مفيش مباريات قادمة معلنة":"Sem próximos jogos anunciados",
-"المباريات الجاية":"Próximos jogos","آخر النتايج":"Últimos resultados","قائمة الفريق":"Plantel","أسماء ومراكز":"nomes e posições",
-"اعرض القائمة كاملة":"Ver a lista completa","تشكيلة آخر مباراة":"Onze do último jogo","تشكيلة المباراة الجاية":"Onze do próximo jogo",
-"الغيابات والإصابات":"Ausências e lesões","غيابات الفريق التاني":"Ausências da outra equipa","مصدر تاني":"Outra fonte",
-"الإحصائيات":"Estatísticas","الاستحواذ %":"Posse %","على المرمى":"À baliza","التسديدات":"Remates","الركنيات":"Cantos",
-"البطاقات الصفراء":"Cartões amarelos","البطاقات الحمراء":"Cartões vermelhos","الأخطاء":"Faltas","الترتيب:":"Classificação:","المدرب:":"Treinador:","المصدر:":"Fonte:","القنوات:":"Canais:",
-"المصدر: إي إس بي إن":"Fonte: ESPN","إي إس بي إن":"ESPN","ذا سبورتس دي بي":"TheSportsDB","سكاي نيوز عربية":"Sky News Arabia",
-"بي إن سبورتس":"beIN Sports","ستارزبلاي":"StarzPlay","قنوات ثمانية":"Thmanyah","أون تايم سبورتس":"On Time Sports","شاهد وإم بي سي أكشن":"Shahid / MBC Action",
-"الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر":"Notícias de 365Scores e Sky News Arabia · atualizam a cada 3 minutos · toca para abrir na fonte",
-"بتتحدّث كل ٣ دقايق":"atualiza a cada 3 minutos","آخر الانتقالات":"Últimas transferências","جارية الآن":"A decorrer","الهامة فقط":"Só importantes",
-"المفضلة فقط":"Só favoritos","إخفاء مباريات المفضلة":"Esconder jogos dos favoritos","كل البطولات":"Todas as competições",
-"مباريات أنديتك المفضلة":"os jogos dos teus clubes favoritos","مباريات بطولاتك وأنديتك المفضلة":"os jogos das tuas competições e clubes favoritos",
-"المباريات اللي بتتلعب دلوقتي":"jogos a decorrer agora","إصابة · رجوع متوقع":"lesão · regresso previsto",
-"الترتيب من":"Classificação de","نقاط الفريق في المسابقة":"os pontos da equipa na competição","بيتحدّث كل تلات ساعات":"atualiza a cada três horas",
-"المباراة":"Jogo","أذكار مأثورة عن النبي":"dhikr do Profeta","والعدّاد بيتحفظ على موبايلك":"e o contador fica guardado no teu telemóvel",
-"ضيف التطبيق للشاشة":"Adicionar a app ao ecrã","اتنسخ اللينك":"Link copiado","نتايج وأخبار الكورة":"resultados e notícias de futebol",
-"أذكار الصباح":"Dhikr da manhã","أذكار المساء":"Dhikr da tarde","أذكار النوم":"Dhikr para dormir"
-};
-const TR={en:TR_EN,fr:TR_FR,es:TR_ES,tr:TR_TR,pt:TR_PT};
 
 </script>
 </body>
-                                                                 </html>
+ </html>
