@@ -274,6 +274,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1314,12 +1315,14 @@ async function fillClubInfo(c,ev){
   let venue=null;
   try{
     const tm=await getJSON(`https://sports.core.api.espn.com/v2/sports/soccer/${c.league}/teams/${c.id}`,12000);
-    if(tm&&tm.venue&&tm.venue.fullName)venue={name:tm.venue.fullName,cap:tm.venue.capacity||0,city:(tm.venue.address&&tm.venue.address.city)||"",country:(tm.venue.address&&tm.venue.address.country)||""};
+    if(tm&&tm.venue&&tm.venue.fullName)venue={name:tm.venue.fullName,cap:0,city:(tm.venue.address&&tm.venue.address.city)||"",country:(tm.venue.address&&tm.venue.address.country)||""};
   }catch(e){}
   let comp=null,tr=null;
   const cn=(typeof ar==="function")?ar(c.name):c.name;
   try{
-    const gid=await s365FindGame(c.league,ev?ev.date:new Date(),ev?ev.h.name:cn,ev?ev.a.name:cn);
+    const sc=await s365CompByName(cn);
+    if(sc)comp={id:sc.id,name:sc.name};
+    const gid=(!comp)?await s365FindGame(c.league,ev?ev.date:new Date(),ev?ev.h.name:cn,ev?ev.a.name:cn):null;
     if(gid){
       const g=await getJSON(`${S365_BASE}/game/?gameId=${gid}&appTypeId=5&langId=${S365_LANG}`,14000);
       const gg=g&&g.game;
@@ -1327,7 +1330,9 @@ async function fillClubInfo(c,ev){
         const h=gg.homeCompetitor||{},a=gg.awayCompetitor||{};
         const mine=(s365Same(s365Norm(h.name),s365Norm(cn))||s365Same(s365Norm(h.name),s365Norm(c.name)))?h:((s365Same(s365Norm(a.name),s365Norm(cn))||s365Same(s365Norm(a.name),s365Norm(c.name)))?a:null);
         if(mine)comp=mine;
-        if(!venue&&gg.venue&&gg.venue.name)venue={name:gg.venue.name,cap:gg.venue.capacity||0,city:"",country:""};
+        const isHome=!!(gg.homeCompetitor&&s365Same(s365Norm(gg.homeCompetitor.name),s365Norm(cn)));
+        if(!venue&&gg.venue&&gg.venue.name)venue={name:gg.venue.name,cap:0,city:"",country:""};
+        if(isHome&&gg.venue&&gg.venue.capacity&&venue)venue.cap=gg.venue.capacity;
       }
     }
     if(comp&&comp.id){
@@ -1374,6 +1379,18 @@ async function fillClubInfo(c,ev){
   }
   if(h)h+=`<div class="foot">${t("الملعب من إي إس بي إن · البطولات من مصدر رياضي مستقل")}</div>`;
   el.innerHTML=h||`<div class="banner">${t("مفيش معلومات إضافية للنادي ده من المصادر المجانية.")}</div>`;
+}
+
+async function s365CompByName(name){
+  if(!name)return null;
+  const k="s5"+name,c=PLC[k];if(c&&Date.now()-c.at<PL_TTL)return c.d;
+  try{
+    const r=await getJSON(`${S365_BASE}/search/?query=${encodeURIComponent(name)}&appTypeId=5&langId=${S365_LANG}`,12000);
+    const arr=(r.competitors||[]).filter(x=>x&&x.id);
+    if(!arr.length)return null;
+    const hit=arr.find(x=>s365Same(s365Norm(x.name),s365Norm(name)))||arr[0];
+    return plCache(k,{id:hit.id,name:hit.name||""});
+  }catch(e){return null}
 }
 /* ================= club index ================= */
 let CLUBS=L("clubs",null), clubsAt=L("clubsAt",0);
