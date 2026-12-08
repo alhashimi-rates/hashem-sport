@@ -534,12 +534,13 @@ img.fl{display:inline}
 .earrows{display:flex;flex-direction:column;line-height:1;font-size:12px;flex:0 0 auto}
 .earrows .on{color:#22c55e}
 .earrows .off{color:#ef4444}
-.ecard{width:11px;height:15px;border-radius:2px;flex:0 0 auto}
+.ecard{display:block;width:11px;height:15px;border-radius:2px;flex:0 0 auto}
 .ecard.y{background:#f5c542}
 .ecard.r{background:#ef4444}
-.ewood{width:14px;height:11px;border:2px solid #8b95a5;border-radius:2px;position:relative;flex:0 0 auto}
-.ewood::after{content:"";position:absolute;right:-3px;top:-3px;width:5px;height:5px;border-radius:50%;background:#ef4444}
-.edot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.ewood,.evar,.eflag,.epen{width:15px;height:15px;flex:0 0 auto;display:block}
+.ewood{color:#9aa4b2}.evar{color:#c9d2e0}.eflag{color:#f0b429}.epen{color:var(--gold)}
+.ewood svg,.evar svg,.eflag svg,.epen svg{width:15px;height:15px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.edot{display:block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
 .eadd{font-size:10.5px;color:var(--mint);direction:ltr}
 
 </style>
@@ -638,6 +639,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
 
 
 
@@ -991,6 +994,7 @@ const TR_EN={
 "ضيف التطبيق على الشاشة الرئيسية":"Add the app to your home screen","مطلوب عشان الإشعارات توصل على الآيفون":"needed for notifications on iPhone",
 "طريقة":"How","ترتيب المباريات حسب":"Sort matches by","البطولة":"Competition","التوقيت":"Time",
 "محتوى":"Content",
+"في العارضة":"Hit the woodwork","تسلل":"Offside","ركلة جزاء":"Penalty","هدف عكسي":"Own goal","تقنية الفيديو":"VAR","تبديل":"Substitution",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -5426,7 +5430,11 @@ const MH_IC = {
 share: '<svg viewBox="0 0 24 24"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7-4.1c.1-.3.1-.5.1-.8s0-.5-.1-.8l7-4.1c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .3 0 .5.1.8L8.1 9.8C7.6 9.3 6.9 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.9 0 1.6-.3 2.1-.8l7 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 3 3 3s3-1.3 3-3-1.3-2.9-3-2.9z"/></svg>',
 bell: '<svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4c0-.8-.7-1.5-1.5-1.5S10.5 3.2 10.5 4v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>',
 back: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-ball: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l3 2-1 3.5h-4L9 9z" fill="currentColor"/><path d="M12 3v4M4 9l4 1M20 9l-4 1M7 20l2-4M17 20l-2-4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>'
+ball: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l3 2-1 3.5h-4L9 9z" fill="currentColor"/><path d="M12 3v4M4 9l4 1M20 9l-4 1M7 20l2-4M17 20l-2-4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg',
+post: '<svg viewBox="0 0 24 24"><path d="M5 21V5h14v16"/><path d="M9 9.5h6" opacity=".5"/></svg>',
+var: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.2 9.6l4.8 2.4-4.8 2.4z" fill="currentColor" stroke="none"/></svg>',
+flag: '<svg viewBox="0 0 24 24"><path d="M6.5 21V4"/><path d="M6.5 4.8h11l-2.6 3.6 2.6 3.6h-11"/></svg>',
+pen: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/></svg>'
 };
 function mhCompLogo(e, raw) {
 const cid = (raw && raw.compId) || 0;
@@ -5516,16 +5524,22 @@ pill.innerHTML = '<img src="' + esc(S365_LOGO(raw.compId)) + '" alt="" onerror="
 }
 }
 /* ---------- event rows, reference layout ---------- */
+const EV_ICON = {
+goal: '<span class="eball">' + MH_IC.ball + '</span>',
+sub: '<span class="earrows"><span class="on">↑</span><span class="off">↓</span></span>',
+yellow: '<span class="ecard y"></span>',
+red: '<span class="ecard r"></span>',
+wood: '<span class="ewood">' + MH_IC.post + '</span>',
+var: '<span class="evar">' + MH_IC.var + '</span>',
+offside: '<span class="eflag">' + MH_IC.flag + '</span>',
+pen: '<span class="epen">' + MH_IC.pen + '</span>',
+neutral: '<span class="edot"></span>'
+};
 function evRefRow(o) {
 const sideCls = o.side === "h" ? "rh" : "ra";
-let ico = "";
-if (o.kind === "goal") ico = '<i class="eball">' + MH_IC.ball + '</i>';
-else if (o.kind === "sub") ico = '<span class="earrows"><i class="on">↑</i><i class="off">↓</i></span>';
-else if (o.kind === "yellow") ico = '<i class="ecard y"></i>';
-else if (o.kind === "red") ico = '<i class="ecard r"></i>';
-else if (o.kind === "wood") ico = '<i class="ewood"></i>';
-else ico = '<i class="edot"></i>';
-const min = o.kind === "goal"
+const ico = EV_ICON[o.kind] || EV_ICON.neutral;
+const ringed = (o.kind === "goal" || o.kind === "pen");
+const min = ringed
 ? '<span class="emin ring">' + esc(o.min) + '</span>'
 : '<span class="emin">' + esc(o.min) + '</span>';
 const tx = '<span class="etx"><b class="' + (o.kind === "sub" ? "on" : "") + '">' + esc(o.main || "") + '</b>'
@@ -5545,6 +5559,8 @@ const nmOf = id => names[id] || "";
 const homeId = +String(e.h.id).replace(/^c/, ""), awayId = +String(e.a.id).replace(/^c/, "");
 const evMin = ev => { const m = String(ev.gameTimeDisplay || "").match(/(\d+)/); if (m) return parseInt(m[1], 10); const g = ev.gameTime; return (g != null && !isNaN(g)) ? +g : 0 };
 const list = evs.sort((a, b) => evMin(a) - evMin(b) || (a.order || 0) - (b.order || 0));
+const ET_AR = { "woodwork": "في العارضة", "substitution": "تبديل", "yellow card": "بطاقة صفراء", "red card": "بطاقة حمراء", "offside": "تسلل", "var": "تقنية الفيديو", "penalty": "ركلة جزاء", "own goal": "هدف عكسي", "second yellow card": "بطاقة صفراء ثانية" };
+const arOf = n => { const x = String(n || "").trim(); if (!x) return ""; if (/[\u0600-\u06FF]/.test(x)) return x; return ET_AR[x.toLowerCase()] || ""; };
 const rows = [];
 list.forEach(ev => {
 const et = ev.eventType || {};
@@ -5552,19 +5568,46 @@ const id = et.id;
 const side = (ev.competitorId === homeId) ? "h" : (ev.competitorId === awayId ? "a" : "h");
 const min = ev.gameTimeDisplay || ((ev.gameTime || 0) + "'");
 const add = ev.addedTime ? ("+" + ev.addedTime) : "";
-if (id === 1) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "goal", main: nmOf(ev.playerId) || t("هدف"), sec: nmOf((ev.extraPlayers || [])[0]) || "" }));
-} else if (id === 2) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "yellow", main: nmOf(ev.playerId), sec: "" }));
-} else if (id === 3) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "red", main: nmOf(ev.playerId), sec: "" }));
-} else if (id === 12) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "wood", main: nmOf(ev.playerId), sec: t("في العارضة") }));
-} else if (id === 1000) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "sub", main: nmOf(ev.playerId), sec: nmOf((ev.extraPlayers || [])[0]) }));
-} else if (id === 11) {
-rows.push(evRefRow({ side: side, min: min, add: add, kind: "var", main: et.name || t("هدف ملغي"), sec: nmOf(ev.playerId) }));
+const low = (String(et.name || "") + " " + String(et.subTypeName || "")).toLowerCase();
+let kind = "";
+if (id === 1) kind = "goal";
+else if (id === 2) kind = "yellow";
+else if (id === 3) kind = "red";
+else if (id === 1000) kind = "sub";
+else if (id === 12) kind = "wood";
+else if (id === 11) kind = "var";
+else if (/woodwork|hit the (post|bar)|crossbar/.test(low)) kind = "wood";
+else if (/offside/.test(low)) kind = "offside";
+else if (/\bvar\b|video referee|video assistant/.test(low)) kind = "var";
+else if (/penalty/.test(low)) kind = "pen";
+else if (/substitution/.test(low)) kind = "sub";
+else if (/second yellow/.test(low)) kind = "yellow";
+else if (/yellow card/.test(low)) kind = "yellow";
+else if (/red card/.test(low)) kind = "red";
+else if (/own goal/.test(low)) kind = "goal";
+else if (/\bgoal\b/.test(low)) kind = "goal";
+if (!kind) return;
+let main = nmOf(ev.playerId) || "";
+let sec = "";
+if (kind === "goal") {
+if (/own goal|عكسي/.test(low)) sec = t("هدف عكسي");
+else if (/penalty|جزاء/.test(low)) sec = t("ركلة جزاء");
+else sec = nmOf((ev.extraPlayers || [])[0]) || "";
+} else if (kind === "pen") {
+sec = nmOf((ev.extraPlayers || [])[0]) || "";
+} else if (kind === "sub") {
+sec = nmOf((ev.extraPlayers || [])[0]) || "";
+} else if (kind === "wood") {
+sec = t("في العارضة");
+} else if (kind === "offside") {
+sec = t("تسلل");
+} else if (kind === "var") {
+sec = arOf(et.subTypeName) || arOf(et.name) || t("تقنية الفيديو");
+} else {
+sec = arOf(et.subTypeName);
 }
+if (!main) main = arOf(et.name);
+rows.push(evRefRow({ side: side, min: min, add: add, kind: kind, main: main, sec: sec }));
 });
 if (!rows.length) return "";
 return rows.slice().reverse().join("");
