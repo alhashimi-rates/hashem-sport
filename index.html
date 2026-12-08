@@ -907,7 +907,7 @@ async function s365FindGame(league,date,hName,aName){
 }
 function s365Side(c,names){
   const L=c&&c.lineups;if(!L)return null;
-  const mem=(L.members||[]).map(m=>({name:names[m.id]||"",st:m.statusText||"",pos:(m.position&&m.position.name)||"",role:(m.formation&&m.formation.name)||"",susp:(m.suspension&&m.suspension.name)||"",ret:(m.injury&&m.injury.expectedReturn)||""})).filter(m=>m.name);
+  const mem=(L.members||[]).map(m=>({name:names[m.id]||"",raw:names[m.id]||"",st:m.statusText||"",pos:(m.position&&m.position.name)||"",role:(m.formation&&m.formation.name)||"",susp:(m.suspension&&m.suspension.name)||"",ret:(m.injury&&m.injury.expectedReturn)||""})).filter(m=>m.name&&!s365Latin(m.name));
   if(!mem.length)return null;
   return {status:L.status||"",formation:L.formation||"",mem:mem};
 }
@@ -933,12 +933,15 @@ function s365Ret(en){
   const when=/early/.test(s)?"أول":/mid/.test(s)?"منتصف":/late|end/.test(s)?"آخر":"";
   return when?`${when} ${S365_MON[mon]}`:S365_MON[mon];
 }
+const s365Latin=s=>/[A-Za-z]/.test(String(s||""));
+const S365_SUSP={"disciplinary":"عقوبة تأديبية","red card":"بطاقة حمراء","yellow card":"بطاقة صفراء","suspended":"إيقاف","suspension":"إيقاف"};
 function s365Reason(m){
   if(m.st==="Management")return "جهاز فني";
-  if(m.susp)return m.susp;
-  if(m.ret)return "إصابة · رجوع متوقع "+s365Ret(m.ret);
+  if(m.susp){const k=String(m.susp).toLowerCase().trim();return s365Latin(m.susp)?(S365_SUSP[k]||"إيقاف"):m.susp}
+  const ret=s365Ret(m.ret);
+  if(ret)return "إصابة · رجوع متوقع "+ret;
   if(m.st==="Doubtful")return "مشكوك في مشاركته";
-  return "غياب";
+  return "إصابة";
 }
 let s365Cur=null,s365CurId=null;
 async function loadS365Match(e){
@@ -961,7 +964,7 @@ function s365XICol(side,teamName){
 function s365MatchCard(e){
   if(!s365Cur)return "";
   const h=s365Cur.home,a=s365Cur.away;
-  const sure=(h&&h.status&&/^$|مؤكد|Confirmed/.test(h.status))||(a&&a.status&&/^$|مؤكد|Confirmed/.test(a.status));
+  const sure=(h&&h.status==="مؤكد")||(a&&a.status==="مؤكد");
   let out="";
   if((h&&h.mem.some(m=>m.st==="Starting"))||(a&&a.mem.some(m=>m.st==="Starting"))){
     out+=`<div class="card"><div class="chd">التشكيلة<span class="sp">${sure?"مؤكدة":"تشكيل متوقع"}</span></div><div class="xi">${h?s365XICol(h,ar(e.h.name)):""}${a?s365XICol(a,ar(e.a.name)):""}</div></div>`;
