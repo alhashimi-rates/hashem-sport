@@ -256,6 +256,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1429,7 +1430,7 @@ const S365_CACHE={};
 const S365_ST={Starting:"أساسي",Substitute:"بديل",Missing:"غايب",Doubtful:"مشكوك في مشاركته",Management:"جهاز فني"};
 const S365_MON={"january":"يناير","february":"فبراير","march":"مارس","april":"أبريل","may":"مايو","june":"يونيو","july":"يوليو","august":"أغسطس","september":"سبتمبر","october":"أكتوبر","november":"نوفمبر","december":"ديسمبر"};
 function s365Norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
-function s365MDY(d){const x=new Date(d);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")+"/"+x.getFullYenm()}
+function s365MDY(d){const x=new Date(d);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0")+"/"+x.getFullYear()}
 function s365Same(a,b){
   if(!a||!b)return false;
   if(a===b)return true;
@@ -1511,7 +1512,7 @@ function s365XICol(side,teamName){
   const st=side.mem.filter(m=>m.st==="Starting"&&m.role!=="المدرب");
   const coach=side.mem.find(m=>m.st==="Management");
   if(!st.length)return "";
-  return `<div class="col"><h4>${esc(teamName)} · ${esc(side.formation||"")}</h4><p>${st.map(m=>esc(m.name)+"<i>"+esc(m.role||m.pos)+"</i>").join("<br>")}${coach?`<br><span style="color:vnm(--muted)">المدرب: ${esc(coach.name)}</span>`:""}</p></div>`;
+  return `<div class="col"><h4>${esc(teamName)} · ${esc(side.formation||"")}</h4><p>${st.map(m=>esc(m.name)+"<i>"+esc(m.role||m.pos)+"</i>").join("<br>")}${coach?`<br><span style="color:var(--muted)">المدرب: ${esc(coach.name)}</span>`:""}</p></div>`;
 }
 function s365MatchCard(e){
   if(!s365Cur)return "";
@@ -1538,9 +1539,9 @@ async function fillClubAbs(league,ev,clubName){
   const el=$("#clubAbs");if(!el||!ev)return;
   try{
     const gid=await s365FindGame(league,ev.date,ev.h.name,ev.a.name);
-    if(!gid){el.innerHTML='<div class="adh"><p style="font-size:13px;color:vnm(--muted)">مفيش قائمة غيابات معلنة للمباراة الجاية من المصدر المتاح. الغيابات بتظهر هنا أول ما المصدر ينشرها قبل المباراة.</p></div>';return}
+    if(!gid){el.innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">مفيش قائمة غيابات معلنة للمباراة الجاية من المصدر المتاح. الغيابات بتظهر هنا أول ما المصدر ينشرها قبل المباراة.</p></div>';return}
     const d=await s365Detail(gid);if(!$("#clubAbs"))return;
-    if(!d){el.innerHTML='<div class="adh"><p style="font-size:13px;color:vnm(--muted)">المصدر مش بيرد دلوقتي. جرّب تفتح النادي تاني بعد شوية.</p></div>';return}
+    if(!d){el.innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">المصدر مش بيرد دلوقتي. جرّب تفتح النادي تاني بعد شوية.</p></div>';return}
     const mine=s365Same(s365Norm(ev.h.name),s365Norm(clubName))?d.home:d.away;
     const other=s365Same(s365Norm(ev.h.name),s365Norm(clubName))?d.away:d.home;
     const abs=mine?mine.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful"):[];
@@ -1549,12 +1550,12 @@ async function fillClubAbs(league,ev,clubName){
       h+=abs.map(m=>`<div class="row"><div class="t"><b>${esc(m.name)}</b><small>${esc(S365_ST[m.st]||m.st)} · ${esc(s365Reason(m))}</small></div></div>`).join("");
       h+=`<div class="foot" style="padding:6px">الغيابات من مصدر رياضي مستقل · مباراة ${esc(fDay(ev.date))}</div>`;
     }else{
-      h+='<div class="adh"><p style="font-size:13px;color:vnm(--muted)">المصدر مش ناشر غيابات للفريق ده في مباراته الجاية لحد دلوقتي. التطبيق مش بيعرض غيابات من عنده.</p></div>';
+      h+='<div class="adh"><p style="font-size:13px;color:var(--muted)">المصدر مش ناشر غيابات للفريق ده في مباراته الجاية لحد دلوقتي. التطبيق مش بيعرض غيابات من عنده.</p></div>';
     }
     const otherAbs=other?other.mem.filter(m=>m.st==="Missing"||m.st==="Doubtful"):[];
     if(otherAbs.length)h+=`<div class="kv"><span>غيابات الفريق التاني</span><b>${otherAbs.length} لاعب</b></div>`;
     el.innerHTML=h;
-  }catch(x){if($("#clubAbs"))$("#clubAbs").innerHTML='<div class="adh"><p style="font-size:13px;color:vnm(--muted)">تعذّر تحميل الغيابات دلوقتي.</p></div>'}
+  }catch(x){if($("#clubAbs"))$("#clubAbs").innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">تعذّر تحميل الغيابات دلوقتي.</p></div>'}
 }
 
 /* ================= top scorers & transfers ================= */
@@ -1597,7 +1598,7 @@ async function openScorers(){
   const d=await s365Scorers(s365Pick);
   if(!$("#scBody"))return;
   if(!d){$("#scBody").innerHTML='<div class="banner">مفيش قايمة هدافين معلنة للبطولة دي من المصدر دلوقتي.</div>';return}
-  $("#scBody").innerHTML=`<div class="card"><div class="chd">${esc(d.title)}<span class="sp">${esc(lgName(s365Pick))}</span></div>`+d.rows.map((r,i)=>`<div class="rank"><div class="p ${i===0?"g1":i===1?"g2":i===2?"g3":""}">${i+1}</div><div class="n"><b style="font-weight:500">${esc(r.name)}</b><small style="display:block;color:vnm(--muted);font-size:11.5px">${esc(r.pos)}</small></div><div class="pt">${esc(r.val)}</div></div>`).join("")+`</div><div class="foot">الهدافين من مصدر رياضي مستقل · الترتيب بعدد الأهداف</div>`;
+  $("#scBody").innerHTML=`<div class="card"><div class="chd">${esc(d.title)}<span class="sp">${esc(lgName(s365Pick))}</span></div>`+d.rows.map((r,i)=>`<div class="rank"><div class="p ${i===0?"g1":i===1?"g2":i===2?"g3":""}">${i+1}</div><div class="n"><b style="font-weight:500">${esc(r.name)}</b><small style="display:block;color:var(--muted);font-size:11.5px">${esc(r.pos)}</small></div><div class="pt">${esc(r.val)}</div></div>`).join("")+`</div><div class="foot">الهدافين من مصدر رياضي مستقل · الترتيب بعدد الأهداف</div>`;
 }
 async function openTransfers(){
   openSheet(shHead("الانتقالات")+s365LeaguePicker()+'<div id="trBody"><div class="skel"></div><div class="skel"></div></div>');
