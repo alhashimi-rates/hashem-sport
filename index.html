@@ -940,7 +940,6 @@ function s365Reason(m){
   if(m.susp){const k=String(m.susp).toLowerCase().trim();return s365Latin(m.susp)?(S365_SUSP[k]||"إيقاف"):m.susp}
   const ret=s365Ret(m.ret);
   if(ret)return "إصابة · رجوع متوقع "+ret;
-  if(m.st==="Doubtful")return "مشكوك في مشاركته";
   return "إصابة";
 }
 let s365Cur=null,s365CurId=null;
