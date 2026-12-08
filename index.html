@@ -255,6 +255,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1407,7 +1408,7 @@ $("#mToday").onclick=()=>{state.day=0;renderDays();loadDay()};
 $("#compQ").oninput=renderComps;
 $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
 
-(function init(){
+function boot(){
   document.documentElement.dataset.theme=L("theme","dark");
   document.documentElement.dataset.fs=L("fs","m");
   applyAccent(L("accent","mint"));
@@ -1420,7 +1421,7 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
   initSW().then(()=>{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>{swReg=r})});
   setInterval(()=>{const live=state.events.some(e=>e.state==="in");if(!document.hidden&&(live||Date.now()-state.lastOk>18e4))loadDay()},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-state.lastOk>6e4)loadDay()});
-})();
+}
 /* ================= 365Scores: lineups + absences ================= */
 const S365_COMPS={"eng.1":7,"esp.1":11,"ita.1":17,"ger.1":25,"fra.1":35,"uefa.champions":572,"ksa.1":649,"egy.1":552,"lby.1":559,"uefa.europa":573,"uefa.europa.conf":7685,"eng.2":1,"ned.1":57,"por.1":73,"sco.1":61,"usa.1":104,"mex.1":141,"bra.1":113};
 const S365_BASE="https://webws.365scores.com/web";
@@ -1647,6 +1648,7 @@ function drawNews(){
   if(foot)foot.textContent="الأخبار من 365Scores وسكاي نيوز عربية · بتتحدّث كل ٣ دقايق · الضغط بيفتح الخبر عند المصدر";
 }
 setInterval(()=>{if(!document.hidden&&$("#p-news").classList.contains("on")&&Date.now()-NEWS.at>18e4)renderNews(true)},180000);
+boot();
 
 </script>
 </body>
