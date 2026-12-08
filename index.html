@@ -58,6 +58,9 @@ a{color:inherit;text-decoration:none}
 .mrow .side img{width:46px;height:46px;object-fit:contain}
 .mrow .side span{font-size:13.5px;line-height:1.3;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mrow .cen{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mrow .cen.lv{flex:0 0 132px;flex-direction:row;justify-content:center;gap:6px;flex-wrap:wrap}
+.mrow .cen.lv .sn{font-size:24px;font-weight:800;direction:ltr;min-width:18px;text-align:center}
+.mrow .cen.lv .ch{flex:0 0 100%;text-align:center}
 .mrow .cen .sc{font-size:27px;font-weight:800;letter-spacing:1.5px;line-height:1.15;direction:ltr}
 .mrow .cen .st{font-size:11.5px;color:var(--muted)}
 .mrow .cen .ch{font-size:10.5px;font-weight:700;color:var(--mint);max-width:94px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -190,6 +193,10 @@ html[data-theme="light"] .big{background:linear-gradient(180deg,#d9f3ec,transpar
 .mh .sc{flex:0 0 118px;display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:6px}
 .mh .sc b{font-size:32px;font-weight:800;direction:ltr;letter-spacing:1px;line-height:1.1}
 .mh .clock{padding:7px 16px;border-radius:99px;background:var(--card2);font-size:14.5px;font-weight:700;direction:ltr}
+.mh .scrow{display:flex;align-items:center;gap:8px}
+.mh .scrow b{font-size:30px;font-weight:800;direction:ltr}
+.mh .ring{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;direction:ltr;background:conic-gradient(var(--mint) 0deg 240deg,var(--card2) 240deg 360deg);position:relative;color:var(--txt)}
+.mh .ring::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--bg)}
 .mh .half{font-size:11.5px;color:var(--mint);background:rgba(47,227,182,.13);padding:4px 10px;border-radius:99px}
 .mtabs{position:sticky;top:0;z-index:6;display:flex;gap:2px;overflow-x:auto;background:var(--bg);padding:0 6px;margin-top:12px;scrollbar-width:none}
 .mtabs::-webkit-scrollbar{display:none}
@@ -302,6 +309,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 
@@ -1679,7 +1687,7 @@ function midHtml(e){
 const chv=e.ch||(typeof chFor==="function"?chFor(e):"");
 const ch=chv?`<small class="ch">${esc(typeof chShort==="function"?chShort(chv):chv)}</small>`:"";
 if(e.state==="pre")return `<div class="cen"><span class="tpill">${fTime(e.date)}</span>${ch}</div>`;
-if(e.state==="in")return `<div class="cen">${liveArc(e)}${ch}</div>`;
+if(e.state==="in")return `<div class="cen lv"><b class="sn">${e.h.score??0}</b>${liveArc(e)}<b class="sn">${e.a.score??0}</b>${ch}</div>`;
 return `<div class="cen"><span class="sc">${e.h.score??0} - ${e.a.score??0}</span><span class="st">${t("انتهت")}</span>${ch}</div>`;
 }
 function passes(e){
@@ -2672,7 +2680,7 @@ const sc=mmScore(e);
 let h=shHead(`<span data-lg="${esc(e.league)}">${esc(lg.n)}</span>`,`<button class="ib" id="favBtn" aria-label="مفضلة" style="color:${fav?"var(--gold)":"inherit"}">${fav?"★":"☆"}</button>`);
 h+=`<div class="mh"><div class="row">
 <div class="tm" data-side="h">${e.h.logo?`<img src="${esc(e.h.logo)}" alt="">`:""}<span>${esc(nm(e.h.name))}</span></div>
-<div class="sc"><b>${esc(sc.main)}</b>${mmClockPill(e)}${live&&MM_HALF[e.sname]?`<span class="half">${esc(t(MM_HALF[e.sname]))}</span>`:""}</div>
+<div class="sc">${live?`<div class="scrow"><b>${e.h.score??0}</b><span class="ring">${esc(e.clock||"مباشر")}</span><b>${e.a.score??0}</b></div>`:`<b>${esc(sc.main)}</b>${mmClockPill(e)}`}${live&&MM_HALF[e.sname]?`<span class="half">${esc(t(MM_HALF[e.sname]))}</span>`:""}</div>
 <div class="tm" data-side="a">${e.a.logo?`<img src="${esc(e.a.logo)}" alt="">`:""}<span>${esc(nm(e.a.name))}</span></div>
 </div></div>`;
 h+=`<div class="mtabs">${[["ev","الأحداث"],["info","التفاصيل"],["line","التشكيلة"],["stat","الإحصائيات"],["tbl","الترتيب"]].map((x,i)=>`<button data-p="${x[0]}" class="${i===0?"on":""}">${t(x[1])}</button>`).join("")}</div>`;
