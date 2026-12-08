@@ -323,7 +323,16 @@ const LEAGUES=[
  {k:"uefa.champions",n:"دوري أبطال أوروبا",tv:"بي إن سبورتس"},
  {k:"ksa.1",n:"الدوري السعودي",tv:"قنوات ثمانية"},
  {k:"egy.1",n:"الدوري المصري",tsdb:1,tsid:4829,tv:"أون تايم سبورتس"},
- {k:"lby.1",n:"الدوري الليبي",tsdb:1,tsid:5245,tv:""}
+ {k:"lby.1",n:"الدوري الليبي",tsdb:1,tsid:5245,tv:""},
+ {k:"uefa.europa",n:"الدوري الأوروبي",tv:"بي إن سبورتس"},
+ {k:"uefa.europa.conf",n:"دوري المؤتمر الأوروبي",tv:"بي إن سبورتس"},
+ {k:"eng.2",n:"دوري البطولة الإنجليزي",tv:""},
+ {k:"ned.1",n:"الدوري الهولندي",tv:""},
+ {k:"por.1",n:"الدوري البرتغالي",tv:""},
+ {k:"sco.1",n:"الدوري الاسكتلندي",tv:""},
+ {k:"usa.1",n:"الدوري الأمريكي",tv:""},
+ {k:"mex.1",n:"الدوري المكسيكي",tv:""},
+ {k:"bra.1",n:"الدوري البرازيلي",tv:""}
 ];
 const lgOf=k=>LEAGUES.find(l=>l.k===k)||{k:k,n:k,tv:""};
 
@@ -845,6 +854,8 @@ $("#btnFavs").onclick=()=>{
   <div class="card"><div class="chd">البطولات</div>${fc.length?fc.map(k=>`<div class="row"><div class="t"><b>${esc(lgOf(k).n)}</b></div></div>`).join(""):'<div class="empty">ضيف بطولة من تاب المسابقات</div>'}</div>`);
 };
 $("#btnAlerts").onclick=()=>go("more");
+$("#btnScorers").onclick=()=>openScorers();
+$("#btnTransfers").onclick=()=>openTransfers();
 
 /* ================= nav / init ================= */
 function go(tab){
@@ -872,7 +883,7 @@ $("#adhReset").onclick=()=>{adhCount={};S("adhCount",{});renderAdhkar()};
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-state.lastOk>6e4)loadDay()});
 })();
 /* ================= 365Scores: lineups + absences ================= */
-const S365_COMPS={"eng.1":7,"esp.1":11,"ita.1":17,"ger.1":25,"fra.1":35,"uefa.champions":572,"ksa.1":649,"egy.1":552,"lby.1":559};
+const S365_COMPS={"eng.1":7,"esp.1":11,"ita.1":17,"ger.1":25,"fra.1":35,"uefa.champions":572,"ksa.1":649,"egy.1":552,"lby.1":559,"uefa.europa":573,"uefa.europa.conf":7685,"eng.2":1,"ned.1":57,"por.1":73,"sco.1":61,"usa.1":104,"mex.1":141,"bra.1":113};
 const S365_BASE="https://webws.365scores.com/web";
 const S365_CACHE={};
 const S365_ST={Starting:"أساسي",Substitute:"بديل",Missing:"غايب",Doubtful:"مشكوك في مشاركته",Management:"جهاز فني"};
@@ -1002,6 +1013,57 @@ async function fillClubAbs(league,ev,clubName){
     if(otherAbs.length)h+=`<div class="kv"><span>غيابات الفريق التاني</span><b>${otherAbs.length} لاعب</b></div>`;
     el.innerHTML=h;
   }catch(x){if($("#clubAbs"))$("#clubAbs").innerHTML='<div class="adh"><p style="font-size:13px;color:var(--muted)">تعذّر تحميل الغيابات دلوقتي.</p></div>'}
+}
+
+/* ================= top scorers & transfers ================= */
+async function s365Scorers(league){
+  const cid=S365_COMPS[league];if(!cid)return null;
+  const key="sc"+cid,c=S365_CACHE[key];
+  if(c&&Date.now()-c.at<18e5)return c.data;
+  try{
+    const r=await getJSON(`${S365_BASE}/stats/?competitions=${cid}&appTypeId=5&langId=27`,16000);
+    const t=((r.stats||{}).athletesStats||{}).tables||[];
+    const tbl=t[0];if(!tbl)return null;
+    const rows=(tbl.rows||[]).slice(0,20).map(x=>({name:(x.entity&&x.entity.name)||"",pos:(x.entity&&x.entity.positionName)||"",val:(x.stats&&x.stats[0]&&x.stats[0].value)||"0"})).filter(x=>x.name&&!s365Latin(x.name));
+    if(!rows.length)return null;
+    const data={title:tbl.name||"",rows:rows};
+    S365_CACHE[key]={at:Date.now(),data:data};return data;
+  }catch(x){return null}
+}
+async function s365Transfers(league){
+  const cid=S365_COMPS[league];if(!cid)return null;
+  const key="tr"+cid,c=S365_CACHE[key];
+  if(c&&Date.now()-c.at<18e5)return c.data;
+  try{
+    const r=await getJSON(`${S365_BASE}/transfers/?competitions=${cid}&appTypeId=5&langId=27`,18000);
+    const comp={};(r.competitors||[]).forEach(x=>{comp[x.id]=x.name});
+    const ath={};(r.athletes||[]).forEach(x=>{ath[x.id]={name:x.name,club:x.clubName||""}});
+    const list=(r.transfers||[]).map(x=>({name:(ath[x.athleteId]||{}).name||"",from:comp[x.origin]||"",to:comp[x.target]||"",status:x.statusName||"",time:x.time||""})).filter(x=>x.name&&!s365Latin(x.name)&&(x.from||x.to));
+    list.sort((a,b)=>String(b.time).localeCompare(String(a.time)));
+    const data={list:list.slice(0,40)};
+    S365_CACHE[key]={at:Date.now(),data:data};return data;
+  }catch(x){return null}
+}
+function s365LeaguePicker(){
+  return `<div class="tabs" id="s365Tabs">`+LEAGUES.filter(l=>S365_COMPS[l.k]).map(l=>`<button data-l="${l.k}" class="${l.k===s365Pick?"on":""}">${esc(l.n)}</button>`).join("")+`</div>`;
+}
+let s365Pick="eng.1";
+async function openScorers(){
+  openSheet(shHead("الهدافين")+s365LeaguePicker()+'<div id="scBody"><div class="skel"></div><div class="skel"></div></div>');
+  const bind=()=>$$("#s365Tabs button").forEach(b=>b.onclick=()=>{s365Pick=b.dataset.l;openScorers()});
+  bind();
+  const d=await s365Scorers(s365Pick);
+  if(!$("#scBody"))return;
+  if(!d){$("#scBody").innerHTML='<div class="banner">مفيش قايمة هدافين معلنة للبطولة دي من المصدر دلوقتي.</div>';return}
+  $("#scBody").innerHTML=`<div class="card"><div class="chd">${esc(d.title)}<span class="sp">${esc(lgOf(s365Pick).n)}</span></div>`+d.rows.map((r,i)=>`<div class="rank"><div class="p ${i===0?"g1":i===1?"g2":i===2?"g3":""}">${i+1}</div><div class="n"><b style="font-weight:500">${esc(r.name)}</b><small style="display:block;color:var(--muted);font-size:11.5px">${esc(r.pos)}</small></div><div class="pt">${esc(r.val)}</div></div>`).join("")+`</div><div class="foot">الهدافين من مصدر رياضي مستقل · الترتيب بعدد الأهداف</div>`;
+}
+async function openTransfers(){
+  openSheet(shHead("الانتقالات")+s365LeaguePicker()+'<div id="trBody"><div class="skel"></div><div class="skel"></div></div>');
+  $$("#s365Tabs button").forEach(b=>b.onclick=()=>{s365Pick=b.dataset.l;openTransfers()});
+  const d=await s365Transfers(s365Pick);
+  if(!$("#trBody"))return;
+  if(!d||!d.list.length){$("#trBody").innerHTML='<div class="banner">مفيش انتقالات معلنة للبطولة دي من المصدر دلوقتي.</div>';return}
+  $("#trBody").innerHTML=`<div class="card"><div class="chd">آخر الانتقالات<span class="sp">${esc(lgOf(s365Pick).n)}</span></div>`+d.list.map(x=>`<div class="row"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.from?x.from+" ← ":"")}${esc(x.to||"")}${x.status?" · "+esc(x.status):""}${x.time?" · "+esc(fDay(x.time)):""}</small></div></div>`).join("")+`</div><div class="foot">الانتقالات من مصدر رياضي مستقل · الأسماء زي ما المصدر بينشرها</div>`;
 }
 
 </script>
