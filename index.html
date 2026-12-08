@@ -451,6 +451,8 @@ img.fl{display:inline}
 .tmpane{display:none;padding-bottom:8px}
 .tmpane.on{display:block}
 .cpday{font-size:12.5px;color:var(--muted);font-weight:700;padding:9px 6px 4px}
+.rank.cphd{background:rgba(255,255,255,.03);padding-top:7px;padding-bottom:7px}
+.rank.cphd .n,.rank.cphd .mv,.rank.cphd .pt{font-size:11.5px;color:var(--muted);font-weight:700}
 .tmgr{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .tmgr:last-child{border-bottom:0}
 .tmgr .dt{flex:0 0 62px;display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);line-height:1.35}
@@ -640,6 +642,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
 
 
 
@@ -1002,6 +1005,7 @@ const TR_EN={
 "محتوى":"Content",
 "في العارضة":"Hit the woodwork","تسلل":"Offside","ركلة جزاء":"Penalty","هدف عكسي":"Own goal","تقنية الفيديو":"VAR","تبديل":"Substitution",
 "آخر النتائج":"Latest results","مفيش مباريات في الفترة دي":"No matches in this period",
+"الفريق":"Team","لعب":"Played","نقاط":"Points",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -2431,8 +2435,8 @@ if(!entries||!entries.length){body.innerHTML='<div class="empty">مفيش ترت
 body.innerHTML=entries.map(e=>{
 const r=e.rank||0;
 const cls=r===1?"g1":r===2?"g2":r===3?"g3":"";
-const mv=e.mv>0?`<span class="mv up">▲${e.mv}</span>`:e.mv<0?`<span class="mv dn">▼${Math.abs(e.mv)}</span>`:'<span class="mv">–</span>';
-return `<div class="rank"><div class="p ${cls}">${r}</div><img src="${esc(e.logo)}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(e.name))}</div>${mv}<div class="pt">${e.pts}</div></div>`}).join("");
+const pl=(e.played==null||e.played==="")?'<span class="mv"></span>':`<span class="mv">${esc(String(e.played))}</span>`;
+return `<div class="rank"><div class="p ${cls}">${r}</div><img src="${esc(e.logo)}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(nm(e.name))}</div>${pl}<div class="pt">${e.pts}</div></div>`}).join("");
 const src=lgOf(tableLeague).s365?"365Scores":"ESPN";
 $("#tableFoot").textContent=t("الترتيب من")+" "+src+" · "+t("بيتحدّث كل تلات ساعات")+" · "+t("نقاط الفريق في المسابقة");
 trDom($("#tableBody"));trDom($("#tableTabs"));
@@ -5707,8 +5711,8 @@ function cpTableHtml(entries){
 return entries.map(function(e){
 const r=e.rank||0;
 const cls=r===1?"g1":r===2?"g2":r===3?"g3":"";
-const mv=e.mv>0?'<span class="mv up">▲'+e.mv+'</span>':e.mv<0?'<span class="mv dn">▼'+Math.abs(e.mv)+'</span>':'<span class="mv">–</span>';
-return '<div class="rank"><div class="p '+cls+'">'+r+'</div><img src="'+esc(e.logo)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(nm(e.name))+'</div>'+mv+'<div class="pt">'+e.pts+'</div></div>';
+const pl=(e.played==null||e.played==="")?'<span class="mv"></span>':'<span class="mv">'+esc(String(e.played))+'</span>';
+return '<div class="rank"><div class="p '+cls+'">'+r+'</div><img src="'+esc(e.logo)+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="n">'+esc(nm(e.name))+'</div>'+pl+'<div class="pt">'+e.pts+'</div></div>';
 }).join("");
 }
 async function cpScorers(cid){
@@ -5790,7 +5794,7 @@ let entries=[];
 try{entries=await getStandings(k)}catch(x){}
 if(!document.body.contains(pane))return;
 if(!entries||!entries.length){pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("مفيش ترتيب متاح للمسابقة دي"))+'</div></div>';return}
-pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("الترتيب"))+'<span class="sp">'+entries.length+'</span></div><div class="card">'+cpTableHtml(entries)+'</div></div>';
+pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("الترتيب"))+'<span class="sp">'+entries.length+'</span></div><div class="card"><div class="rank cphd"><div class="n">'+esc(t("الفريق"))+'</div><span class="mv">'+esc(t("لعب"))+'</span><div class="pt">'+esc(t("نقاط"))+'</div></div>'+cpTableHtml(entries)+'</div></div>';
 trDom(pane);
 return;
 }
