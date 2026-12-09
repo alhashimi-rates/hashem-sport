@@ -1,9 +1,16 @@
 {
- "generated_at": "2026-12-09T08:13:51.930Z",
+ "generated_at": "2026-12-09T11:03:00.777Z",
  "date": "2026-12-09",
  "source": "365Scores",
  "article": "",
  "rows": [
+  {
+   "comp": "",
+   "h": "لاسك لينز",
+   "a": "فنربخشة",
+   "time": "",
+   "channel": "beIN SPORTS"
+  },
   {
    "comp": "",
    "h": "آيندهوفن",
@@ -20,9 +27,9 @@
   }
  ],
  "stats": {
-  "posts": 20,
-  "channelPosts": 6,
+  "posts": 51,
+  "channelPosts": 15,
   "fromTable": 0,
-  "fromMatch": 2
+  "fromMatch": 3
  }
 }
