@@ -519,6 +519,7 @@ img.fl{display:inline}
 .mpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mhb{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 10px 12px;gap:4px}
 .mteam{width:96px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.mhb .mteam{min-height:88px;justify-content:flex-start;flex:0 0 auto;align-self:flex-start}
 .mteam .mtn{font-size:14px;font-weight:700;text-align:center;line-height:1.25}
 .mteam img{width:62px;height:62px;object-fit:contain}
 .mteam .mtno{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.06)}
@@ -658,6 +659,10 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
+
 
 
 
@@ -5532,7 +5537,7 @@ return '<div class="sh-h mpbar">'
 }
 function mhTeamHtml(e, side, nmz) {
 const t = side === "h" ? e.h : e.a;
-return '<div class="mteam" data-side="' + side + '" data-tm="' + (e.src === "espn" ? "e:" : "s:") + esc(t.id) + '" data-tn="' + esc(nm(t.name)) + '" data-tl="' + esc(t.logo || "") + '" data-tg="' + esc(e.league || "") + '">'
+return '<div class="mteam" style="min-height:88px;justify-content:flex-start;align-self:flex-start" data-side="' + side + '" data-tm="' + (e.src === "espn" ? "e:" : "s:") + esc(t.id) + '" data-tn="' + esc(nm(t.name)) + '" data-tl="' + esc(t.logo || "") + '" data-tg="' + esc(e.league || "") + '">'
 + '<span class="mtn">' + esc(nmz) + '</span>'
 + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : '<span class="mtno"></span>')
 + '</div>';
@@ -5555,7 +5560,7 @@ return '<div class="mh mhb">'
 + '<div class="mscore"><b class="msc">' + esc(String(hs == null ? "" : hs)) + '</b>'
 + '<div class="mringwrap">' + (half ? '<span class="mhalf">' + esc(half) + '</span>' : '')
 + '<div class="mring" id="mRing">' + mhRingSvg(pct) + '<span class="mrt" id="mRingT">' + esc(clock) + '</span>'
-+ '<i class="mb mb1">' + MH_IC.ball + '</i><i class="mb mb2">' + MH_IC.ball + '</i></div>'
++ '<span class="mb mb1">' + MH_IC.ball + '</span><span class="mb mb2">' + MH_IC.ball + '</span></div>'
 + '<span class="madd" id="mRingA">' + esc(add) + '</span></div>'
 + '<b class="msc">' + esc(String(as == null ? "" : as)) + '</b></div>'
 + mhTeamHtml(e, "a", nm(e.a.name))
