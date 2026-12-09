@@ -844,6 +844,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -6360,6 +6361,208 @@ const p=await _notiAskPermV2();
 if(p==="granted"){try{await hsPushSubscribe()}catch(e){}}
 return p;
 };
+/* ================= install flow: real install prompt + real progress to «تم التسجيل» ================= */
+const HS_WORKER="https://hashem-sport-push.ajjkkjjnmnhhh.workers.dev";
+let hsBip=null, hsInstalledFlag=false;
+const hsFlow={state:"idle",done:{install:false,perm:false,sub:false,confirm:false},note:""};
+const HS_STEPS=[["install","تثبيت التطبيق"],["perm","السماح بالإشعارات"],["sub","تسجيل الجهاز"],["confirm","تأكيد التسجيل"]];
+const NI_INSTALL='<svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>';
+function hsIsStandalone(){
+try{
+if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)return true;
+if(navigator.standalone===true)return true;
+}catch(e){}
+return false;
+}
+function hsPct(){let n=0;HS_STEPS.forEach(function(s){if(hsFlow.done[s[0]])n++});return Math.round(n/HS_STEPS.length*100)}
+function hsStepIco(k){
+const d=hsFlow.done[k];
+if(d)return '<span style="flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--mint);color:#062018;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#062018;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6L9 17l-5-5"/></svg></span>';
+return '<span style="flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)"></span>';
+}
+function hsFlowBody(){
+const pct=hsPct(), st=hsFlow.state;
+let h="";
+h+='<div class="card"><div style="padding:14px 14px 4px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px"><b style="font-size:15px">'+esc(t("التثبيت والتسجيل"))+'</b><span style="color:var(--muted);font-size:13px" dir="ltr">'+pct+'%</span></div>'
++'<div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--mint);border-radius:99px;transition:width .35s ease"></div></div></div>';
+h+='<div style="padding:8px 14px 14px">'+HS_STEPS.map(function(s){
+return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0">'+hsStepIco(s[0])+'<span style="font-size:14.5px;color:'+(hsFlow.done[s[0]]?"var(--txt)":"var(--muted)")+'">'+esc(t(s[1]))+'</span></div>';
+}).join("")+'</div></div>';
+if(st==="done"){
+h+='<div class="card"><div style="padding:26px 16px;text-align:center">'
++'<div style="width:64px;height:64px;border-radius:50%;background:var(--mint);margin:0 auto 14px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:#062018;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6L9 17l-5-5"/></svg></div>'
++'<b style="font-size:20px">'+esc(t("تم التسجيل"))+'</b>'
++'<p style="color:var(--muted);font-size:14px;line-height:1.9;margin-top:8px">'+esc(t("جهازك متسجّل للتنبيهات. هتوصلك بداية المباراة والأهداف والنتيجة النهائية حتى لو التطبيق مقفول."))+'</p>'
++'</div></div>';
+h+='<div class="pills"><button class="pill mint" id="hsDone" style="flex:1">'+esc(t("تمام"))+'</button></div>';
+return h;
+}
+if(st==="dismissed"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("ما تم التثبيت. تقدر تحاول تاني، أو تكمّل بالإشعارات بس من غير تثبيت."))+'</p></div></div>';
+h+='<div class="pills"><button class="pill mint" id="hsRetry" style="flex:1">'+esc(t("حاول تاني"))+'</button></div>';
+h+='<div class="pills"><button class="pill" id="hsSkip" style="flex:1">'+esc(t("كمّل بالإشعارات"))+'</button></div>';
+return h;
+}
+if(st==="noinstall"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("المتصفح مش عارض التثبيت دلوقتي. من قائمة المتصفح (الثلاث نقط فوق) اختار «إضافة إلى الشاشة الرئيسية»."))+'</p></div></div>';
+h+='<div class="pills"><button class="pill mint" id="hsSkip" style="flex:1">'+esc(t("كمّل بالإشعارات"))+'</button></div>';
+return h;
+}
+if(st==="permask"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("محتاجين إذن الإشعارات من المتصفح. اضغط «السماح» واختار «السماح» في الرسالة اللي هتظهر."))+'</p></div></div>';
+h+='<div class="pills"><button class="pill mint" id="hsPerm" style="flex:1">'+esc(t("السماح"))+'</button></div>';
+return h;
+}
+if(st==="blocked"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("الإشعارات محظورة من إعدادات المتصفح، فمش هنقدر نسجّلك. الحل: اضغط على أيقونة القفل (أو ⓘ) اللي جنب عنوان الموقع فوق، بعدين «الأذونات»، بعدين «الإشعارات»، واختار «السماح». بعدها اعمل تحديث للصفحة وارجع هنا."))+'</p></div></div>';
+return h;
+}
+if(st==="suberr"||st==="confirmerr"){
+const msg=st==="suberr"?t("التسجيل ما تمّ على الجهاز. جرّب تاني."):t("التسجيل ما وصلش للسيرفر. جرّب تاني، ولو فضل كده ابعت لنا.");
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(msg)+'</p></div></div>';
+h+='<div class="pills"><button class="pill mint" id="hsRetry2" style="flex:1">'+esc(t("حاول تاني"))+'</button></div>';
+return h;
+}
+if(st==="nosupport"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من كروم على أندرويد."))+'</p></div></div>';
+return h;
+}
+if(st==="running"){
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("ثواني…"))+'</p></div></div>';
+return h;
+}
+/* idle */
+const inst=hsIsStandalone()||hsInstalledFlag;
+const perm=("Notification" in window)?Notification.permission:"denied";
+h+='<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'
++esc(inst?t("التطبيق مثبّت على شاشتك. باقي نفعّل الإشعارات ونسجّل الجهاز."):t("ثبّت 𝐄𝐋𝐚𝐟𝐚𝐚 على شاشتك: يفتح أسرع، وبيوصلك التنبيهات. التثبيت بيسجّل جهازك للتنبيهات في نفس الخطوة."))
++'</p></div></div>';
+if(perm==="denied"&&!inst)h+=hsFlowBlockedCard();
+h+='<div class="pills"><button class="pill mint" id="hsStart" style="flex:1">'+esc(inst?t("تفعيل الإشعارات"):t("تثبيت"))+'</button></div>';
+return h;
+}
+function hsFlowBlockedCard(){
+return '<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">'+esc(t("الإشعارات محظورة من إعدادات المتصفح. اضغط على أيقونة القفل اللي جنب عنوان الموقع، بعدين «الأذونات» ← «الإشعارات» ← «السماح»."))+'</p></div></div>';
+}
+function hsFlowRender(){
+const inner=document.getElementById("sheetInner");
+if(!inner)return;
+inner.innerHTML=shHead(t("تثبيت التطبيق"))+hsFlowBody();
+try{trDom(inner)}catch(e){}
+const bind=function(id,fn){const b=document.getElementById(id);if(b)b.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();try{fn()}catch(e){}}};
+bind("hsStart",function(){ if(hsFlow.state==="idle"){ hsFlow.state="running"; hsFlowRender(); hsStartFlow() } });
+bind("hsRetry",function(){ hsInstallRun() });
+bind("hsRetry2",function(){ hsSubRun(null) });
+bind("hsSkip",function(){ hsFlow.state="running"; hsFlowRender(); hsSubRun(null) });
+bind("hsPerm",function(){ hsSubRun(null) });
+bind("hsDone",function(){ hsFlow.state="idle"; closeSheet(); try{notiSheet()}catch(e){} });
+}
+function hsInstallSheet(){
+if(!document.getElementById("sheet").classList.contains("on"))openSheet(shHead(t("تثبيت التطبيق"))+hsFlowBody());
+else hsFlowRender();
+hsFlowRender();
+}
+function hsStartFlow(){
+if(hsIsStandalone()||hsInstalledFlag){ hsSubRun(null); return }
+hsInstallRun();
+}
+async function hsInstallRun(){
+hsFlow.done={install:false,perm:false,sub:false,confirm:false};
+hsFlow.state="running"; hsFlowRender();
+if(hsIsStandalone()||hsInstalledFlag){ hsFlow.done.install=true; hsFlowRender(); hsSubRun(null); return }
+if(!hsBip){ hsFlow.state="noinstall"; hsFlowRender(); return }
+let permP=null;
+try{ hsBip.prompt() }catch(e){}
+try{ if(("Notification" in window)&&Notification.permission==="default")permP=Notification.requestPermission() }catch(e){}
+let choice=null;
+try{ choice=await hsBip.userChoice }catch(e){}
+hsBip=null;
+if(!choice||choice.outcome!=="accepted"){
+try{hsBanner()}catch(e){}
+hsFlow.state="dismissed"; hsFlowRender(); return;
+}
+const t0=Date.now();
+while(Date.now()-t0<15000&&!hsIsStandalone()&&!hsInstalledFlag){ await new Promise(function(r){setTimeout(r,400)}) }
+hsFlow.done.install=true; hsFlowRender();
+try{hsBanner()}catch(e){}
+await hsSubRun(permP);
+}
+async function hsSubRun(permP){
+if(!("Notification" in window)){ hsFlow.state="nosupport"; hsFlowRender(); return }
+if(Notification.permission==="default"){
+if(!permP){ try{ permP=Notification.requestPermission() }catch(e){} }
+if(permP){ try{ await permP }catch(e){} }
+}
+if(Notification.permission==="denied"){ hsFlow.state="blocked"; hsFlowRender(); return }
+if(Notification.permission!=="granted"){ hsFlow.state="permask"; hsFlowRender(); return }
+hsFlow.done.perm=true; hsFlow.state="running"; hsFlowRender();
+let sub=null;
+try{ sub=await hsPushSubscribe() }catch(e){}
+if(!sub){ hsFlow.state="suberr"; hsFlowRender(); return }
+hsFlow.done.sub=true; hsFlowRender();
+let ep="";
+try{ ep=(sub.toJSON?sub.toJSON().endpoint:sub.endpoint)||"" }catch(e){ ep=sub.endpoint||"" }
+let ok=false;
+for(let i=0;i<5&&!ok;i++){
+try{
+const r=await fetch(HS_WORKER+"/check?endpoint="+encodeURIComponent(ep),{cache:"no-store"});
+const j=await r.json();
+ok=!!(j&&j.found);
+}catch(e){}
+if(!ok)await new Promise(function(r){setTimeout(r,1200)});
+}
+if(ok){ hsFlow.done.confirm=true; hsFlow.state="done"; hsFlowRender(); }
+else{ hsFlow.state="confirmerr"; hsFlowRender(); }
+}
+/* the small banner at the bottom of the app */
+function hsBanner(){
+let el=document.getElementById("hsInstBar");
+let hide=false;
+try{ hide=localStorage.getItem("hsInstHide")==="1" }catch(e){}
+const show=!hsIsStandalone()&&!hsInstalledFlag&&!!hsBip&&!hide;
+if(!show){ if(el&&el.parentNode)el.parentNode.removeChild(el); return }
+if(el)return;
+el=document.createElement("div");
+el.id="hsInstBar";
+el.style.cssText="position:fixed;left:0;right:0;bottom:62px;z-index:31;padding:0 10px;max-width:640px;margin:0 auto";
+el.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 26px rgba(0,0,0,.35)">'
++'<img src="./icon-192.png" alt="" style="width:34px;height:34px;border-radius:9px;flex:0 0 auto">'
++'<div style="flex:1;min-width:0"><b style="font-size:14.5px;display:block">'+esc(t("ثبّت 𝐄𝐋𝐚𝐟𝐚𝐚 على شاشتك"))+'</b><small style="color:var(--muted);font-size:12.5px">'+esc(t("يفتح أسرع، وبيوصلك التنبيهات"))+'</small></div>'
++'<button id="hsInstGo" class="pill mint" style="flex:0 0 auto;padding:8px 14px;font-size:13.5px">'+esc(t("تثبيت"))+'</button>'
++'<button id="hsInstX" aria-label="إغلاق" style="flex:0 0 auto;background:none;border:0;color:var(--muted);font-size:19px;line-height:1;padding:0 2px">×</button></div>';
+document.body.appendChild(el);
+const g=document.getElementById("hsInstGo");
+if(g)g.onclick=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); try{hsInstallSheet()}catch(e){} };
+const x=document.getElementById("hsInstX");
+if(x)x.onclick=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); try{localStorage.setItem("hsInstHide","1")}catch(e){}; try{hsBanner()}catch(e){} };
+}
+window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); hsBip=e; try{hsBanner()}catch(x){} });
+window.addEventListener("appinstalled",function(){ hsInstalledFlag=true; hsBip=null; try{hsBanner()}catch(e){}; try{ if(hsFlow.state==="running"){hsFlow.done.install=true;hsFlowRender()} }catch(e){} });
+setTimeout(function(){ try{hsBanner()}catch(e){} },1500);
+/* a card at the top of الإشعارات that opens the install flow */
+const _notiSheet37=notiSheet;
+notiSheet=function(){
+_notiSheet37.apply(this,arguments);
+try{hsNotiInject()}catch(e){}
+};
+function hsNotiInject(){
+const inner=document.getElementById("sheetInner");
+if(!inner||document.getElementById("hsNotiCard"))return;
+const inst=hsIsStandalone()||hsInstalledFlag;
+const perm=("Notification" in window)?Notification.permission:"denied";
+const div=document.createElement("div");
+div.id="hsNotiCard";
+const lbl=inst?(perm==="granted"?t("مثبّت ومفعّل"):t("مثبّت")):t("مش مثبّت");
+div.innerHTML='<div class="card" style="margin-top:10px"><div class="row" style="align-items:center;cursor:pointer" id="hsNotiGo"><span class="ico" style="color:var(--mint)">'+NI_INSTALL+'</span>'
++'<div class="t"><b>'+esc(t("تثبيت التطبيق والتسجيل"))+'</b><small>'+esc(lbl)+' · '+esc(t("خطوة واحدة: تثبيت + إذن + تسجيل"))+'</small></div>'
++'<span style="flex:0 0 auto;color:var(--muted);font-size:18px">‹</span></div></div>';
+const head=inner.querySelector(".sh-h");
+if(head&&head.nextSibling)inner.insertBefore(div,head.nextSibling);
+else inner.appendChild(div);
+const go=document.getElementById("hsNotiGo");
+if(go)go.onclick=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); try{hsInstallSheet()}catch(e){} };
+try{trDom(inner)}catch(e){}
+}
 </script>
 </body>
 </html>
