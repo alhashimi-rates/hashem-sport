@@ -823,6 +823,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1045,6 +1046,7 @@ const TR_EN={
 "اختار التاريخ":"Pick a date","النهاردة":"Today",
 "ابحث عن فريق أو لاعب أو بطولة":"Search for a team, player or competition","اللاعبين":"Players","اكتب حرفين على الأقل":"Type at least two letters","تعذّر البحث دلوقتي":"Search is not available right now",
 "حالة الإشعارات":"Notification status","مش مفعّلة":"Not enabled","محظورة من إعدادات المتصفح":"Blocked in browser settings","فعّل الإشعارات":"Turn on notifications","إيه اللي يوصلك":"What you get","آخر التنبيهات":"Recent alerts","مفيش تنبيهات لسه":"No alerts yet","مسح":"Clear","دلوقتي":"just now","قبل":"","دقايق":"min ago","ساعات":"hr ago","التنبيهات بتوصلك والتطبيق مفتوح. لو قفلته أو قفلت المتصفح، مش هتوصلك — محتاجين خدمة إرسال من السيرفر.":"Alerts arrive while the app is open. If you close the app or the browser, they will not arrive until a server sending service is connected.","الإشعارات محظورة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح وفعّل الإشعارات، وبعدها ارجع هنا.":"Notifications are blocked in the browser settings. Open the site settings in your browser, allow notifications, then come back here.","أول ما مباراة من أنديتك المفضلة تبدأ أو يجي فيها هدف، هتلاقي التنبيه هنا.":"As soon as a match of your favourite clubs starts, or a goal goes in, you will find the alert here.",
+"أنت مشرف":"You are a moderator","تقدر تحذف أي تعليق لمستخدم تاني من صفحة المباراة.":"You can delete any other user's comment from the match page.",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -3056,10 +3058,11 @@ if(!code){msg.textContent=t("اكتب الكود الأول");return}
 msg.textContent=t("بيتحقق…");
 try{
 const r=await sbReq("/rpc/claim_moderator",{method:"POST",body:JSON.stringify({p_code:code})});
-const ok=(r===true||r==="true");
+let ok=(r===true||r==="true"||(r&&r.ok===true)||(Array.isArray(r)&&r[0]&&r[0].ok===true)||(Array.isArray(r)&&r[0]===true));
 socModCache=null;
+if(!ok){try{ok=await socIsMod()}catch(e){}}
 msg.textContent=ok?t("تم التفعيل. بقى عندك حذف تعليقات الآخرين."):t("الكود غلط أو مستخدم قبل كده.");
-if(ok){inp.value="";inp.disabled=true;const b=document.getElementById("modGo");if(b)b.disabled=true}
+if(ok){inp.value="";inp.disabled=true;const b=document.getElementById("modGo");if(b)b.disabled=true;try{modCardSync()}catch(e){}}
 }catch(e){msg.textContent=t("مش قادر أتحقق من الكود دلوقتي.")}
 }
 (function(){
@@ -6168,6 +6171,21 @@ const old=document.getElementById("btnNotiCfg");if(old&&old.parentElement)old.pa
 try{notifState()}catch(e){}
 };
 setTimeout(function(){try{notiHook()}catch(e){}},2200);
+/* moderation card: if the signed-in user is already a moderator, say so instead of asking for a code */
+async function modCardSync(){
+const card=document.getElementById("modCard");if(!card)return;
+let isMod=false;
+try{isMod=await socIsMod()}catch(e){isMod=false}
+if(!isMod){return}
+if(card.dataset.mod==="1")return;
+card.dataset.mod="1";
+card.innerHTML='<div class="row"><span class="ico" style="color:var(--mint)"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><div class="t"><b>'+esc(t("أنت مشرف"))+'</b><small>'+esc(t("تقدر تحذف أي تعليق لمستخدم تاني من صفحة المباراة."))+'</small></div></div>';
+}
+(function(){
+const _rm=renderMore;
+renderMore=function(){try{_rm.apply(this,arguments)}catch(e){};setTimeout(function(){try{modCardSync()}catch(e){}},60)};
+setTimeout(function(){try{modCardSync()}catch(e){}},2500);
+})();
 </script>
 </body>
 </html>
