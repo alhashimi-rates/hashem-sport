@@ -834,6 +834,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -2785,7 +2787,8 @@ try{
 const r=await getJSON(`${S365_BASE}/stats/?competitions=${cid}&appTypeId=5&langId=${S365_LANG}`,16000);
 const t=((r.stats||{}).athletesStats||{}).tables||[];
 const tbl=t[0];if(!tbl)return null;
-const rows=(tbl.rows||[]).slice(0,20).map(x=>({name:(x.entity&&x.entity.name)||"",pos:(x.entity&&x.entity.positionName)||"",aid:(x.entity&&x.entity.id)||"",val:(x.stats&&x.stats[0]&&x.stats[0].value)||"0"})).filter(x=>x.name&&!s365Latin(x.name));
+const ilC={};(r.competitors||[]).forEach(x=>{if(Number(x.countryId)===IL_CC)ilC[x.id]=1});
+const rows=(tbl.rows||[]).filter(x=>!ilC[(x.entity&&x.entity.competitorId)||0]).slice(0,20).map(x=>({name:(x.entity&&x.entity.name)||"",pos:(x.entity&&x.entity.positionName)||"",aid:(x.entity&&x.entity.id)||"",val:(x.stats&&x.stats[0]&&x.stats[0].value)||"0"})).filter(x=>x.name&&!s365Latin(x.name));
 if(!rows.length)return null;
 const data={title:tbl.name||"",rows:rows};
 S365_CACHE[key]={at:Date.now(),data:data};return data;
@@ -2797,9 +2800,9 @@ const key="tr"+cid,c=S365_CACHE[key];
 if(c&&Date.now()-c.at<18e5)return c.data;
 try{
 const r=await getJSON(`${S365_BASE}/transfers/?competitions=${cid}&appTypeId=5&langId=${S365_LANG}`,18000);
-const comp={};(r.competitors||[]).forEach(x=>{comp[x.id]=x.name});
+const comp={},ilC={};(r.competitors||[]).forEach(x=>{comp[x.id]=x.name;if(Number(x.countryId)===IL_CC)ilC[x.id]=1});
 const ath={};(r.athletes||[]).forEach(x=>{ath[x.id]={name:x.name,club:x.clubName||""}});
-const list=(r.transfers||[]).map(x=>({name:(ath[x.athleteId]||{}).name||"",aid:x.athleteId||"",from:comp[x.origin]||"",to:comp[x.target]||"",status:x.statusName||"",time:x.time||""})).filter(x=>x.name&&!s365Latin(x.name)&&(x.from||x.to));
+const list=(r.transfers||[]).filter(x=>!ilC[x.origin]&&!ilC[x.target]).map(x=>({name:(ath[x.athleteId]||{}).name||"",aid:x.athleteId||"",from:comp[x.origin]||"",to:comp[x.target]||"",status:x.statusName||"",time:x.time||""})).filter(x=>x.name&&!s365Latin(x.name)&&(x.from||x.to));
 list.sort((a,b)=>String(b.time).localeCompare(String(a.time)));
 const data={list:list.slice(0,40)};
 S365_CACHE[key]={at:Date.now(),data:data};return data;
@@ -3344,7 +3347,7 @@ let rows=[];
 if(lg.s365){
 const d=await getJSON(S365_BASE+"/standings/?competitions="+lg.s365+"&appTypeId=5&langId="+S365_LANG,14000);
 const grp=((d.standings)||[])[0]||{};
-rows=((grp.rows)||[]).map(r=>({id:String((r.competitor&&r.competitor.id)||""),name:(r.competitor&&r.competitor.name)||"",logo:(r.competitor&&r.competitor.id)?S365_LOGO(r.competitor.id):"",played:r.gamePlayed||0,wins:r.gamesWon||0,ties:r.gamesEven||0,losses:r.gamesLost||0,gf:(r["for"]!=null?r["for"]:null),ga:(r.against!=null?r.against:null),pts:r.points||0,color:""}));
+rows=((grp.rows)||[]).filter(r=>Number((r.competitor||{}).countryId)!==IL_CC).map(r=>({id:String((r.competitor&&r.competitor.id)||""),name:(r.competitor&&r.competitor.name)||"",logo:(r.competitor&&r.competitor.id)?S365_LOGO(r.competitor.id):"",played:r.gamePlayed||0,wins:r.gamesWon||0,ties:r.gamesEven||0,losses:r.gamesLost||0,gf:(r["for"]!=null?r["for"]:null),ga:(r.against!=null?r.against:null),pts:r.points||0,color:""}));
 }else{
 const d=await getJSON("https://site.api.espn.com/apis/v2/sports/soccer/"+league+"/standings",14000);
 const ch=((d.children)||[])[0]||{};
@@ -5085,7 +5088,7 @@ async function tmTable(compId){
 return tmGet("t"+compId,async function(){
 const d=await getJSON(S365_BASE+"/standings/?competitions="+compId+"&appTypeId=5&langId="+S365_LANG,14000);
 const s=(d&&d.standings||[])[0];
-return (s&&s.rows)||[];
+return (((s&&s.rows)||[]).filter(function(r){return Number((r.competitor||{}).countryId)!==IL_CC}));
 });
 }
 async function tmStats(espnId,slug){
@@ -5779,7 +5782,8 @@ try{
 const r=await getJSON(S365_BASE+"/stats/?competitions="+cid+"&appTypeId=5&langId="+S365_LANG,16000);
 const tbl=(((r.stats||{}).athletesStats||{}).tables||[])[0];
 if(!tbl)return null;
-const rows=(tbl.rows||[]).slice(0,25).map(function(x){
+const ilC={};(r.competitors||[]).forEach(function(x){if(Number(x.countryId)===IL_CC)ilC[x.id]=1});
+const rows=(tbl.rows||[]).filter(function(x){return !ilC[(x.entity&&x.entity.competitorId)||0]}).slice(0,25).map(function(x){
 return {name:(x.entity&&x.entity.name)||"",pos:(x.entity&&x.entity.positionName)||"",aid:(x.entity&&x.entity.id)||"",val:(x.stats&&x.stats[0]&&x.stats[0].value)||"0"};
 }).filter(function(x){return x.name&&!s365Latin(x.name)});
 const data=rows.length?{title:tbl.name||"",rows:rows}:null;
@@ -6073,7 +6077,16 @@ if(my!==seq||!document.getElementById("qres"))return;
 if(!d){b.innerHTML='<div class="banner">'+esc(t("تعذّر البحث دلوقتي"))+'</div>';return}
 const comps=((d.competitions||[]).filter(function(c){return String(c.sportId)==="1"&&Number(c.countryId)!==6})).slice(0,6);
 const teams=((d.competitors||[]).filter(function(c){return String(c.sportId)==="1"&&Number(c.countryId)!==6})).slice(0,10);
-const players=((d.athletes||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
+let players=((d.athletes||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
+try{
+const clubIds=Array.from(new Set(players.map(function(p){return p.clubId}).filter(Boolean)));
+if(clubIds.length){
+const cr=await getJSON(S365_BASE+"/competitors/?competitors="+clubIds.join(",")+"&appTypeId=5&langId="+S365_LANG,12000);
+const il={};(cr.competitors||[]).forEach(function(x){if(Number(x.countryId)===IL_CC)il[x.id]=1});
+players=players.filter(function(p){return !il[p.clubId]});
+}
+}catch(e){}
+if(my!==seq||!document.getElementById("qres"))return;
 let h="";
 if(comps.length)h+='<div class="sec">'+esc(t("البطولات"))+'</div><div class="card">'+comps.map(rowComp).join("")+'</div>';
 if(teams.length)h+='<div class="sec">'+esc(t("الأندية"))+'</div><div class="card">'+teams.map(rowTeam).join("")+'</div>';
