@@ -836,6 +836,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -2058,14 +2060,16 @@ if(!h)h=`<div class="kv"><span>${t("بيانات إضافية")}</span><b style=
 el.innerHTML=`<div class="card"><div class="chd">${t("تفاصيل المباراة")}</div>${h}</div>`;
 }
 /* ================= notifications: per-event toggles (works while the app is open) ================= */
-const NOTI_DEF={start:1,goal:1,ft:1,fav:1};
-function notiCfg(){let o={};try{o=JSON.parse(localStorage.getItem("notiCfg")||"{}")}catch(e){}return Object.assign({},NOTI_DEF,o)}
+const NOTI_DEF={start:1,goal:1,ft:1,fav:0,v:2};
+function notiCfg(){
+let o={};try{o=JSON.parse(localStorage.getItem("notiCfg")||"{}")}catch(e){}
+if(!o||o.v!==2){o={start:1,goal:1,ft:1,fav:0,v:2};try{localStorage.setItem("notiCfg",JSON.stringify(o))}catch(e){}}
+return Object.assign({},NOTI_DEF,o)
+}
 function notiSave(o){try{localStorage.setItem("notiCfg",JSON.stringify(o))}catch(e){}}
 let NOTPREV=null;
 function notiFire(title,body,tag){
-try{if(!("Notification"in window)||Notification.permission!=="granted")return;
-new Notification(title,{body:body,tag:tag,icon:ICON});
-}catch(e){}
+try{return notiSystem(title,body,tag)}catch(e){}
 }
 function notiScan(){
 const cfg=notiCfg();
@@ -2094,7 +2098,7 @@ h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9"
 if(!on)h+=`<div class="pills"><button class="pill mint" id="notiAsk" style="flex:1">${t("فعّل الإشعارات")}</button></div>`;
 openSheet(shHead(t("التنبيهات"))+h);
 document.querySelectorAll("[data-nk]").forEach(cb=>cb.onchange=()=>{const o=notiCfg();o[cb.dataset.nk]=cb.checked?1:0;notiSave(o)});
-if($("#notiAsk"))$("#notiAsk").onclick=async()=>{try{await Notification.requestPermission();notifState();notiSheet()}catch(e){}};
+if($("#notiAsk"))$("#notiAsk").onclick=function(){try{notiAskPerm()}catch(e){}};
 }
 function notiHook(){
 const b=$("#btnNotif");if(!b||!b.parentElement)return;
@@ -2508,7 +2512,7 @@ else if(Notification.permission==="denied"){s.textContent="محظورة من إ�
 else{s.textContent="مش مفعّلة";b.textContent="تفعيل";b.disabled=false}
 }
 $("#btnNotif").onclick=async()=>{try{const p=await Notification.requestPermission();notifState();if(p==="granted")show("تم تفعيل التنبيهات","هتوصلك تنبيهات أهداف أنديتك المفضلة والتطبيق شغال")}catch(e){}};
-function show(t,b){try{if(Notification.permission==="granted")(swReg||{}).showNotification?swReg.showNotification(t,{body:b,tag:"hs",icon:ICON,badge:ICON,dir:"rtl",lang:"ar"}):new Notification(t,{body:b})}catch(e){}}
+function show(t,b){try{return notiSystem(t,b,"hs")}catch(e){}}
 let swReg=null;
 let lastScores=L("lastScores",{});
 function notifyGoals(evs){
@@ -6161,10 +6165,11 @@ let h=``;
 h+=`<div class="card"><div class="kv" style="align-items:center"><span>${esc(t("حالة الإشعارات"))}</span><b style="font-size:14.5px;color:${on?"var(--accent)":"var(--muted)"}">${esc(stateTxt)}</b></div>`;
 if(!on&&!denied)h+=`<div class="pills" style="padding:0 14px 13px"><button class="pill mint" id="notiAsk" style="flex:1">${t("فعّل الإشعارات")}</button></div>`;
 h+=`</div>`;
-if(denied)h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("الإشعارات محظورة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح وفعّل الإشعارات، وبعدها ارجع هنا.")}</p></div></div>`;
+if(denied)h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("الإشعارات محظورة من إعدادات المتصفح. اضغط على أيقونة القفل أو الإعدادات اللي جنب عنوان الموقع فوق، اختار «الأذونات» أو «إعدادات الموقع»، بعدين «الإشعارات»، واختار «السماح». بعدها اعمل تحديث للصفحة وهتلاقي الحالة بقت مفعّلة.")}</p></div></div>`;
 h+=`<div class="sec">${esc(t("إيه اللي يوصلك"))}</div>`;
 h+=`<div class="card">${row("start",t("بداية المباراة"))}${row("goal",t("هدف"))}${row("ft",t("النتيجة النهائية"))}${row("fav",t("أنديتي المفضلة بس"))}</div>`;
 h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("التنبيهات بتوصلك والتطبيق مفتوح. لو قفلته أو قفلت المتصفح، مش هتوصلك — محتاجين خدمة إرسال من السيرفر.")}</p></div></div>`;
+if(on)h+=`<div class="pills"><button class="pill" id="notiTest" style="flex:1">${t("جرّب تنبيه")}</button></div>`;
 const log=notiLog();
 h+=`<div class="sec" style="display:flex;align-items:center;justify-content:space-between"><span>${esc(t("آخر التنبيهات"))}</span>${log.length?`<button class="pill" id="notiClear" style="padding:5px 12px;font-size:13px">${esc(t("مسح"))}</button>`:""}</div>`;
 if(log.length){
@@ -6179,8 +6184,9 @@ document.querySelectorAll("[data-nkt]").forEach(rw=>rw.onclick=()=>{
 const k=rw.dataset.nkt,sw=rw.querySelector(".sw"),o=notiCfg();
 o[k]=sw.classList.contains("on")?0:1;notiSave(o);sw.classList.toggle("on",!!o[k]);
 });
-if($("#notiAsk"))$("#notiAsk").onclick=async()=>{try{await Notification.requestPermission();notifState();notiSheet()}catch(e){}};
+if($("#notiAsk"))$("#notiAsk").onclick=function(){try{notiAskPerm()}catch(e){}};
 if($("#notiClear"))$("#notiClear").onclick=()=>{notiLogSave([]);notiSheet()};
+if($("#notiTest"))$("#notiTest").onclick=()=>{try{notiFire(t("هدف!"),t("تجربة")+" · "+t("الأهلي")+" 1 - 0 "+t("الزمالك"),"gtest"+Date.now())}catch(e){};setTimeout(function(){try{notiSheet()}catch(e){}},600)};
 trDom(document.querySelector(".sheet")||document.body);
 }
 /* settings: the الإشعارات row opens the notifications screen (no duplicate preferences row) */
@@ -6279,6 +6285,38 @@ return '<div class="kv" style="align-items:flex-start"><span style="flex:0 0 42%
 host.insertAdjacentHTML("beforeend",head+body+"</div>");
 }catch(e){}
 };
+/* ================= system notifications: service worker path (Android Chrome) ================= */
+function notiSystem(title,body,tag){
+try{
+if(!("Notification" in window)||Notification.permission!=="granted")return false;
+const opts={body:body||"",tag:tag||"hs",icon:ICON,badge:ICON,dir:"rtl",lang:"ar",renotify:true,data:{url:"./"}};
+let reg=null;
+try{reg=(typeof swReg!=="undefined"&&swReg)?swReg:null}catch(e){reg=null}
+if(reg&&reg.showNotification){try{reg.showNotification(title,opts);return true}catch(e){}}
+if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+navigator.serviceWorker.ready.then(function(r){try{r.showNotification(title,opts)}catch(e){}}).catch(function(){});
+return true;
+}
+try{new Notification(title,opts);return true}catch(e){return false}
+}catch(e){return false}
+}
+async function notiAskPerm(){
+let p="default";
+try{p=await Notification.requestPermission()}catch(e){p="denied"}
+try{notifState()}catch(e){}
+if(p==="granted"){
+try{notiFire(t("تم تفعيل التنبيهات"),t("هتوصلك تنبيهات بداية المباراة والأهداف ونهاية المباراة."),"hs-on")}catch(e){}
+}
+try{notiSheet()}catch(e){}
+return p;
+}
+/* ================= favourites test used by the alert scan (was undefined -> the scan threw every 20s) ================= */
+function isFav(e){
+try{
+const fav=favTeams();
+return !!(e&&((e.h&&fav.indexOf(e.h.id)>=0)||(e.a&&fav.indexOf(e.a.id)>=0)));
+}catch(x){return false}
+}
 </script>
 </body>
 </html>
