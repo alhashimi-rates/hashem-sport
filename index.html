@@ -845,6 +845,9 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -2101,7 +2104,7 @@ const on=("Notification"in window)&&Notification.permission==="granted";
 const row=(k,lbl)=>`<label class="kv" style="cursor:pointer"><span>${esc(lbl)}</span><b><input type="checkbox" data-nk="${k}" ${cfg[k]?"checked":""} style="width:20px;height:20px"></b></label>`;
 let h=`<div class="big"><div class="t">${t("التنبيهات")}</div></div>`;
 h+=`<div class="card">${row("start",t("بداية المباراة"))}${row("goal",t("هدف"))}${row("ft",t("النتيجة النهائية"))}${row("fav",t("أنديتي المفضلة بس"))}</div>`;
-h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("التنبيهات بتشتغل والتطبيق مفتوح في المتصفح. الإشعارات والتطبيق مقفول محتاجة خدمة دفع (بوش) — لسه مش متوصلة.")}</p></div></div>`;
+h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("التنبيهات بتوصلك على الموبايل حتى لو التطبيق مقفول، بعد ما تسجّل جهازك من «تفعيل الإشعارات».")}</p></div></div>`;
 if(!on)h+=`<div class="pills"><button class="pill mint" id="notiAsk" style="flex:1">${t("فعّل الإشعارات")}</button></div>`;
 openSheet(shHead(t("التنبيهات"))+h);
 document.querySelectorAll("[data-nk]").forEach(cb=>cb.onchange=()=>{const o=notiCfg();o[cb.dataset.nk]=cb.checked?1:0;notiSave(o)});
@@ -2518,7 +2521,7 @@ if(Notification.permission==="granted"){s.textContent="مفعّلة";b.textConte
 else if(Notification.permission==="denied"){s.textContent="محظورة من إعدادات المتصفح";b.textContent="محظورة";b.disabled=true}
 else{s.textContent="مش مفعّلة";b.textContent="تفعيل";b.disabled=false}
 }
-$("#btnNotif").onclick=async()=>{try{const p=await Notification.requestPermission();notifState();if(p==="granted")show("تم تفعيل التنبيهات","هتوصلك تنبيهات أهداف أنديتك المفضلة والتطبيق شغال")}catch(e){}};
+$("#btnNotif").onclick=async()=>{try{const p=await Notification.requestPermission();notifState();if(p==="granted")show("تم تفعيل التنبيهات","هتوصلك تنبيهات أهداف أنديتك المفضلة حتى لو التطبيق مقفول")}catch(e){}};
 function show(t,b){try{return notiSystem(t,b,"hs")}catch(e){}}
 let swReg=null;
 let lastScores=L("lastScores",{});
@@ -2554,7 +2557,7 @@ $("#btnShare").onclick=async()=>{
 const url="https://alhashimi-rates.github.io/hashem-sport/";
 try{if(navigator.share)await navigator.share({title:"𝐄𝐋𝐚𝐟𝐚𝐚",text:"نتايج وأخبار الكورة",url});else{await navigator.clipboard.writeText(url);alert("اتنسخ اللينك")}}catch(e){}
 };
-$("#btnPrivacy").onclick=()=>openSheet(shHead("سياسة الخصوصية")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">التطبيق مش بيسألك على أي بيانات ومفيش تسجيل دخول. اللي بيتحفظ على موبايلك بس: أنديتك المفضلة، البطولات المفضلة، حجم الخط، الوضع الليلي. مفيش أي حاجة بتتبعت لمكان تاني.<br><br>التنبيهات محلية على جهازك، ومش بتوصل لو التطبيق مقفول لأن مفيش سيرفر بيبعتها.<br><br>البيانات (نتايج وأخبار) بتيجي من مواقع عامة: إي إس بي إن، ذا سبورتس دي بي، وسكاي نيوز عربية. التطبيق لا يعرض ولا يربط بأي بث للمباريات.</p></div></div>`);
+$("#btnPrivacy").onclick=()=>openSheet(shHead("سياسة الخصوصية")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">التطبيق مش بيسألك على أي بيانات ومفيش تسجيل دخول. اللي بيتحفظ على موبايلك بس: أنديتك المفضلة، البطولات المفضلة، حجم الخط، الوضع الليلي. الحاجة الوحيدة اللي بتتبعت للسيرفر هي تسجيل جهازك للتنبيهات.<br><br>التنبيهات بتتبعت من سيرفر التطبيق لجهازك بعد ما تسجّله، فبتوصلك حتى لو التطبيق مقفول وطالما الموبايل عليه إنترنت. التسجيل بيحفظ معرّف التنبيهات اللي المتصفح بيديه للتطبيق + أنديتك المفضلة، ومفيش أي بيانات شخصية بتتبعت.<br><br>البيانات (نتايج وأخبار) بتيجي من مواقع عامة: إي إس بي إن، ذا سبورتس دي بي، وسكاي نيوز عربية. التطبيق لا يعرض ولا يربط بأي بث للمباريات.</p></div></div>`);
 $("#btnAbout").onclick=()=>openSheet(shHead("عن التطبيق والمصادر")+`<div class="card"><div class="adh"><p style="font-size:15.5px;line-height:1.9">
 <b>𝐄𝐋𝐚𝐟𝐚𝐚</b> — تطبيق نتايج وأخبار كورة، عربي بالكامل، من غير بث.<br><br>
 <b>النتايج والمباريات:</b> إي إس بي إن (الدوريات الكبرى، دوري الأبطال، الدوري السعودي). التحديث كل 30 ثانية وقت وجود مباراة مباشرة، وإلا كل 3 دقايق.<br>
@@ -6175,7 +6178,12 @@ h+=`</div>`;
 if(denied)h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("الإشعارات محظورة من إعدادات المتصفح. اضغط على أيقونة القفل أو الإعدادات اللي جنب عنوان الموقع فوق، اختار «الأذونات» أو «إعدادات الموقع»، بعدين «الإشعارات»، واختار «السماح». بعدها اعمل تحديث للصفحة وهتلاقي الحالة بقت مفعّلة.")}</p></div></div>`;
 h+=`<div class="sec">${esc(t("إيه اللي يوصلك"))}</div>`;
 h+=`<div class="card">${row("start",t("بداية المباراة"))}${row("goal",t("هدف"))}${row("ft",t("النتيجة النهائية"))}${row("fav",t("أنديتي المفضلة بس"))}</div>`;
-h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${t("التنبيهات بتوصلك والتطبيق مفتوح. لو قفلته أو قفلت المتصفح، مش هتوصلك — محتاجين خدمة إرسال من السيرفر.")}</p></div></div>`;
+const _reg=on&&(function(){try{return localStorage.getItem("hs_push")==="1"}catch(e){return false}})();
+const _note=denied?t("الإشعارات محظورة من إعدادات المتصفح. اتبع الخطوات اللي فوق، وبعدها اعمل تحديث للصفحة.")
+:!on?t("فعّل الإشعارات الأول: اضغط «فعّل الإشعارات» تحت ووافق على «السماح» مرة واحدة. بعد كده التنبيهات هتوصلك حتى لو التطبيق مقفول.")
+:(_reg?t("التنبيهات بتوصلك على الموبايل حتى لو التطبيق مقفول أو المتصفح مقفول، طالما الموبايل عليه إنترنت.")
+:t("لسه مسجّلناش جهازك. اضغط «تثبيت التطبيق والتسجيل» فوق ووافق على «السماح» مرة واحدة، وبعدها التنبيهات هتوصلك والتطبيق مقفول."));
+h+=`<div class="card"><div class="adh"><p style="font-size:15px;line-height:1.9">${_note}</p></div></div>`;
 if(on)h+=`<div class="pills"><button class="pill" id="notiTest" style="flex:1">${t("جرّب تنبيه")}</button></div>`;
 const log=notiLog();
 h+=`<div class="sec" style="display:flex;align-items:center;justify-content:space-between"><span>${esc(t("آخر التنبيهات"))}</span>${log.length?`<button class="pill" id="notiClear" style="padding:5px 12px;font-size:13px">${esc(t("مسح"))}</button>`:""}</div>`;
@@ -6347,11 +6355,13 @@ const row={endpoint:j.endpoint,p256dh:(j.keys&&j.keys.p256dh)||"",auth:(j.keys&&
 try{
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"};
 const r1=await fetch(SB_URL+"/push_subscriptions",{method:"POST",headers:H,body:JSON.stringify(row)});
+let ok=r1.ok;
 if(r1.status===409||r1.status===400){
-await fetch(SB_URL+"/push_subscriptions?endpoint=eq."+encodeURIComponent(row.endpoint),{method:"PATCH",headers:H,body:JSON.stringify({p256dh:row.p256dh,auth:row.auth,teams:row.teams,types:row.types,fav_only:row.fav_only})});
+const r2=await fetch(SB_URL+"/push_subscriptions?endpoint=eq."+encodeURIComponent(row.endpoint),{method:"PATCH",headers:H,body:JSON.stringify({p256dh:row.p256dh,auth:row.auth,teams:row.teams,types:row.types,fav_only:row.fav_only})});
+ok=r2.ok;
 }
+if(ok){try{localStorage.setItem("hs_push","1")}catch(e){}}
 }catch(e){}
-try{localStorage.setItem("hs_push","1")}catch(e){}
 return sub;
 }catch(e){return null}
 }
@@ -6563,6 +6573,44 @@ const go=document.getElementById("hsNotiGo");
 if(go)go.onclick=function(ev){ if(ev&&ev.stopPropagation)ev.stopPropagation(); try{hsInstallSheet()}catch(e){} };
 try{trDom(inner)}catch(e){}
 }
+/* English copy for the new lines (Arabic is the default; EN mode falls back if a key is missing) */
+try{
+Object.assign(TR_EN,{
+"فعّل الإشعارات الأول: اضغط «فعّل الإشعارات» تحت ووافق على «السماح» مرة واحدة. بعد كده التنبيهات هتوصلك حتى لو التطبيق مقفول.":"Turn notifications on first: tap «Turn on notifications» below and allow it once. After that alerts reach you even with the app closed.",
+"التنبيهات بتوصلك على الموبايل حتى لو التطبيق مقفول أو المتصفح مقفول، طالما الموبايل عليه إنترنت.":"Alerts reach your phone even with the app or the browser closed, as long as the phone has a connection.",
+"لسه مسجّلناش جهازك. اضغط «تثبيت التطبيق والتسجيل» فوق ووافق على «السماح» مرة واحدة، وبعدها التنبيهات هتوصلك والتطبيق مقفول.":"Your device is not registered yet. Tap «Install and register» above and allow it once; after that alerts reach you with the app closed.",
+"الإشعارات محظورة من إعدادات المتصفح. اتبع الخطوات اللي فوق، وبعدها اعمل تحديث للصفحة.":"Notifications are blocked in the browser settings. Follow the steps above, then reload the page.",
+"ثبّت 𝐄𝐋𝐚𝐟𝐚𝐚 على شاشتك":"Install 𝐄𝐋𝐚𝐟𝐚𝐚 on your home screen",
+"يفتح أسرع، وبيوصلك التنبيهات":"Opens faster, and alerts reach you",
+"تثبيت":"Install",
+"تثبيت التطبيق":"Install the app",
+"تثبيت التطبيق والتسجيل":"Install and register",
+"التثبيت والتسجيل":"Install and registration",
+"السماح بالإشعارات":"Allow notifications",
+"تسجيل الجهاز":"Register the device",
+"تأكيد التسجيل":"Confirm registration",
+"تم التسجيل":"Registered",
+"جهازك متسجّل للتنبيهات. هتوصلك بداية المباراة والأهداف والنتيجة النهائية حتى لو التطبيق مقفول.":"Your device is registered for alerts. Kick-off, goals and full-time reach you even with the app closed.",
+"تمام":"Done",
+"ما تم التثبيت. تقدر تحاول تاني، أو تكمّل بالإشعارات بس من غير تثبيت.":"Install did not complete. Try again, or continue with notifications only.",
+"حاول تاني":"Try again",
+"كمّل بالإشعارات":"Continue with notifications",
+"المتصفح مش عارض التثبيت دلوقتي. من قائمة المتصفح (الثلاث نقط فوق) اختار «إضافة إلى الشاشة الرئيسية».":"The browser is not offering install right now. From the browser menu (three dots) choose «Add to Home screen».",
+"محتاجين إذن الإشعارات من المتصفح. اضغط «السماح» واختار «السماح» في الرسالة اللي هتظهر.":"We need the notification permission. Tap «Allow» and choose «Allow» in the prompt.",
+"السماح":"Allow",
+"التسجيل ما تمّ على الجهاز. جرّب تاني.":"Registration did not complete on the device. Try again.",
+"التسجيل ما وصلش للسيرفر. جرّب تاني، ولو فضل كده ابعت لنا.":"Registration did not reach the server. Try again, and tell us if it keeps failing.",
+"المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من كروم على أندرويد.":"This browser does not support notifications. Open the app in Chrome on Android.",
+"ثواني…":"One moment…",
+"التطبيق مثبّت على شاشتك. باقي نفعّل الإشعارات ونسجّل الجهاز.":"The app is on your home screen. What is left is turning on notifications and registering the device.",
+"ثبّت 𝐄𝐋𝐚𝐟𝐚𝐚 على شاشتك: يفتح أسرع، وبيوصلك التنبيهات. التثبيت بيسجّل جهازك للتنبيهات في نفس الخطوة.":"Install 𝐄𝐋𝐚𝐟𝐚𝐚 on your home screen: it opens faster and alerts reach you. Installing registers your device for alerts in the same step.",
+"تفعيل الإشعارات":"Turn on notifications",
+"الإشعارات محظورة من إعدادات المتصفح. اضغط على أيقونة القفل اللي جنب عنوان الموقع، بعدين «الأذونات» ← «الإشعارات» ← «السماح».":"Notifications are blocked in the browser settings. Tap the lock icon next to the address, then «Permissions» ← «Notifications» ← «Allow».",
+"الإشعارات محظورة من إعدادات المتصفح، فمش هنقدر نسجّلك. الحل: اضغط على أيقونة القفل (أو ⓘ) اللي جنب عنوان الموقع فوق، بعدين «الأذونات»، بعدين «الإشعارات»، واختار «السماح». بعدها اعمل تحديث للصفحة وارجع هنا.":"Notifications are blocked in the browser settings, so we cannot register you. Tap the lock icon (or ⓘ) next to the address, then «Permissions», then «Notifications», and choose «Allow». Then reload the page and come back here.",
+"مثبّت ومفعّل":"installed and enabled","مثبّت":"installed","مش مثبّت":"not installed",
+"خطوة واحدة: تثبيت + إذن + تسجيل":"one step: install + permission + register"
+});
+}catch(e){}
 </script>
 </body>
 </html>
