@@ -814,6 +814,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1034,6 +1036,7 @@ const TR_EN={
 "الفريق":"Team","لعب":"Played","نقاط":"Points",
 "حسابي":"My account","هاشم أحمد":"Hashem Ahmed","نقاط التوقعات":"Prediction points","توقعات":"Predictions","أندية مفضلة":"Favourite clubs","بطولات مفضلة":"Favourite competitions","الأندية المفضلة":"Favourite clubs","البطولات المفضلة":"Favourite competitions",
 "اختار التاريخ":"Pick a date","النهاردة":"Today",
+"ابحث عن فريق أو لاعب أو بطولة":"Search for a team, player or competition","اللاعبين":"Players","اكتب حرفين على الأقل":"Type at least two letters","تعذّر البحث دلوقتي":"Search is not available right now",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -5696,8 +5699,8 @@ mhRaw(s365Cur.gid).then(function (raw) { if (curMatch && curMatch.id === e.id) m
 /* ================= competition page (البطولات) ================= */
 const CP_EV={};
 const cpCache={};
-function cpCid(k){const lg=lgOf(k);return S365_COMPS[k]||lg.s365||0}
-function cpTitle(k){return lgName(k)||lgOf(k).n}
+function cpCid(k){const s=String(k);if(s.indexOf("x365:")===0)return +s.split(":")[1];const lg=lgOf(k);return S365_COMPS[k]||lg.s365||0}
+function cpTitle(k){const s=String(k);if(s.indexOf("x365:")===0)return decodeURIComponent(s.split(":")[2]||"");return lgName(k)||lgOf(k).n}
 function cpF(d){return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()}
 function cpTime(d){try{return new Date(d).toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}catch(x){return ""}}
 function cpDate(d){try{return new Date(d).toLocaleDateString("ar-EG-u-nu-latn",{day:"2-digit",month:"2-digit"})}catch(x){return ""}}
@@ -5821,7 +5824,17 @@ return;
 }
 if(kind==="tb"){
 let entries=[];
-try{entries=await getStandings(k)}catch(x){}
+try{
+if(String(k).indexOf("x365:")===0){
+const d2=await getJSON(S365_BASE+"/standings/?competitions="+cid+"&appTypeId=5&langId="+S365_LANG,14000);
+const grp=((d2&&d2.standings)||[])[0]||{};
+entries=(grp.rows||[]).map(function(r){
+return {name:(r.competitor&&r.competitor.name)||"",logo:(r.competitor&&r.competitor.id)?S365_LOGO(r.competitor.id):"",rank:r.position||0,pts:r.points||0,played:r.gamePlayed||0};
+});
+}else{
+entries=await getStandings(k);
+}
+}catch(x){}
 if(!document.body.contains(pane))return;
 if(!entries||!entries.length){pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("مفيش ترتيب متاح للمسابقة دي"))+'</div></div>';return}
 pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("الترتيب"))+'<span class="sp">'+entries.length+'</span></div><div class="card"><div class="rank cphd"><div class="n">'+esc(t("الفريق"))+'</div><span class="mv">'+esc(t("لعب"))+'</span><div class="pt">'+esc(t("نقاط"))+'</div></div>'+cpTableHtml(entries)+'</div></div>';
@@ -5978,6 +5991,83 @@ draw();
 const b=document.getElementById("mCal");
 if(b)b.onclick=function(){try{openDatePicker()}catch(e){}};
 })();
+/* ================= search (365) ================= */
+function srchCompKey(c){
+const id=String(c.id||"");
+const hit=LEAGUES.find(function(l){return String(S365_COMPS[l.k]||l.s365||"")===id});
+if(hit)return hit.k;
+return "x365:"+id+":"+encodeURIComponent(c.name||"");
+}
+let srchSeq=0;
+async function openSearch365(){
+const seq=++srchSeq;
+openSheet(shHead(t("بحث"))+'<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="'+esc(t("ابحث عن فريق أو لاعب أو بطولة"))+'" autofocus></div><div id="qres"></div>');
+const box=document.getElementById("qres");
+if(!box)return;
+const recent=L("recent",[]);
+const drawRecent=function(){
+const b=document.getElementById("qres");
+if(!b)return;
+b.innerHTML=recent.length?'<div class="sec">'+esc(t("آخر طلبات البحث"))+'</div><div style="padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:8px">'
++recent.map(function(r){return '<button class="pill" data-q="'+esc(r)+'">'+esc(r)+'</button>'}).join("")+'</div>'
+:'<div class="empty">'+esc(t("اكتب حرفين على الأقل"))+'</div>';
+b.querySelectorAll("[data-q]").forEach(function(x){x.onclick=function(){const q=document.getElementById("q");q.value=x.dataset.q;run(x.dataset.q)}});
+};
+drawRecent();
+const rowTeam=function(c){
+return '<button class="row" data-srchtm="'+esc(String(c.id))+'" data-tn="'+esc(c.name||"")+'">'
++'<img src="'+esc(S365_LOGO(c.id))+'" alt="" style="width:26px;height:26px;object-fit:contain" onerror="this.style.visibility=\'hidden\'">'
++'<div class="t"><b>'+esc(c.name||"")+'</b></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>';
+};
+const rowComp=function(c){
+return '<button class="row" data-srchcp="'+esc(srchCompKey(c))+'">'
++'<img src="'+esc(S365_LOGO(c.id))+'" alt="" style="width:26px;height:26px;object-fit:contain" onerror="this.style.visibility=\'hidden\'">'
++'<div class="t"><b>'+esc(c.name||"")+'</b></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>';
+};
+const rowPlayer=function(a){
+return '<button class="row" data-pl="'+esc(String(a.id))+'" data-pn="'+esc(a.name||"")+'">'
++'<span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>'
++'<div class="t"><b>'+esc(a.name||"")+'</b></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>';
+};
+const run=async function(v){
+const my=seq;
+const b=document.getElementById("qres");
+if(!b)return;
+b.innerHTML='<div class="skel"></div><div class="skel"></div>';
+let d=null;
+try{d=await getJSON(S365_BASE+"/search/?query="+encodeURIComponent(v)+"&appTypeId=5&langId="+S365_LANG,12000)}catch(e){}
+if(my!==seq||!document.getElementById("qres"))return;
+if(!d){b.innerHTML='<div class="banner">'+esc(t("تعذّر البحث دلوقتي"))+'</div>';return}
+const comps=((d.competitions||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,6);
+const teams=((d.competitors||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
+const players=((d.athletes||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
+let h="";
+if(comps.length)h+='<div class="sec">'+esc(t("البطولات"))+'</div><div class="card">'+comps.map(rowComp).join("")+'</div>';
+if(teams.length)h+='<div class="sec">'+esc(t("الأندية"))+'</div><div class="card">'+teams.map(rowTeam).join("")+'</div>';
+if(players.length)h+='<div class="sec">'+esc(t("اللاعبين"))+'</div><div class="card">'+players.map(rowPlayer).join("")+'</div>';
+b.innerHTML=h||'<div class="empty">'+esc(t("مفيش نتايج"))+'</div>';
+b.querySelectorAll("[data-srchtm]").forEach(function(x){x.onclick=function(){
+saveRecent(v);
+openTeam({key:"s:"+x.dataset.srchtm,name:x.dataset.tn,logo:"",lg:""});
+}});
+b.querySelectorAll("[data-srchcp]").forEach(function(x){x.onclick=function(){
+saveRecent(v);
+openCompPage(x.dataset.srchcp);
+}});
+b.querySelectorAll("[data-pl]").forEach(function(x){x.onclick=function(){saveRecent(v)}});
+trDom(b);
+};
+const inp=document.getElementById("q");
+let timer=null;
+inp.oninput=function(){
+const v=this.value.trim();
+clearTimeout(timer);
+if(v.length<2){drawRecent();return}
+timer=setTimeout(function(){run(v)},320);
+};
+inp.onkeydown=function(e){if(e.key==="Enter"){clearTimeout(timer);const v=this.value.trim();if(v.length>=2)run(v)}};
+}
+openSearch = openSearch365;
 </script>
 </body>
 </html>
