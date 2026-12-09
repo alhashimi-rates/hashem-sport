@@ -1,35 +1,28 @@
 {
- "generated_at": "2026-12-09T14:03:58.382Z",
+ "generated_at": "2026-12-09T16:58:42.511Z",
  "date": "2026-12-09",
  "source": "365Scores",
  "article": "",
  "rows": [
   {
    "comp": "",
-   "h": "لاسك لينز",
-   "a": "فنربخشة",
+   "h": "أومونيا نيقوسيا",
+   "a": "سيلتيك",
    "time": "",
    "channel": "beIN SPORTS"
   },
   {
    "comp": "",
-   "h": "آيندهوفن",
-   "a": "أتلتيكو مدريد",
+   "h": "لاسك لينز",
+   "a": "فنربخشة",
    "time": "",
-   "channel": "beIN Sports 5"
-  },
-  {
-   "comp": "",
-   "h": "الزمالك",
-   "a": "المصري",
-   "time": "",
-   "channel": "أون سبورت"
+   "channel": "beIN SPORTS"
   }
  ],
  "stats": {
-  "posts": 85,
-  "channelPosts": 18,
+  "posts": 100,
+  "channelPosts": 15,
   "fromTable": 0,
-  "fromMatch": 3
+  "fromMatch": 2
  }
 }
