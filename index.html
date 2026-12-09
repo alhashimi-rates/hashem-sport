@@ -93,6 +93,7 @@ a{color:inherit;text-decoration:none}
 .row .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;flex:0 0 auto}
 .row .ico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .row .ico svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row .pill{flex:0 0 auto}
 .sec{padding:14px 16px 6px;color:var(--muted);font-size:13px}
 .sw{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:.18s;flex:0 0 auto}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.18s}
@@ -657,6 +658,9 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
 
 
 
@@ -2070,9 +2074,10 @@ const b=$("#btnNotif");if(!b||!b.parentElement)return;
 if($("#btnNotiCfg"))return;
 const nb=document.createElement("button");
 nb.className="row";nb.id="btnNotiCfg";
-nb.innerHTML=`<span class="ico">🔔</span><div class="t"><b>${t("تفضيلات التنبيهات")}</b><small>${t("اختار إيه اللي يوصلك")}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>`;
+nb.innerHTML=`<span class="ico"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div class="t"><b>${t("تفضيلات التنبيهات")}</b><small>${t("اختار إيه اللي يوصلك")}</small></div><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>`;
 nb.onclick=notiSheet;
-b.parentElement.insertBefore(nb,b.nextSibling);
+const row=b.parentElement;
+(row.parentElement||row).insertBefore(nb,row.nextSibling);
 }
 setInterval(()=>{try{notiScan()}catch(e){}},20000);
 setTimeout(()=>{try{notiHook();notiScan()}catch(e){}},1500);
@@ -2471,9 +2476,9 @@ async function initSW(){if("serviceWorker" in navigator){try{await navigator.ser
 function notifState(){
 const s=$("#notifState"),b=$("#btnNotif");
 if(!("Notification" in window)){s.textContent="المتصفح ده مش بيدعم التنبيهات";b.style.display="none";return}
-if(Notification.permission==="granted"){s.textContent="شغالة: تنبيه بالهدف لمباريات أنديتك المفضلة وقت ما التطبيق مفتوح أو في الخلفية";b.textContent="مفعّلة";b.disabled=true}
-else if(Notification.permission==="denied"){s.textContent="محظورة من إعدادات المتصفح. فعّلها من إعدادات الموقع وارجع.";b.textContent="محظورة";b.disabled=true}
-else{s.textContent="لسه مش مفعّلة";b.textContent="تفعيل";b.disabled=false}
+if(Notification.permission==="granted"){s.textContent="مفعّلة";b.textContent="مفعّلة";b.disabled=true}
+else if(Notification.permission==="denied"){s.textContent="محظورة من إعدادات المتصفح";b.textContent="محظورة";b.disabled=true}
+else{s.textContent="مش مفعّلة";b.textContent="تفعيل";b.disabled=false}
 }
 $("#btnNotif").onclick=async()=>{try{const p=await Notification.requestPermission();notifState();if(p==="granted")show("تم تفعيل التنبيهات","هتوصلك تنبيهات أهداف أنديتك المفضلة والتطبيق شغال")}catch(e){}};
 function show(t,b){try{if(Notification.permission==="granted")(swReg||{}).showNotification?swReg.showNotification(t,{body:b,tag:"hs",icon:ICON,badge:ICON,dir:"rtl",lang:"ar"}):new Notification(t,{body:b})}catch(e){}}
