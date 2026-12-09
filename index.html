@@ -144,6 +144,8 @@ html[data-theme="light"] .big{background:linear-gradient(180deg,#d9f3ec,transpar
 .tabs button.on{background:var(--mint);color:#04241f;font-weight:600}
 .rank{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
 .rank:first-child{border-top:0}
+.rank.tap{cursor:pointer}
+.rank .rph{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:rgba(255,255,255,.06);color:var(--muted)}
 .rank .p{width:26px;height:26px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--muted);flex:0 0 auto}
 .rank .p.g1{background:#3a2f10;color:var(--gold)}
 .rank .p.g2{background:#2b3038;color:#cfd6dd}
@@ -829,6 +831,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1205,8 +1208,10 @@ return out;
 }
 /* ---- 365Scores matches as a first-class source ---- */
 const S365_LOGO=id=>"https://imagecache.365scores.com/image/upload/f_png,w_48,h_48,c_limit,q_auto:eco,dpr_2/v1/Competitors/"+id;
+const IL_CC=6;
 function normS365(g,lg){
 const h=g.homeCompetitor||{},a=g.awayCompetitor||{};
+if(Number(h.countryId)===IL_CC||Number(a.countryId)===IL_CC)return null;
 const sg=Number(g.statusGroup);
 let st=sg===3?"in":sg===4?"post":sg===2?"pre":((h.score>=0&&a.score>=0)?"post":"pre");
 const live=st==="in";
@@ -1221,7 +1226,7 @@ const dt=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8),12,0,0);
 const out=[];
 await Promise.all(LEAGUES.filter(l=>l.s365).map(async lg=>{
 try{const games=await s365Games(lg.s365,dt,S365_LANG);
-games.forEach(g=>{try{const e=normS365(g,lg);if(dkey(e.date)===k)out.push(e)}catch(x){}});
+games.forEach(g=>{try{const e=normS365(g,lg);if(e&&dkey(e.date)===k)out.push(e)}catch(x){}});
 }catch(e){if(errs)errs[lg.k]=1}
 }));
 return out;
@@ -4735,7 +4740,7 @@ games.forEach(function(g){
 const idx=(state.events||[]).findIndex(function(e){return e.g365===g.id});
 if(idx<0)return;
 const old=state.events[idx];
-const nu=normS365(g,lgOf(old.league));
+const nu=normS365(g,lgOf(old.league));if(!nu)return;
 const diff=nu.state!==old.state||nu.h.score!==old.h.score||nu.a.score!==old.a.score||nu.clock!==old.clock||nu.sname!==old.sname;
 if(diff){
 state.events[idx]=nu;changed=true;
@@ -5864,7 +5869,13 @@ if(!document.body.contains(pane))return;
 if(!d){pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(t("مفيش قايمة هدافين معلنة للبطولة دي من المصدر دلوقتي"))+'</div></div>';return}
 pane.innerHTML='<div class="mgrp"><div class="mgh">'+esc(d.title||t("الهدافين"))+'<span class="sp">'+esc(name)+'</span></div><div class="card">'
 +d.rows.map(function(r,i){
-return '<div class="rank"><div class="p '+(i===0?"g1":i===1?"g2":i===2?"g3":"")+'">'+(i+1)+'</div><div class="n"><b style="font-weight:500"'+(r.aid?' data-pl="'+r.aid+'" data-pn="'+esc(r.name)+'"':"")+'>'+esc(r.name)+'</b><small style="display:block;color:var(--muted);font-size:13px">'+esc(r.pos)+'</small></div><div class="pt">'+esc(r.val)+'</div></div>';
+const ICO='<span class="rph gen" style="display:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:20px;height:20px;opacity:.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>';
+const ph=r.aid?'<img class="rph" src="'+plPhoto(r.aid)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+ICO:'<span class="rph gen" style="display:flex;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="width:20px;height:20px;opacity:.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>';
+return '<div class="rank'+(r.aid?' tap':'')+'"'+(r.aid?' data-pl="'+r.aid+'" data-pn="'+esc(r.name)+'"':"")+'>'
++'<div class="p '+(i===0?"g1":i===1?"g2":i===2?"g3":"")+'">'+(i+1)+'</div>'
++ph
++'<div class="n"><b style="font-weight:500">'+esc(r.name)+'</b>'+(r.pos?'<small style="display:block;color:var(--muted);font-size:13px">'+esc(r.pos)+'</small>':"")+'</div>'
++'<div class="pt">'+esc(r.val)+'</div></div>';
 }).join("")+'</div></div>';
 trDom(pane);
 }
@@ -6057,8 +6068,8 @@ let d=null;
 try{d=await getJSON(S365_BASE+"/search/?query="+encodeURIComponent(v)+"&appTypeId=5&langId="+S365_LANG,12000)}catch(e){}
 if(my!==seq||!document.getElementById("qres"))return;
 if(!d){b.innerHTML='<div class="banner">'+esc(t("تعذّر البحث دلوقتي"))+'</div>';return}
-const comps=((d.competitions||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,6);
-const teams=((d.competitors||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
+const comps=((d.competitions||[]).filter(function(c){return String(c.sportId)==="1"&&Number(c.countryId)!==6})).slice(0,6);
+const teams=((d.competitors||[]).filter(function(c){return String(c.sportId)==="1"&&Number(c.countryId)!==6})).slice(0,10);
 const players=((d.athletes||[]).filter(function(c){return String(c.sportId)==="1"})).slice(0,10);
 let h="";
 if(comps.length)h+='<div class="sec">'+esc(t("البطولات"))+'</div><div class="card">'+comps.map(rowComp).join("")+'</div>';
