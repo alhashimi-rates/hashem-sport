@@ -1,13 +1,28 @@
 {
- "generated_at": "2026-12-09T04:52:34.993Z",
+ "generated_at": "2026-12-09T08:13:51.930Z",
  "date": "2026-12-09",
  "source": "365Scores",
  "article": "",
- "rows": [],
+ "rows": [
+  {
+   "comp": "",
+   "h": "آيندهوفن",
+   "a": "أتلتيكو مدريد",
+   "time": "",
+   "channel": "beIN Sports 5"
+  },
+  {
+   "comp": "",
+   "h": "الزمالك",
+   "a": "المصري",
+   "time": "",
+   "channel": "أون سبورت"
+  }
+ ],
  "stats": {
-  "posts": 11,
-  "channelPosts": 0,
+  "posts": 20,
+  "channelPosts": 6,
   "fromTable": 0,
-  "fromMatch": 0
+  "fromMatch": 2
  }
 }
