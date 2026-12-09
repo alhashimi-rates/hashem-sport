@@ -832,6 +832,8 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -4948,6 +4950,7 @@ const out=[];
 segs.forEach(function(seg){
 const m=/^<div class="chd">([^<]*)/.exec(seg);
 const title=m?m[1].trim():"";
+if(/class="adh"/.test(seg))return;
 if(keep.some(function(k){return title.indexOf(k)===0}))out.push('<div class="card">'+seg);
 });
 return out.join("");
@@ -6202,6 +6205,67 @@ const _rm=renderMore;
 renderMore=function(){try{_rm.apply(this,arguments)}catch(e){};setTimeout(function(){try{modCardSync()}catch(e){}},60)};
 setTimeout(function(){try{modCardSync()}catch(e){}},2500);
 })();
+/* ================= per-competition stats on the player page (365 stats tables) ================= */
+const PL35_C={};
+function pl35Val(row,tid){
+const st=(row&&row.stats)||[];
+for(let i=0;i<st.length;i++){if(Number(st[i].typeId)===tid)return st[i].value}
+return "";
+}
+async function pl35Comps(aid){
+const k="c"+aid,c=PL35_C[k];if(c&&Date.now()-c.at<18e5)return c.d;
+let out=[];
+try{
+const r=await getJSON(S365_BASE+"/athletes/?athletes="+aid+"&withStats=true&appTypeId=5&langId="+S365_LANG,14000);
+out=((r.competitions||[]).map(function(x){return {id:x.id,name:x.name}})).slice(0,6);
+}catch(e){out=[]}
+PL35_C[k]={at:Date.now(),d:out};return out;
+}
+async function pl35Stats(aid){
+const k="s"+aid,c=PL35_C[k];if(c&&Date.now()-c.at<18e5)return c.d;
+const comps=await pl35Comps(aid);
+const rows=[];
+for(const cp of comps){
+try{
+const r=await getJSON(S365_BASE+"/stats/?competitions="+cp.id+"&appTypeId=5&langId="+S365_LANG,14000);
+const tb=(((r.stats||{}).athletesStats||{}).tables)||[];
+const pick=function(nm){
+const t=tb.find(function(t){return String(t.name||"").trim()===nm});
+if(!t)return null;
+const row=(t.rows||[]).find(function(x){return String((x.entity||{}).id)===String(aid)});
+return row||null;
+};
+const g=pick("الأهداف"),a=pick("صناعة"),rt=pick("تقييم 365");
+const gv=g?pl35Val(g,1):"",av=a?pl35Val(a,4)||pl35Val(a,2)||"":"",rv=rt?pl35Val(rt,36):"";
+if(gv===""&&av===""&&rv==="")continue;
+rows.push({comp:cp.name,goals:gv,assists:av,rating:rv});
+}catch(e){}
+}
+PL35_C[k]={at:Date.now(),d:rows};return rows;
+}
+const _openPlayerV3=openPlayer;
+openPlayer=async function(o){
+await _openPlayerV3(o);
+try{
+const aid=o&&o.s365?String(o.s365):"";
+if(!aid)return;
+const host=document.getElementById("pl2Top")||document.getElementById("plBody");
+if(!host)return;
+const rows=await pl35Stats(aid);
+if(!rows.length)return;
+if(!document.getElementById("pl2Top")&&!document.getElementById("plBody"))return;
+if(document.getElementById("pl35Stats"))return;
+const head='<div class="card" id="pl35Stats" style="margin-top:12px"><div class="chd">'+esc(t("إحصاءات في البطولات"))+'</div>';
+const body=rows.map(function(r){
+const cells=[];
+if(r.goals!=="")cells.push('<span>'+esc(t("أهداف"))+' <b dir="ltr">'+esc(String(r.goals))+'</b></span>');
+if(r.assists!=="")cells.push('<span>'+esc(t("صناعة"))+' <b dir="ltr">'+esc(String(r.assists))+'</b></span>');
+if(r.rating!=="")cells.push('<span>'+esc(t("تقييم"))+' <b dir="ltr">'+esc(String(r.rating))+'</b></span>');
+return '<div class="kv" style="align-items:flex-start"><span style="flex:0 0 42%;font-size:14px">'+esc(r.comp)+'</span><b style="font-weight:500;font-size:14px;text-align:left;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">'+cells.join("")+'</b></div>';
+}).join("");
+host.insertAdjacentHTML("beforeend",head+body+"</div>");
+}catch(e){}
+};
 </script>
 </body>
 </html>
