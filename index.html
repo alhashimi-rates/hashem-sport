@@ -822,6 +822,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 
 
 
+
 const AR={"real madrid":"ريال مدريد","malaga":"مالقا","venezia":"فينيسيا","abha":"أبها","al kholood":"الخلود","al-kholood":"الخلود","real valladolid":"بلد الوليد","valencia":"فالنسيا","leganes":"ليجانيس","racing santander":"راسينج سانتاندير","sporting gijon":"سبورتينج خيخون","zaragoza":"سرقسطة","almeria":"ألميريا","granada":"غرناطة","cadiz":"قادس","huesca":"ويسكا","eibar":"إيبار","mirandes":"ميرانديس","albacete":"ألباسيتي","cordoba":"قرطبة","las palmas":"لاس بالماس","tenerife":"تنريفه","malaga cf":"مالقا","monza":"مونزا","como":"كومو","empoli":"إمبولي","frosinone":"فروزينوني","salernitana":"ساليرنيتانا","spezia":"سبيزيا","bari":"باري","palermo":"باليرمو","sampdoria":"سامبدوريا","genoa":"جنوى","brescia":"بريشيا","reggiana":"ريجيانا","modena":"مودينا","catanzaro":"كاتانزارو","juve stabia":"يوفي ستابيا","frosinone calcio":"فروزينوني","barcelona":"برشلونة","atletico madrid":"أتلتيكو مدريد","sevilla":"إشبيلية","real betis":"ريال بيتيس","valencia":"فالنسيا","villarreal":"فياريال","athletic club":"أتلتيك بيلباو","real sociedad":"ريال سوسيداد","girona":"جيرونا","getafe":"خيتافي","celta vigo":"سيلتا فيجو","osasuna":"أوساسونا","espanyol":"إسبانيول","mallorca":"ريال مايوركا","rayo vallecano":"رايو فاليكانو","alaves":"ألافيس","elche":"إلتشي","levante":"ليفانتي","oviedo":"ريال أوفييدو","real oviedo":"ريال أوفييدو",
 "manchester city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","liverpool":"ليفربول","arsenal":"أرسنال","chelsea":"تشيلسي","tottenham hotspur":"توتنهام","newcastle united":"نيوكاسل","aston villa":"أستون فيلا","west ham united":"وست هام","brighton & hove albion":"برايتون","everton":"إيفرتون","fulham":"فولهام","crystal palace":"كريستال بالاس","brentford":"برنتفورد","wolverhampton wanderers":"وولفرهامبتون","nottingham forest":"نوتنجهام فورست","bournemouth":"بورنموث","leeds united":"ليدز يونايتد","burnley":"بيرنلي","sunderland":"سندرلاند",
 "juventus":"يوفنتوس","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","ac milan":"ميلان","milan":"ميلان","napoli":"نابولي","roma":"روما","lazio":"لاتسيو","atalanta":"أتالانتا","fiorentina":"فيورنتينا","bologna":"بولونيا","torino":"تورينو","genoa":"جنوى","udinese":"أودينيزي","como":"كومو","cagliari":"كالياري","lecce":"ليتشي","parma":"بارما","verona":"هيلاس فيرونا","hellas verona":"هيلاس فيرونا","sassuolo":"ساسولو","cremonese":"كريمونيزي","pisa":"بيزا",
@@ -1430,8 +1431,8 @@ h+=`<div class="card"><div class="chd">${t_("البيانات الأساسية")
 ${info.en&&info.en!==info.name?`<div class="kv"><span>${t_("الاسم بالإنجليزي")}</span><b>${esc(info.en)}</b></div>`:""}
 <div class="kv"><span>${t_("مركز اللعب")}</span><b>${esc(info.pos||"—")}</b></div>
 <div class="kv"><span>${t_("الجنسية")}</span><b>${info.nat?flTag(info.natcc,17)+" ":""}${esc(info.nat||"—")}</b></div>
-<div class="kv"><span>${t_("تاريخ الميلاد")}</span><b${born?' dir="ltr"':""}>${born?esc(born):t_("غير متاح")}</b></div>
-<div class="kv"><span>${t_("السن")}</span><b>${info.age?esc(String(info.age)+" "+t_("سنة")):t_("غير متاح")}</b></div>
+${born?`<div class="kv"><span>${t_("تاريخ الميلاد")}</span><b dir="ltr">${esc(born)}</b></div>`:""}
+${info.age?`<div class="kv"><span>${t_("السن")}</span><b>${esc(String(info.age)+" "+t_("سنة"))}</b></div>`:""}
 </div>`;
 const cr=info.clubRes;
 const clubName=(cr&&cr.name)||info.clubName||"";
@@ -2218,7 +2219,7 @@ let h=shHead(`<span data-lg="${esc(e.league)}">${esc(lg.n)}</span>`,`<button cla
 h+=`<div class="big"><div class="t">${e.h.logo?`<img src="${esc(e.h.logo)}" alt="">`:""}${esc(ar(e.h.name))}</div><div class="bs">${hs}<small class="${live?"live":""}">${esc(stl)}</small></div><div class="t">${e.a.logo?`<img src="${esc(e.a.logo)}" alt="">`:""}${esc(ar(e.a.name))}</div></div>`;
 const tv=lg.tv||"";
 h+=`<div class="card">
-${typeof chRow==="function"?chRow(e):`<div class="kv"><span>القناة</span><b>غير معروفة</b></div>`}
+${typeof chRow==="function"?chRow(e):""}
 ${tv?`<div class="kv"><span>ناقل البطولة</span><b><span data-lg="${esc(e.league)}" style="text-decoration:underline">${esc(tv)}</span></b></div>`:""}
 <div class="kv"><span>التوقيت</span><b>${esc(fDay(e.date))} · ${fTime(e.date)}</b></div>
 ${e.venue?`<div class="kv"><span>الملعب</span><b><span data-ven="${esc(trName(e.venue))}" data-tid="${esc(e.h.id||"")}" data-lgv="${esc(e.league)}" style="text-decoration:underline">${esc(trName(e.venue))}</span></b></div>`:""}
