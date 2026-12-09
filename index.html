@@ -451,6 +451,16 @@ img.fl{display:inline}
 .tmpane{display:none;padding-bottom:8px}
 .tmpane.on{display:block}
 .cpday{font-size:12.5px;color:var(--muted);font-weight:700;padding:9px 6px 4px}
+.dcal{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer}
+.dcal svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.dpnav{display:flex;align-items:center;justify-content:space-between;padding:2px 12px 10px}
+.dpm{font-weight:700;font-size:15px}
+.dpw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 6px;width:100%;max-width:344px;margin:0 auto;box-sizing:border-box}
+.dpwd{text-align:center;font-size:10px;color:var(--muted);padding:4px 0;white-space:nowrap;overflow:hidden}
+.dpd{aspect-ratio:1;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.dpd.off{visibility:hidden}
+.dpd.today{border:1px solid var(--line)}
+.dpd.on{background:var(--mint);color:#04241f;font-weight:800}
 .pfav{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.14)}
 .pftiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 10px 12px}
 .pftile{background:var(--card);border-radius:15px;padding:12px 10px;text-align:center}
@@ -570,7 +580,7 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
     <button class="ib" id="mToday" aria-label="اليوم"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></button>
     <button class="ib" id="mNext" aria-label="اليوم التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   </div>
-  <div class="datebar"><span id="mDate"></span><span id="mCount"></span></div>
+  <div class="datebar"><button class="dcal" id="mCal" aria-label="اختار التاريخ"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span id="mDate"></span></button><span id="mCount"></span></div>
   <div class="days" id="mDays"></div>
   <div id="mBanner"></div>
   <div id="mList"></div>
@@ -647,6 +657,11 @@ const ME="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQ
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 
 <script>
+
+
+
+
+
 
 
 
@@ -1014,6 +1029,7 @@ const TR_EN={
 "آخر النتائج":"Latest results","مفيش مباريات في الفترة دي":"No matches in this period",
 "الفريق":"Team","لعب":"Played","نقاط":"Points",
 "حسابي":"My account","هاشم أحمد":"Hashem Ahmed","نقاط التوقعات":"Prediction points","توقعات":"Predictions","أندية مفضلة":"Favourite clubs","بطولات مفضلة":"Favourite competitions","الأندية المفضلة":"Favourite clubs","البطولات المفضلة":"Favourite competitions",
+"اختار التاريخ":"Pick a date","النهاردة":"Today",
 "الكورة":"Football","الهدافين":"Top scorers","ترتيب هدافي البطولات":"Scorers by competition",
 "الانتقالات":"Transfers","آخر انتقالات كل بطولة":"Latest transfers per competition",
 "التطبيق":"App","مشاركة التطبيق":"Share the app","ابعت اللينك لأي حد":"send the link to anyone",
@@ -2084,7 +2100,8 @@ return CLUBS;
 /* ================= days ================= */
 function renderDays(){
 const box=$("#mDays");let h="";
-for(let i=-3;i<=4;i++){
+const lo=Math.min(-3,state.day||0),hi=Math.max(4,state.day||0);
+for(let i=lo;i<=hi;i++){
 const d=new Date();d.setDate(d.getDate()+i);
 const wd=new Intl.DateTimeFormat(curLoc(),{weekday:"short"}).format(d);
 h+=`<button class="day ${i===state.day?"on":""}" data-d="${i}"><b>${d.getDate()}</b>${i===0?t("اليوم"):wd}</button>`;
@@ -5905,6 +5922,56 @@ trDom(body);
 (function(){
 const me=document.querySelector("#p-more .me");
 if(me){me.style.cursor="pointer";me.onclick=function(){try{openProfile()}catch(e){}}}
+})();
+/* ================= date picker ================= */
+function dpKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function openDatePicker(){
+const today=new Date();today.setHours(12,0,0,0);
+const sel=new Date(today);sel.setDate(sel.getDate()+(state.day||0));sel.setHours(12,0,0,0);
+let cur=new Date(sel.getFullYear(),sel.getMonth(),1,12);
+openSheet(shHead(t("اختار التاريخ"))+'<div id="dpBody"></div>');
+const pick=function(k){
+const p=new Date(k+"T12:00:00");
+state.day=Math.round((p.getTime()-today.getTime())/864e5);
+closeSheet();
+try{go("matches")}catch(e){}
+try{renderDays()}catch(e){}
+try{loadDay()}catch(e){}
+};
+const draw=function(){
+const body=document.getElementById("dpBody");
+if(!body)return;
+const y=cur.getFullYear(),m=cur.getMonth();
+let mname="";
+try{mname=new Intl.DateTimeFormat("ar-EG-u-nu-latn",{month:"long",year:"numeric"}).format(cur)}catch(e){mname=(m+1)+"/"+y}
+const first=new Date(y,m,1,12);
+const startDow=(first.getDay()+1)%7;
+const daysIn=new Date(y,m+1,0).getDate();
+let cells="";
+for(let i=0;i<startDow;i++)cells+='<span class="dpd off"></span>';
+for(let d=1;d<=daysIn;d++){
+const dt=new Date(y,m,d,12);
+const isSel=dt.toDateString()===sel.toDateString();
+const isToday=dt.toDateString()===today.toDateString();
+cells+='<button class="dpd'+(isSel?" on":"")+(isToday?" today":"")+'" data-dt="'+dpKey(dt)+'">'+d+'</button>';
+}
+body.innerHTML='<div class="dpnav"><button class="ib" id="dpNext" aria-label="الشهر الجاي">›</button>'
++'<div class="dpm">'+esc(mname)+'</div>'
++'<button class="ib" id="dpPrev" aria-label="الشهر اللي فات">‹</button></div>'
++'<div class="dpw">'+["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"].map(function(w){return '<span class="dpwd">'+w+'</span>'}).join("")+'</div>'
++'<div class="dpw">'+cells+'</div>'
++'<button class="btn" id="dpToday">'+esc(t("النهاردة"))+'</button>';
+document.getElementById("dpPrev").onclick=function(){cur=new Date(y,m-1,1,12);draw()};
+document.getElementById("dpNext").onclick=function(){cur=new Date(y,m+1,1,12);draw()};
+document.getElementById("dpToday").onclick=function(){pick(dpKey(today))};
+body.querySelectorAll("[data-dt]").forEach(function(b){b.onclick=function(){pick(b.dataset.dt)}});
+trDom(body);
+};
+draw();
+}
+(function(){
+const b=document.getElementById("mCal");
+if(b)b.onclick=function(){try{openDatePicker()}catch(e){}};
 })();
 </script>
 </body>
