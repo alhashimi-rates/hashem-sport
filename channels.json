@@ -1,13 +1,21 @@
 {
- "generated_at": "2026-12-11T10:57:55.524Z",
+ "generated_at": "2026-12-11T13:59:50.482Z",
  "date": "2026-12-11",
  "source": "365Scores",
  "article": "",
- "rows": [],
+ "rows": [
+  {
+   "comp": "",
+   "h": "مانشستر سيتي",
+   "a": "تشيلسي",
+   "time": "",
+   "channel": "beIN Sports"
+  }
+ ],
  "stats": {
-  "posts": 29,
-  "channelPosts": 7,
+  "posts": 56,
+  "channelPosts": 14,
   "fromTable": 0,
-  "fromMatch": 0
+  "fromMatch": 1
  }
 }
