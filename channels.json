@@ -1,28 +1,13 @@
 {
- "generated_at": "2026-12-11T19:45:38.452Z",
- "date": "2026-12-11",
+ "generated_at": "2026-12-11T22:26:56.894Z",
+ "date": "2026-12-12",
  "source": "365Scores",
  "article": "",
- "rows": [
-  {
-   "comp": "",
-   "h": "أيوب سبور",
-   "a": "جلطة سراي",
-   "time": "",
-   "channel": "beIN Sports"
-  },
-  {
-   "comp": "",
-   "h": "الوصل",
-   "a": "الشارقة",
-   "time": "",
-   "channel": "دبي الرياضية"
-  }
- ],
+ "rows": [],
  "stats": {
-  "posts": 100,
-  "channelPosts": 5,
+  "posts": 0,
+  "channelPosts": 0,
   "fromTable": 0,
-  "fromMatch": 2
+  "fromMatch": 0
  }
 }
