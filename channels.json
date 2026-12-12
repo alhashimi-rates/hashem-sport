@@ -1,9 +1,30 @@
 {
- "generated_at": "2026-12-12T10:36:47.383Z",
+ "generated_at": "2026-12-12T13:42:19.140Z",
  "date": "2026-12-12",
  "source": "365Scores",
  "article": "",
  "rows": [
+  {
+   "comp": "",
+   "h": "ريال مدريد",
+   "a": "أوساسونا",
+   "time": "",
+   "channel": "beIN Sports"
+  },
+  {
+   "comp": "",
+   "h": "كلباء",
+   "a": "الوحدة",
+   "time": "",
+   "channel": "دبي الرياضية"
+  },
+  {
+   "comp": "",
+   "h": "باريس سان جيرمان",
+   "a": "باريس أف.سي.",
+   "time": "",
+   "channel": "beIN Sports"
+  },
   {
    "comp": "",
    "h": "مالقا",
@@ -27,9 +48,9 @@
   }
  ],
  "stats": {
-  "posts": 33,
-  "channelPosts": 9,
+  "posts": 71,
+  "channelPosts": 20,
   "fromTable": 0,
-  "fromMatch": 3
+  "fromMatch": 6
  }
 }
