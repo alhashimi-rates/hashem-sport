@@ -1,13 +1,35 @@
 {
- "generated_at": "2026-12-11T22:26:56.894Z",
+ "generated_at": "2026-12-12T01:58:59.472Z",
  "date": "2026-12-12",
  "source": "365Scores",
  "article": "",
- "rows": [],
+ "rows": [
+  {
+   "comp": "",
+   "h": "مالقا",
+   "a": "برشلونة",
+   "time": "",
+   "channel": "beIN Sports"
+  },
+  {
+   "comp": "",
+   "h": "ليفربول",
+   "a": "ليدز يونايتد",
+   "time": "",
+   "channel": "beIN Sports"
+  },
+  {
+   "comp": "",
+   "h": "هوفنهايم",
+   "a": "بايرن ميونخ",
+   "time": "",
+   "channel": "MBC"
+  }
+ ],
  "stats": {
-  "posts": 0,
-  "channelPosts": 0,
+  "posts": 14,
+  "channelPosts": 6,
   "fromTable": 0,
-  "fromMatch": 0
+  "fromMatch": 3
  }
 }
